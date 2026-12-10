@@ -112,3 +112,10 @@ a.card:hover,a.card:focus-visible{border-color:var(--acc);box-shadow:0 0 16px #0
 .fam.base thead{display:none}
 .fam .scroll{margin:0 0 8px}.fam.base .scroll{margin:0}
 @media(max-width:600px){.fam>summary b{min-width:84px}.fam>summary .low{display:none}}
+/* color markers: slanted foil stripes */
+.dots s,.fam>summary .dots s,.sw{position:relative;display:inline-block;width:7px;height:16px;border:0;border-radius:1px;box-shadow:none;transform:skewX(-20deg);overflow:hidden}
+.dots s{background:var(--c)}
+.dots s::after,.sw::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.65),rgba(255,255,255,0) 45%,rgba(0,0,0,.35))}
+.dots,.fam>summary .dots{gap:3px}
+.dots{padding-left:3px;min-height:16px}
+.sw{height:13px;width:6px;margin:0 9px 0 3px;vertical-align:-2px}
