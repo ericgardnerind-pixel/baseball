@@ -58,12 +58,11 @@ const bySet=(a,b)=>TABS.indexOf(a.type)-TABS.indexOf(b.type)||(a.sub==="BASE CAR
 
 // team colours drive the stand-in art until real photos can be shown
 const TEAM={"New York Yankees":["#1d3f8f","#9fb4d9"],"Los Angeles Dodgers":["#0a7cff","#e8f1ff"],"Chicago White Sox":["#3a3a44","#d6d9de"],"St. Louis Cardinals":["#e3173e","#ffd23f"],"Cleveland Guardians":["#e50022","#1b3a6b"],"Cleveland":["#e50022","#1b3a6b"],"Pittsburgh Pirates":["#ffc20e","#222226"],"Atlanta Braves":["#d6123c","#16356e"],"Boston Red Sox":["#d5192e","#0d2b56"],"Philadelphia Phillies":["#ff2438","#2f6bd8"],"Cincinnati Reds":["#ff0022","#ffb3bd"],"New York Mets":["#0057d9","#ff6a13"],"Toronto Blue Jays":["#1264e3","#6fd3ff"],"Detroit Tigers":["#17386e","#ff6b1f"],"Miami Marlins":["#00c2e8","#ff3d6e"],"Florida Marlins":["#00b3a4","#16161c"],"Baltimore Orioles":["#ff5a00","#1a1a1e"],"Seattle Mariners":["#00857c","#14386b"],"San Diego Padres":["#ffc425","#5a3a22"],"Milwaukee Brewers":["#ffc52f","#14336b"],"San Francisco Giants":["#ff6a13","#26211e"],"New York Giants":["#ff6a13","#1d3557"],"Chicago Cubs":["#1451c9","#e0243c"],"Houston Astros":["#ff7f1f","#0b2d5c"],"Athletics":["#00915a","#ffcc1f"],"Oakland Athletics":["#00915a","#ffcc1f"],"Tampa Bay Rays":["#2f7fe0","#9fe0ff"],"Angels":["#e8112d","#8a96a8"],"Kansas City Royals":["#1664d9","#d9b673"],"Texas Rangers":["#0b4fbf","#e01a3c"],"Colorado Rockies":["#6a35c9","#c4ced4"],"Washington Nationals":["#d9143a","#1d3b78"],"Arizona Diamondbacks":["#c4153d","#30ced8"],"Minnesota Twins":["#e0183d","#123a75"],"Montréal Expos":["#1b6fe0","#ff3b4e"]};
-function art(c){const t=[...new Set(c.p.map(p=>p.team))],[a,b]=t.length>1?[TEAM[t[0]]?.[0],TEAM[t[1]]?.[0]]:(TEAM[t[0]]||["#00f0ff","#ff3df2"]);
- return `<span class="art" data-card="${cardId(c)}" style="--a:${a||"#00f0ff"};--b:${b||"#ff3df2"}" aria-hidden="true"><i>${c.num}</i>${c.rc?"<em>RC</em>":""}<u>${esc(c.p.map(p=>p.name.split(" ").slice(1).join(" ")||p.name).join(" / "))}</u></span>`}
+function art(c){const t=[...new Set(c.p.map(p=>p.team))],[a,b]=t.length>1?[TEAM[t[0]]?.[0],TEAM[t[1]]?.[0]]:(TEAM[t[0]]||["#2f8cff","#2f8cff"]);
+ return `<span class="art" data-card="${cardId(c)}" style="--a:${a||"#2f8cff"};--b:${b||"#2f8cff"}" aria-hidden="true"><i>${c.num}</i>${c.rc?"<em>RC</em>":""}<u>${esc(c.p.map(p=>p.name.split(" ").slice(1).join(" ")||p.name).join(" / "))}</u></span>`}
 const KIND={"Base":"Base","Inserts":"Insert","Autographs":"Auto","Autograph relics":"Auto relic"};
-const dots=c=>[...new Set(versionsOf(c).map(v=>COLORS[colorOf(v.n)]).filter(Boolean))].map(h=>`<s style="--c:${h}"></s>`).join("");
 function tile(c){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join(" / "),vr=c.type==="Base"?(vars[c.set+c.num]||[]).length:0;
- return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${art(c)}<span class="row"><span class="name">${esc(names)}</span><span class="no">${c.num}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${plural(nv,"version")}</span><span class="dots">${dots(c)}</span></a>`}
+ return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${plural(nv,"version")}</span></a>`}
 
 // player search, on every page that has the box
 function matches(){const q=fold($("pq").value.trim());if(!q)return[];
@@ -110,18 +109,18 @@ function families(vs){const g=new Map();
  // a finish with only one color is not worth its own group
  for(const[f,l] of [...g])if(l.length===1&&f!=="Base card"&&f!=="Specialty"){g.delete(f);add("Specialty",l[0].v,label(l[0].v.n))}
  return [...g].sort((a,b)=>ORDER.indexOf(a[0])-ORDER.indexOf(b[0]))}
-function versionRow(c,v,name){const r=run(c,v),g=COLORS[colorOf(v.n)];
+function versionRow(c,v,name){const r=run(c,v);
  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
  const url=`https://www.ebay.com/sch/i.html?_sacat=261328&_nkw=${encodeURIComponent(ebayWords(c,v,c.p.map(p=>p.name)))}`;
  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
- return `<tr data-version="${esc(v.n||"STANDARD")}"><th scope="row">${g?`<span class="sw" style="background:${g}"></span>`:""}${esc(name)}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy"><a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a></td></tr>`}
+ return `<tr data-version="${esc(v.n||"STANDARD")}"><th scope="row">${esc(name)}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy"><a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a></td></tr>`}
 const vtable=rows=>`<div class="scroll"><table class="vt"><thead><tr><th>Version</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 function versionList(c){const vs=versionsOf(c);
  if(vs.length<=GROUP_OVER)return vtable(vs.map(v=>versionRow(c,v,label(v.n))).join(""));
  return families(vs).map(([f,l])=>{const rows=vtable(l.map(x=>versionRow(c,x.v,f==="Base card"?"Base":x.name)).join(""));
   if(f==="Base card")return `<div class="fam base">${rows}</div>`;
-  const runs=l.map(x=>run(c,x.v)).filter(Boolean),hues=[...new Set(l.map(x=>COLORS[colorOf(x.v.n)]).filter(Boolean))];
-  return `<details class="fam"><summary><b>${f}</b><span class="n">${l.length}</span><span class="dots">${hues.map(h=>`<s style="--c:${h}"></s>`).join("")}</span><span class="low">${runs.length?"down to /"+Math.min(...runs):""}</span></summary>${rows}</details>`}).join("")}
+  const runs=l.map(x=>run(c,x.v)).filter(Boolean);
+  return `<details class="fam"><summary><b>${f}</b><span class="n">${l.length}</span><span class="low">${runs.length?"down to /"+Math.min(...runs):""}</span></summary>${rows}</details>`}).join("")}
 
 function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)),low=numbered.length?Math.min(...numbered.map(v=>run(c,v))):0;
  const others=c.p.filter(p=>fold(p.name)!==me);
