@@ -137,3 +137,4 @@ button,select,input{border-color:transparent;background:#121218}
 .find input:focus{background:#1a1a22}
 nav button[aria-pressed=true],.save{background:var(--acc)}
 .link{background:none}
+th small{display:block;color:var(--mute);font-size:11px}
