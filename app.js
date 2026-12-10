@@ -95,12 +95,33 @@ function setPage(){let tab="Base";
  for(const id of ["q","sub","team","rc"])$(id).addEventListener("input",draw);
  setTab("Base")}
 
-function versionRows(c){const names=c.p.map(p=>p.name);
- return versionsOf(c).map(v=>{const r=run(c,v),g=COLORS[colorOf(v.n)];
-  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
-  const url=`https://www.ebay.com/sch/i.html?_sacat=261328&_nkw=${encodeURIComponent(ebayWords(c,v,names))}`;
-  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
-  return `<tr data-version="${esc(v.n||"STANDARD")}"><th scope="row">${g?`<span class="sw" style="background:${g}"></span>`:""}${esc(label(v.n))}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy"><a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a></td></tr>`}).join("")}
+// long checklists are grouped by finish, with the colors listed inside each one
+const GROUP_OVER=10;
+const FINISHES=[["RayWave","RAYWAVE REFRACTOR"],["Wave","WAVE REFRACTOR"],["Lava","LAVA REFRACTOR"],["Geometric","GEOMETRIC REFRACTOR"],["X-Fractor","X-FRACTOR"],["Refractor","REFRACTOR"]];
+const ORDER=["Base card","Refractor","RayWave","Wave","Lava","Geometric","X-Fractor","Specialty","Printing plates"];
+function finishOf(n){if(n==="BASE")return["Base card",""];
+ if(n.startsWith("PRINTING PLATE "))return["Printing plates",label(n.slice(15))];
+ for(const[fam,end] of FINISHES){if(n===end)return[fam,"Original"];
+  if(n.endsWith(" "+end)){const c=n.slice(0,-end.length-1);if(COLORS[c]||c==="TYE-DIE")return[fam,label(c)];break}}
+ return["Specialty",label(n)]}
+function families(vs){const g=new Map();
+ const add=(f,v,name)=>(g.get(f)??g.set(f,[]).get(f)).push({v,name});
+ for(const v of vs){const[f,name]=finishOf(v.n);add(f,v,name)}
+ // a finish with only one color is not worth its own group
+ for(const[f,l] of [...g])if(l.length===1&&f!=="Base card"&&f!=="Specialty"){g.delete(f);add("Specialty",l[0].v,label(l[0].v.n))}
+ return [...g].sort((a,b)=>ORDER.indexOf(a[0])-ORDER.indexOf(b[0]))}
+function versionRow(c,v,name){const r=run(c,v),g=COLORS[colorOf(v.n)];
+ const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
+ const url=`https://www.ebay.com/sch/i.html?_sacat=261328&_nkw=${encodeURIComponent(ebayWords(c,v,c.p.map(p=>p.name)))}`;
+ const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
+ return `<tr data-version="${esc(v.n||"STANDARD")}"><th scope="row">${g?`<span class="sw" style="background:${g}"></span>`:""}${esc(name)}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy"><a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a></td></tr>`}
+const vtable=rows=>`<div class="scroll"><table class="vt"><thead><tr><th>Version</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+function versionList(c){const vs=versionsOf(c);
+ if(vs.length<=GROUP_OVER)return vtable(vs.map(v=>versionRow(c,v,label(v.n))).join(""));
+ return families(vs).map(([f,l])=>{const rows=vtable(l.map(x=>versionRow(c,x.v,f==="Base card"?"Base":x.name)).join(""));
+  if(f==="Base card")return `<div class="fam base">${rows}</div>`;
+  const runs=l.map(x=>run(c,x.v)).filter(Boolean),hues=[...new Set(l.map(x=>COLORS[colorOf(x.v.n)]).filter(Boolean))];
+  return `<details class="fam"><summary><b>${f}</b><span class="n">${l.length}</span><span class="dots">${hues.map(h=>`<s style="--c:${h}"></s>`).join("")}</span><span class="low">${runs.length?"down to /"+Math.min(...runs):""}</span></summary>${rows}</details>`}).join("")}
 
 function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)),low=numbered.length?Math.min(...numbered.map(v=>run(c,v))):0;
  const others=c.p.filter(p=>fold(p.name)!==me);
@@ -113,7 +134,7 @@ function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)
  <dl>${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>
  ${photo.length?`<p class="also">Photo variations: ${photo.map(o=>`<a href="#${cardId(o)}">${esc(title(o.sub))}</a>`).join(", ")}</p>`:""}
  <details class="vlist"><summary>${vs.length>1?`All ${vs.length} versions, print runs, pack odds`:"Pack odds"} and eBay links</summary>
- <div class="scroll"><table><thead><tr><th>Version</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead><tbody></tbody></table></div></details></div></section>`}
+ <div class="vbody"></div></details></div></section>`}
 
 function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),box=$("page");
  const autos=mine.filter(c=>c.type.startsWith("Auto")).length,total=mine.reduce((n,c)=>n+versionsOf(c).length,0);
@@ -130,7 +151,7 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  ${at>-1?`<div class="pager">${nb(-1)}${nb(1)}</div>`:""}
  <h2>${teams.length===1?"More "+esc(teams[0]):"Teammates"} in this set</h2><ul class="mates">${mates.map(n=>`<li><a href="${playerUrl(n)}">${esc(n)}</a></li>`).join("")}</ul>`;
  // version tables are filled the first time they are opened
- const fill=d=>{const tb=d.querySelector("tbody");if(!tb.children.length)tb.innerHTML=versionRows(mine.find(c=>cardId(c)===d.closest("section").id))};
+ const fill=d=>{const el=d.querySelector(".vbody");if(!el.children.length)el.innerHTML=versionList(mine.find(c=>cardId(c)===d.closest("section").id))};
  box.addEventListener("toggle",e=>{if(e.target.classList.contains("vlist")&&e.target.open)fill(e.target)},true);
  const jump=()=>{const s=location.hash&&document.getElementById(location.hash.slice(1));const d=(s||box.querySelector(".cardsec"))?.querySelector(".vlist");if(d){d.open=true;fill(d)}if(s)s.scrollIntoView()};
  addEventListener("hashchange",jump);jump()}

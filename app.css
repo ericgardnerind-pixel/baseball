@@ -98,3 +98,17 @@ a.card:hover,a.card:focus-visible{border-color:var(--acc);box-shadow:0 0 16px #0
 .art .which{position:absolute;left:0;right:0;bottom:0;background:#000c;color:#fff;font:700 10px/1.3 system-ui,sans-serif;text-align:center;padding:3px}
 .art.has .addph{bottom:22px}
 .have{display:inline-flex;align-items:center;gap:6px;margin:0 12px 6px 0}.have img{width:34px;height:48px;object-fit:cover;border-radius:3px}.have select{font-size:12px;padding:4px 6px;max-width:190px}
+
+.fam{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:6px 0;padding:0 12px}
+.fam>summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}
+.fam>summary::-webkit-details-marker{display:none}
+.fam>summary::before{content:"›";color:var(--acc);font-size:20px;line-height:1;width:10px;transition:transform .15s}
+.fam[open]>summary::before{transform:rotate(90deg)}
+.fam>summary b{min-width:104px}
+.fam>summary .n{color:var(--mute);font-size:13px;min-width:20px}
+.fam>summary .dots{display:flex;flex-wrap:wrap;gap:4px;margin:0;flex:1}
+.fam>summary .low{color:var(--mute);font-size:13px;white-space:nowrap}
+.fam:has(.thumb)>summary b::after{content:"●";color:var(--lime);font-size:9px;margin-left:6px;vertical-align:middle}
+.fam.base thead{display:none}
+.fam .scroll{margin:0 0 8px}.fam.base .scroll{margin:0}
+@media(max-width:600px){.fam>summary b{min-width:84px}.fam>summary .low{display:none}}
