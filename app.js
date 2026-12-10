@@ -23,13 +23,6 @@ const baseRC={};for(const c of cards)if(c.type==="Base")baseRC[c.num]=c.rc;
 const cmp=(a,b)=>a.num.localeCompare(b.num,"en",{numeric:true});
 let tab="Base";
 const fold=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-$("stats").innerHTML=[["Base cards",cards.filter(c=>c.type==="Base").length],["Checklist entries",cards.length],["Total value","No price data yet"]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("");
-$("team").innerHTML='<option value="">All teams</option>'+[...new Set(ROWS.map(r=>r[4]))].sort().map(t=>`<option>${esc(t)}</option>`).join("");
-function setTab(t){tab=t;
- $("tabs").innerHTML=TABS.map(x=>`<button aria-pressed="${x===t}">${x}</button>`).join("");
- const subs=[...new Set(cards.filter(c=>c.type===t).map(c=>c.sub))];
- $("sub").innerHTML='<option value="">All subsets</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(title(s))}</option>`).join("");
- $("sub").hidden=subs.length<2;draw()}
 const COLORS={YELLOW:"#f4d21f",PINK:"#f47ab0",AQUA:"#35c9c9",BLUE:"#3b7bea",GREEN:"#2fae5a",PURPLE:"#8b52d1",GOLD:"#c9a227",WHITE:"#e8e8e8",ORANGE:"#f08127",BLACK:"#555",RED:"#d8373f",TEAL:"#16877f"};
 const colorOf=n=>{const w=n.toUpperCase().split(/\W+/),f=w.filter(x=>COLORS[x]);return n.includes("PLATE")?"Printing plates":n.includes("/")?"Two-color":n==="RED WHITE AND BLUE REFRACTOR"?"Other finishes":f.length?f[0]:"Other finishes"};
 const odd=s=>{const[a,b]=s.replace(/,/g,"").split(":");return b/a};
@@ -51,61 +44,91 @@ function versionsOf(c){const raw=SETS.find(s=>s.set===c.set).versions[c.sub]||[]
  const l=raw.map(([n,o])=>({n,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
  if(c.type==="Base")l.unshift({n:"BASE",o:{},best:0});if(!l.length)l.push({n:"",o:{},best:0});const run=v=>RUNS[`${c.sub}|${v.n}`],grp=v=>v.n==="BASE"?0:run(v)?2:c.sub==="BASE CARDS"&&!PLAIN.has(v.n)?3:1;
  return l.sort((a,b)=>grp(a)-grp(b)||(run(b)||0)-(run(a)||0)||a.best-b.best)}
-function tile(c,label){const nv=versionsOf(c).length;const tags=!label&&c.type==="Base"?(vars[c.set+c.num]||[]):[];
- return `<button class="card" data-k="${cards.indexOf(c)}">${(()=>{const img=versionsOf(c).map(v=>imgOf(c,v)).find(Boolean);return img?`<span class="ph has"><img src="${img}" alt="" loading="lazy"></span>`:`<span class="ph"><b>${c.num}</b>Photo to come</span>`})()}<span class="name">${c.p.map(p=>esc(p.name)).join(" / ")}</span><span class="team">${esc([...new Set(c.p.map(p=>p.team))].join(" / "))}</span><span>${c.rc?'<span class="tag rc">RC</span>':""}${(label?[label]:tags).map(v=>`<span class="tag">${esc(v)}</span>`).join("")}</span><span class="price"><span>${nv>1?nv+" versions":"1 version"}</span><span>No price yet</span></span></button>`}
 const players=new Map();
 for(const c of cards)for(const p of c.p){const k=fold(p.name);if(!players.has(k))players.set(k,{name:p.name,teams:new Set(),cards:new Set()});const x=players.get(k);x.teams.add(p.team);x.cards.add(c)}
 const isVar=c=>!!VAR[c.sub]||c.sub==="BASE CARD CUPFRACTOR VARIATION";
 const slug=k=>k.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const go=u=>{if(location.pathname!==u)history.pushState({},"",u)};
-const home=()=>{$("player").hidden=true;$("setview").hidden=false;if($("dlg").open)$("dlg").close()};
-function showPlayer(key,fromUrl){const x=players.get(key),all=[...x.cards];if(!fromUrl)go(`/players/${slug(key)}/`);
- const rookie=all.some(c=>c.rc&&c.p.length===1);
- const blocks=[["Base and variations",c=>c.type==="Base"||isVar(c)],["Inserts",c=>c.type==="Inserts"&&!isVar(c)],["Autographs",c=>c.type==="Autographs"],["Autograph relics",c=>c.type==="Autograph relics"]];
- const grid=l=>`<div class="grid">${l.join("")}</div>`;
- const body=SETS.map(s=>{const mine=all.filter(c=>c.set===s.set);if(!mine.length)return"";
-  return `<h2>${esc(s.set)} · ${mine.length} cards</h2>`+blocks.map(([label,f])=>{const l=mine.filter(f).sort((a,b)=>(a.type==="Base"?0:1)-(b.type==="Base"?0:1)||a.sub.localeCompare(b.sub)||cmp(a,b));
-   return l.length?`<h3>${label} (${l.length})</h3>`+grid(l.map(c=>tile(c,c.type==="Base"?"Base":title(c.sub)))):""}).join("")}).join("");
- $("player").innerHTML=`<header><button class="link" id="back">Back to set</button><h1 style="margin-top:8px">${esc(x.name)}${rookie?' <span class="tag rc">RC</span>':""}</h1><p>${[...x.teams].map(esc).join(" · ")}</p><div class="stats"><div><span>Cards and variations</span><b>${all.length}</b></div><div><span>Autographed</span><b>${all.filter(c=>c.type.startsWith("Auto")).length}</b></div><div><span>Sets</span><b>${new Set(all.map(c=>c.set)).size}</b></div></div></header>${body}`;
- $("player").hidden=false;$("setview").hidden=true;$("sug").hidden=true;$("pq").value="";if($("dlg").open)$("dlg").close();scrollTo(0,0);
- $("back").onclick=()=>{go("/");home()}}
-function matches(){const q=fold($("pq").value.trim());if(!q)return[];
- return [...players].filter(([k])=>k.includes(q)).sort((a,b)=>b[0].startsWith(q)-a[0].startsWith(q)||b[1].cards.size-a[1].cards.size).slice(0,12)}
-$("pq").addEventListener("input",()=>{const m=matches();$("sug").hidden=!$("pq").value.trim();
- $("sug").innerHTML=m.map(([k,x])=>`<button data-p="${esc(k)}"><span>${esc(x.name)}</span><small>${x.cards.size} cards</small></button>`).join("")||"<button disabled>No player by that name</button>"});
-$("pq").addEventListener("keydown",e=>{if(e.key==="Enter"){const m=matches();if(m.length)showPlayer(m[0][0])}if(e.key==="Escape")$("sug").hidden=true});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)showPlayer(b.dataset.p);else if(!e.target.closest(".find"))$("sug").hidden=true;
- const c=e.target.closest("#player .card");if(c)open_(cards[c.dataset.k])});
-function draw(){const q=fold($("q").value.trim()),s=$("sub").value,tm=$("team").value,rc=$("rc").checked;
- const list=cards.filter(c=>c.type===tab&&(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
- const subs=[...new Set(cards.filter(c=>c.type===tab).map(c=>c.sub))];
- if(tab!=="Base"&&subs.length>1&&!s&&!q&&!tm&&!rc){$("count").textContent="Choose a subset to see its players";
-  $("out").innerHTML='<div class="subs">'+subs.sort((a,b)=>title(a).localeCompare(title(b))).map(x=>`<button data-sub="${esc(x)}">${esc(title(x))}<small>${list.filter(c=>c.sub===x).length} cards</small></button>`).join("")+"</div>";return}
- $("count").textContent=list.length+" cards, in card number order";
- const groups=new Map();for(const c of list)(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
- $("out").innerHTML=(tab!=="Base"&&s&&subs.length>1?'<p style="margin-top:10px"><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${esc(title(sub))}</h2><div class="grid">`+l.sort(cmp).map(c=>tile(c)).join("")+"</div>").join("")||"<p>No cards match. Clear a filter to see more.</p>")}
-function open_(c){const names=c.p.map(p=>p.name),vs=versionsOf(c);let cur=0;
- const others=cards.filter(o=>o!==c&&o.p.some(p=>names.includes(p.name)));
- const groups=new Map();vs.forEach((v,i)=>{const r=RUNS[`${c.sub}|${v.n}`];
-  const g=r?"Numbered, most common to rarest":c.sub==="BASE CARDS"?(v.n==="BASE"||PLAIN.has(v.n)?"Unnumbered":"Print run not listed"):vs.some(x=>RUNS[`${c.sub}|${x.n}`])?"Unnumbered":"Versions";(groups.get(g)??groups.set(g,[]).get(g)).push(i)});
- const best=v=>{const e=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1]))[0];return e?`${e[1]} ${e[0]}`:""};
- const dot=n=>{const g=colorOf(n);return COLORS[g]?`<span class="sw" style="background:${COLORS[g]}"></span>`:""};
- const thumb=(o,v)=>imgOf(o,v)?`<img class="th" src="${imgOf(o,v)}" alt="">`:"";
- $("dlg").innerHTML=`<p style="float:right"><button id="x">Close</button></p><h2 style="margin-top:0">${c.num} · ${esc(title(c.sub))}</h2>
- <p>${names.map(n=>`<button class="link" data-p="${esc(fold(n))}">${esc(n)}</button>`).join("")}</p><p style="color:var(--mute);font-size:13px;margin-bottom:14px">${esc(c.set)}</p>
- <div class="cv"><div class="side" id="side"></div><div>${(()=>{const l=c.sub==="BASE CARDS"?cards.filter(o=>o!==c&&o.set===c.set&&VAR[o.sub]&&o.num===c.num):[];return l.length?`<h3>Photo variations of this card</h3><div class="vers">${l.map(o=>`<button data-c="${cards.indexOf(o)}">${versionsOf(o).map(v=>thumb(o,v)).find(Boolean)||""}${esc(title(o.sub))}<small>View card</small></button>`).join("")}</div>`:""})()}${[...groups].map(([g,ix])=>`<h3>${g}</h3><div class="vers">${ix.map(i=>{const v=vs[i],r=RUNS[`${c.sub}|${v.n}`];return `<button data-v="${i}">${thumb(c,v)}${dot(v.n)}${esc(label(v.n))}<small>${r?`/${r} · `:""}${best(v)||"&nbsp;"}</small></button>`}).join("")}</div>`).join("")}
- <h3>Also in this set (${others.length})</h3><ul>${others.map(o=>`<li><button class="link" data-c="${cards.indexOf(o)}">${o.num} · ${esc(title(o.sub))}</button></li>`).join("")||"<li>No other cards</li>"}</ul></div></div>`;
- function pick(i){cur=i;const v=vs[i],img=IMAGES[`${c.num}|${c.sub}|${v.n}`];
-  const q=encodeURIComponent(ebayWords(c,v,names));
-  const ebay=`https://www.ebay.com/sch/i.html?_sacat=261328&_nkw=${q}`;
-  $("side").innerHTML=`<div class="ph">${img?`<img src="${img}" alt="">`:`<b>${c.num}</b>${esc(label(v.n))}<span>Photo to come</span>`}</div><p style="margin-top:10px"><b>${esc(label(v.n))}</b>${RUNS[`${c.sub}|${v.n}`]?` · numbered to ${RUNS[`${c.sub}|${v.n}`]}`:""}</p><p style="color:var(--mute)">Raw price: none yet</p><p><a target="_blank" rel="noopener sponsored" href="${ebay}${AFF}">For sale on eBay</a><br><a target="_blank" rel="noopener sponsored" href="${ebay}&LH_Sold=1&LH_Complete=1${AFF}">Recent eBay sales</a></p>${Object.keys(v.o).length?`<table><caption style="text-align:left;color:var(--mute)">Pack odds</caption>${Object.entries(v.o).map(([k,o])=>`<tr><td>${k}</td><td>${o}</td></tr>`).join("")}</table>`:""}`;
-  for(const b of $("dlg").querySelectorAll("[data-v]"))b.setAttribute("aria-pressed",+b.dataset.v===i)}
- pick(Math.max(0,vs.findIndex(v=>imgOf(c,v))));if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0;$("x").onclick=()=>$("dlg").close();
- $("dlg").onclick=e=>{const v=e.target.closest("[data-v]"),o=e.target.closest("[data-c]");if(v)pick(+v.dataset.v);else if(o)open_(cards[o.dataset.c])}}
-$("tabs").onclick=e=>{if(e.target.tagName==="BUTTON")setTab(e.target.textContent)};
-$("out").onclick=e=>{const s=e.target.closest("[data-sub]");if(s){$("sub").value=s.dataset.sub;draw();$("tabs").scrollIntoView();return}const b=e.target.closest(".card");if(b)open_(cards[b.dataset.k])};
-for(const id of ["q","sub","team","rc"])$(id).addEventListener("input",draw);
-setTab("Base");
+const playerUrl=name=>`/players/${slug(fold(name))}/`;
+const cardId=c=>"c-"+slug(`${c.type} ${c.sub} ${c.num}`.toLowerCase());
+const cardUrl=(c,name)=>playerUrl(name||c.p[0].name)+"#"+cardId(c);
+const teamsOf=c=>[...new Set(c.p.map(p=>p.team))].join(" / ");
+const run=(c,v)=>RUNS[`${c.sub}|${v.n}`];
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const bySet=(a,b)=>TABS.indexOf(a.type)-TABS.indexOf(b.type)||(a.sub==="BASE CARDS"?-1:b.sub==="BASE CARDS"?1:0)||a.sub.localeCompare(b.sub)||cmp(a,b);
 
-function route(){const m=location.pathname.match(/^\/players\/([^/]+)/),k=m&&[...players.keys()].find(k=>slug(k)===m[1]);if(k)showPlayer(k,true);else home()}
-addEventListener("popstate",route);route();
+function tile(c){const nv=versionsOf(c).length,tags=c.type==="Base"?(vars[c.set+c.num]||[]):[];
+ return `<a class="card" href="${cardUrl(c)}"><span class="ph"><b>${c.num}</b>Photo to come</span><span class="name">${c.p.map(p=>esc(p.name)).join(" / ")}</span><span class="team">${esc(teamsOf(c))}</span><span>${c.rc?'<span class="tag rc">RC</span>':""}${tags.map(v=>`<span class="tag">${esc(v)}</span>`).join("")}</span><span class="price"><span>${plural(nv,"version")}</span><span>View →</span></span></a>`}
+
+// player search, on every page that has the box
+function matches(){const q=fold($("pq").value.trim());if(!q)return[];
+ return [...players].filter(([k])=>k.includes(q)).sort((a,b)=>b[0].startsWith(q)-a[0].startsWith(q)||b[1].cards.size-a[1].cards.size).slice(0,10)}
+function search(){if(!$("pq"))return;
+ $("pq").addEventListener("input",()=>{const m=matches();$("sug").hidden=!$("pq").value.trim();
+  $("sug").innerHTML=m.map(([k,x])=>`<a href="/players/${slug(k)}/"><span>${esc(x.name)}</span><small>${plural(x.cards.size,"card")}</small></a>`).join("")||"<span class=none>No player by that name</span>"});
+ $("pq").addEventListener("keydown",e=>{if(e.key==="Enter"){const m=matches();if(m.length)location.href=`/players/${slug(m[0][0])}/`}if(e.key==="Escape")$("sug").hidden=true});
+ document.addEventListener("click",e=>{if(!e.target.closest(".find"))$("sug").hidden=true})}
+
+function setPage(){let tab="Base";
+ $("stats").innerHTML=[["Base cards",cards.filter(c=>c.type==="Base").length],["Players",players.size],["Checklist entries",cards.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("");
+ $("team").innerHTML='<option value="">All teams</option>'+[...new Set(ROWS.map(r=>r[4]))].sort().map(t=>`<option>${esc(t)}</option>`).join("");
+ function draw(){const q=fold($("q").value.trim()),s=$("sub").value,tm=$("team").value,rc=$("rc").checked;
+  const list=cards.filter(c=>c.type===tab&&(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
+  const subs=[...new Set(cards.filter(c=>c.type===tab).map(c=>c.sub))];
+  if(tab!=="Base"&&subs.length>1&&!s&&!q&&!tm&&!rc){$("count").textContent="Choose a subset to see its players";
+   $("out").innerHTML='<div class="subs">'+subs.sort((a,b)=>title(a).localeCompare(title(b))).map(x=>`<button data-sub="${esc(x)}">${esc(title(x))}<small>${list.filter(c=>c.sub===x).length} cards</small></button>`).join("")+"</div>";return}
+  $("count").textContent=list.length+" cards, in card number order";
+  const groups=new Map();for(const c of list)(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
+  $("out").innerHTML=(tab!=="Base"&&s&&subs.length>1?'<p><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${esc(title(sub))}</h2><div class="grid">`+l.sort(cmp).map(tile).join("")+"</div>").join("")||"<p>No cards match. Clear a filter to see more.</p>")}
+ function setTab(t){tab=t;
+  $("tabs").innerHTML=TABS.map(x=>`<button aria-pressed="${x===t}">${x}</button>`).join("");
+  const subs=[...new Set(cards.filter(c=>c.type===t).map(c=>c.sub))];
+  $("sub").innerHTML='<option value="">All subsets</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(title(s))}</option>`).join("");
+  $("sub").hidden=subs.length<2;draw()}
+ $("tabs").onclick=e=>{if(e.target.tagName==="BUTTON")setTab(e.target.textContent)};
+ $("out").onclick=e=>{const s=e.target.closest("[data-sub]");if(s){$("sub").value=s.dataset.sub;draw();$("tabs").scrollIntoView()}};
+ for(const id of ["q","sub","team","rc"])$(id).addEventListener("input",draw);
+ setTab("Base")}
+
+function versionRows(c){const names=c.p.map(p=>p.name);
+ return versionsOf(c).map(v=>{const r=run(c,v),g=COLORS[colorOf(v.n)];
+  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
+  const url=`https://www.ebay.com/sch/i.html?_sacat=261328&_nkw=${encodeURIComponent(ebayWords(c,v,names))}`;
+  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
+  return `<tr><th scope="row">${g?`<span class="sw" style="background:${g}"></span>`:""}${esc(label(v.n))}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy"><a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a></td></tr>`}).join("")}
+
+function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)),low=numbered.length?Math.min(...numbered.map(v=>run(c,v))):0;
+ const others=c.p.filter(p=>fold(p.name)!==me);
+ const photo=c.sub==="BASE CARDS"?cards.filter(o=>o!==c&&o.set===c.set&&VAR[o.sub]&&o.num===c.num):[];
+ const facts=[["Card number",c.num],["Subset",title(c.sub)],["Team",teamsOf(c)],["Versions",vs.length],["Numbered versions",numbered.length||"None listed"]];
+ if(low)facts.push(["Lowest print run","/"+low]);
+ return `<section class="cardsec" id="${cardId(c)}"><span class="ph"><b>${c.num}</b>Photo to come</span><div>
+ <h3>${esc(title(c.sub))} <span>${c.num}</span>${c.rc?' <span class="tag rc">RC</span>':""}</h3>
+ ${others.length?`<p>Shared with ${others.map(p=>`<a href="${playerUrl(p.name)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}
+ <dl>${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>
+ ${photo.length?`<p class="also">Photo variations: ${photo.map(o=>`<a href="#${cardId(o)}">${esc(title(o.sub))}</a>`).join(", ")}</p>`:""}
+ <details class="vlist"><summary>${vs.length>1?`All ${vs.length} versions, print runs, pack odds`:"Pack odds"} and eBay links</summary>
+ <div class="scroll"><table><thead><tr><th>Version</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead><tbody></tbody></table></div></details></div></section>`}
+
+function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),box=$("page");
+ const autos=mine.filter(c=>c.type.startsWith("Auto")).length,total=mine.reduce((n,c)=>n+versionsOf(c).length,0);
+ const solo=mine.some(c=>c.rc&&c.p.length===1),teams=[...x.teams];
+ const base=cards.filter(c=>c.sub==="BASE CARDS").sort(cmp),at=base.findIndex(c=>c.p.some(p=>fold(p.name)===me));
+ const nb=d=>{const c=base[at+d];return c?`<a href="${playerUrl(c.p[0].name)}">${d<0?"← ":""}${c.num} ${esc(c.p[0].name)}${d>0?" →":""}</a>`:"<span></span>"};
+ const mates=[...players].filter(([k,y])=>k!==me&&teams.some(t=>y.teams.has(t))).map(([k,y])=>y.name).sort();
+ const set=mine[0].set;
+ box.innerHTML=`<p class="crumbs"><a href="/sets/">Sets</a> › <a href="/">${esc(set)}</a> › ${esc(x.name)}</p>
+ <header><h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")} · ${esc(set)}</p>
+ <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Versions to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></header>
+ <h2>Checklist</h2><div class="scroll"><table class="index"><thead><tr><th>Card</th><th>Subset</th><th>Type</th><th>Versions</th></tr></thead><tbody>${mine.map(c=>`<tr><th scope="row"><a href="#${cardId(c)}">${c.num}</a></th><td>${esc(title(c.sub))}</td><td>${c.type}</td><td>${versionsOf(c).length}</td></tr>`).join("")}</tbody></table></div>
+ ${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<h2>${t} (${l.length})</h2>${l.map(c=>cardSection(c,me)).join("")}`:""}).join("")}
+ ${at>-1?`<div class="pager">${nb(-1)}${nb(1)}</div>`:""}
+ <h2>${teams.length===1?"More "+esc(teams[0]):"Teammates"} in this set</h2><ul class="mates">${mates.map(n=>`<li><a href="${playerUrl(n)}">${esc(n)}</a></li>`).join("")}</ul>`;
+ // version tables are filled the first time they are opened
+ const fill=d=>{const tb=d.querySelector("tbody");if(!tb.children.length)tb.innerHTML=versionRows(mine.find(c=>cardId(c)===d.closest("section").id))};
+ box.addEventListener("toggle",e=>{if(e.target.classList.contains("vlist")&&e.target.open)fill(e.target)},true);
+ const jump=()=>{const s=location.hash&&document.getElementById(location.hash.slice(1));const d=(s||box.querySelector(".cardsec"))?.querySelector(".vlist");if(d){d.open=true;fill(d)}if(s)s.scrollIntoView()};
+ addEventListener("hashchange",jump);jump()}
+
+search();
+if(document.body.dataset.page==="set")setPage();
+if(document.body.dataset.page==="player")playerPage(document.body.dataset.player);
