@@ -61,8 +61,8 @@ const TEAM={"New York Yankees":["#1d3f8f","#9fb4d9"],"Los Angeles Dodgers":["#0a
 function art(c){const t=[...new Set(c.p.map(p=>p.team))],[a,b]=t.length>1?[TEAM[t[0]]?.[0],TEAM[t[1]]?.[0]]:(TEAM[t[0]]||["#2f8cff","#2f8cff"]);
  return `<span class="art" data-card="${cardId(c)}" style="--a:${a||"#2f8cff"};--b:${b||"#2f8cff"}" aria-hidden="true"><i>${c.num}</i>${c.rc?"<em>RC</em>":""}<u>${esc(c.p.map(p=>p.name.split(" ").slice(1).join(" ")||p.name).join(" / "))}</u></span>`}
 const KIND={"Base":"Base","Inserts":"Insert","Autographs":"Auto","Autograph relics":"Auto relic"};
-function tile(c){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join(" / "),vr=c.type==="Base"?(vars[c.set+c.num]||[]).length:0;
- return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${plural(nv,"version")}</span></a>`}
+function tile(c,ver){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join(" / "),vr=c.type==="Base"?(vars[c.set+c.num]||[]).length:0;
+ return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${ver?(RUNS[`${c.sub}|${ver}`]?"/"+RUNS[`${c.sub}|${ver}`]:"&nbsp;"):plural(nv,"version")}</span></a>`}
 
 // player search, on every page that has the box
 function matches(){const q=fold($("pq").value.trim());if(!q)return[];
@@ -73,26 +73,59 @@ function search(){if(!$("pq"))return;
  $("pq").addEventListener("keydown",e=>{if(e.key==="Enter"){const m=matches();if(m.length)location.href=`/players/${slug(m[0][0])}/`}if(e.key==="Escape")$("sug").hidden=true});
  document.addEventListener("click",e=>{if(!e.target.closest(".find"))$("sug").hidden=true})}
 
-function setPage(){let tab="Base";
+const pslug=n=>slug(n.toLowerCase());
+let parIndex;
+function parallels(){if(parIndex)return parIndex;parIndex=new Map();
+ for(const c of cards)for(const v of versionsOf(c)){if(!v.n||v.n==="BASE")continue;
+  (parIndex.get(v.n)??parIndex.set(v.n,[]).get(v.n)).push(c)}
+ return parIndex}
+const runsOf=(n,l)=>[...new Set(l.map(c=>RUNS[`${c.sub}|${n}`]).filter(Boolean))].sort((a,b)=>a-b);
+function parallelPicker(){const fams=new Map();
+ for(const[n,l] of parallels()){let f=finishOf(n)[0];if(n==="MOLTEN MERCURY")f="First Day Issue";
+  (fams.get(f)??fams.set(f,[]).get(f)).push([n,l])}
+ const order=["First Day Issue",...ORDER];
+ const size=([n])=>runsOf(n,parallels().get(n)).pop()||Infinity;
+ return [...fams].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([f,l])=>`<h2>${f}</h2><div class="subs">${l.sort((a,b)=>size(b)-size(a)||a[0].localeCompare(b[0])).map(([n,cs])=>{const r=runsOf(n,cs);
+  return `<a href="#parallel=${pslug(n)}">${esc(label(n))}<small>${plural(cs.length,"card")}${r.length?" · "+(r.length>2?`/${r[0]} to /${r[r.length-1]}`:r.map(x=>"/"+x).join(" or ")):""}</small></a>`}).join("")}</div>`).join("")}
+
+function setPage(){let tab="Base",par=null;
+ const names=[...TABS,"Parallels"];
+ const filtered=(list,q,s,tm,rc)=>list.filter(c=>(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
  $("stats").innerHTML=[["Base cards",cards.filter(c=>c.type==="Base").length],["Players",players.size],["Checklist entries",cards.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("");
  $("team").innerHTML='<option value="">All teams</option>'+[...new Set(ROWS.map(r=>r[4]))].sort().map(t=>`<option>${esc(t)}</option>`).join("");
  function draw(){const q=fold($("q").value.trim()),s=$("sub").value,tm=$("team").value,rc=$("rc").checked;
+  const picker=tab==="Parallels"&&!par;
+  document.querySelector(".tools").style.display=picker?"none":"";
+  if(picker){$("count").textContent="Choose a parallel to see every card that comes in it";$("out").innerHTML=parallelPicker();return}
+  if(tab==="Parallels"){const list=filtered(parallels().get(par),q,s,tm,rc);
+   const groups=new Map();for(const c of [...list].sort(bySet))(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
+   $("count").textContent=`${plural(list.length,"card")} in ${label(par)}`;
+   $("out").innerHTML='<p><a href="#parallels">← All parallels</a></p>'+([...groups].map(([sub,l])=>{const r=RUNS[`${sub}|${par}`];return `<h2>${esc(title(sub))}${r?" · /"+r:""}</h2><div class="grid">`+l.sort(cmp).map(c=>tile(c,par)).join("")+"</div>"}).join("")||"<p>No cards match. Clear a filter to see more.</p>");return}
   const list=cards.filter(c=>c.type===tab&&(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
   const subs=[...new Set(cards.filter(c=>c.type===tab).map(c=>c.sub))];
   if(tab!=="Base"&&subs.length>1&&!s&&!q&&!tm&&!rc){$("count").textContent="Choose a subset to see its players";
    $("out").innerHTML='<div class="subs">'+subs.sort((a,b)=>title(a).localeCompare(title(b))).map(x=>`<button data-sub="${esc(x)}">${esc(title(x))}<small>${list.filter(c=>c.sub===x).length} cards</small></button>`).join("")+"</div>";return}
   $("count").textContent=list.length+" cards, in card number order";
   const groups=new Map();for(const c of list)(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
-  $("out").innerHTML=(tab!=="Base"&&s&&subs.length>1?'<p><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${esc(title(sub))}</h2><div class="grid">`+l.sort(cmp).map(tile).join("")+"</div>").join("")||"<p>No cards match. Clear a filter to see more.</p>")}
+  $("out").innerHTML=(tab!=="Base"&&s&&subs.length>1?'<p><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${esc(title(sub))}</h2><div class="grid">`+l.sort(cmp).map(c=>tile(c)).join("")+"</div>").join("")||"<p>No cards match. Clear a filter to see more.</p>")}
  function setTab(t){tab=t;
-  $("tabs").innerHTML=TABS.map(x=>`<button aria-pressed="${x===t}">${x}</button>`).join("");
-  const subs=[...new Set(cards.filter(c=>c.type===t).map(c=>c.sub))];
+  $("tabs").innerHTML=names.map(x=>`<button aria-pressed="${x===t}">${x}</button>`).join("");
+  const pool=t==="Parallels"?(par?parallels().get(par):[]):cards.filter(c=>c.type===t);
+  const subs=[...new Set(pool.map(c=>c.sub))];
   $("sub").innerHTML='<option value="">All subsets</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(title(s))}</option>`).join("");
   $("sub").hidden=subs.length<2;draw()}
- $("tabs").onclick=e=>{if(e.target.tagName==="BUTTON")setTab(e.target.textContent)};
+ // the parallel being viewed lives in the address, so back works and links can be shared
+ let shown=null;
+ function route(){const h=location.hash;if(h===shown)return;shown=h;
+  if(h.startsWith("#parallel")){par=[...parallels().keys()].find(n=>h==="#parallel="+pslug(n))||null;setTab("Parallels");$("tabs").scrollIntoView()}
+  else{par=null;setTab(names.includes(tab)&&tab!=="Parallels"?tab:"Base")}}
+ $("tabs").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const t=e.target.textContent;
+  if(t==="Parallels"){if(location.hash==="#parallels"){return}location.hash="parallels";return}
+  history.pushState(null,"",location.pathname);shown="";par=null;setTab(t)};
+ addEventListener("hashchange",route);addEventListener("popstate",route);
  $("out").onclick=e=>{const s=e.target.closest("[data-sub]");if(s){$("sub").value=s.dataset.sub;draw();$("tabs").scrollIntoView()}};
  for(const id of ["q","sub","team","rc"])$(id).addEventListener("input",draw);
- setTab("Base")}
+ route()}
 
 // long checklists are grouped by finish, with the colors listed inside each one
 const GROUP_OVER=10;
@@ -181,16 +214,16 @@ async function loadPhotos(){const rows=await api("/rest/v1/photos?select=card_id
 // put photos (and, for the admin, upload buttons) into whatever is on the page
 function mainPhoto(c){const m=photos.get(cardId(c));if(!m)return null;const v=versionsOf(c).map(vkey).find(k=>m.has(k));return v?[v,m.get(v)]:[...m][0]}
 function decorate(){watch.disconnect();
- for(const el of document.querySelectorAll(".art[data-card]:not([data-done])")){el.dataset.done=1;const c=byId.get(el.dataset.card),p=mainPhoto(c);
+ for(const el of document.querySelectorAll(".art[data-card]:not([data-done])")){el.dataset.done=1;const c=byId.get(el.dataset.card),want=el.dataset.ver,p=want?(photos.get(el.dataset.card)?.get(want)?[want,photos.get(el.dataset.card).get(want)]:null):mainPhoto(c);
   if(p){el.classList.add("has");el.removeAttribute("aria-hidden");el.innerHTML=`<img src="${photoUrl(p[1])}" alt="${esc(c.p.map(x=>x.name).join(" / ")+" "+vname(p[0]))}" loading="lazy">${p[0]==="BASE"?"":`<span class="which">${esc(vname(p[0]))}${RUNS[`${c.sub}|${p[0]}`]?" /"+RUNS[`${c.sub}|${p[0]}`]:""}</span>`}`}
-  if(admin){el.removeAttribute("aria-hidden");el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.card}">${p?"Change photo":"+ Add photo"}</button>`)}}
+  if(admin){el.removeAttribute("aria-hidden");el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.card}"${want?` data-ver="${esc(want)}"`:""}>${p?"Change photo":"+ Add photo"}</button>`)}}
  for(const tr of document.querySelectorAll("tr[data-version]:not([data-done])")){tr.dataset.done=1;const id=tr.closest("section").id,path=photos.get(id)?.get(tr.dataset.version),th=tr.querySelector("th");
   if(path)th.insertAdjacentHTML("beforeend",` <a class="thumb" href="${photoUrl(path)}" target="_blank" rel="noopener"><img src="${photoUrl(path)}" alt="Photo of this version" loading="lazy"></a>`);
   if(admin)th.insertAdjacentHTML("beforeend",` <button type="button" class="mini" data-add="${id}" data-ver="${esc(tr.dataset.version)}">${path?"Change":"+ Photo"}</button>`)}
  watch.observe(document.body,{childList:true,subtree:true})}
 const watch=new MutationObserver(decorate);
 function redraw(){for(const el of document.querySelectorAll("[data-done]")){delete el.dataset.done;
-  if(el.classList.contains("art")){const t=document.createElement("template");t.innerHTML=art(byId.get(el.dataset.card));el.replaceWith(t.content)}
+  if(el.classList.contains("art")){const t=document.createElement("template");t.innerHTML=art(byId.get(el.dataset.card));if(el.dataset.ver)t.content.firstElementChild.dataset.ver=el.dataset.ver;el.replaceWith(t.content)}
   else el.querySelectorAll(".thumb,.mini").forEach(x=>x.remove())}decorate()}
 
 // crop and straighten: map the card's four corners onto a flat rectangle

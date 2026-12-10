@@ -138,3 +138,7 @@ button,select,input{border-color:transparent;background:#121218}
 nav button[aria-pressed=true],.save{background:var(--acc)}
 .link{background:none}
 th small{display:block;color:var(--mute);font-size:11px}
+.subs a{display:block;text-align:left;padding:14px;background:#121218;border-radius:8px;color:var(--ink);text-decoration:none}
+.subs a:hover,.subs a:focus-visible{background:#1d1d24}
+.subs small{font-size:12px}
+nav#tabs{flex-wrap:wrap}
