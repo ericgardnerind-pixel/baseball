@@ -118,3 +118,22 @@ a.card:hover,a.card:focus-visible{border-color:var(--acc);box-shadow:0 0 16px #2
 .art:not(.has) u{background:none;color:#7d7d8a;border-top:1px solid #24242c}
 .fam>summary .low{margin-left:auto}
 a.card .name{font-size:14px;white-space:normal;overflow:visible}
+/* seamless: no boxed sections, spacing does the separating */
+header,.cardsec,.fam,.setrow,a.card{background:none;border:0;border-radius:0;box-shadow:none}
+header{padding:12px 0}
+a.card,a.card:hover,a.card:focus-visible{padding:0 0 12px;box-shadow:none}
+a.card:hover .art:not(.has),a.card:focus-visible .art:not(.has){background:#1d1d24}
+.cardsec,.cardsec:target{padding:28px 0 12px;margin:0;box-shadow:none}
+.fam{padding:0;margin:0}
+.fam>summary:hover b{color:var(--acc)}
+.setrow,.setrow:hover{padding:16px 0;box-shadow:none}
+.setrow:hover b,.setrow:hover h2{color:var(--acc)}
+th,td{border-top-color:#17171e}
+.fam.base th,.fam.base td{border-top:0}
+.art:not(.has){border:0}
+.art:not(.has) u{border-top:0}
+button,select,input{border-color:transparent;background:#121218}
+.find input,.find input:focus{border-color:transparent;box-shadow:none}
+.find input:focus{background:#1a1a22}
+nav button[aria-pressed=true],.save{background:var(--acc)}
+.link{background:none}
