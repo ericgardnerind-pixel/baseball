@@ -44,7 +44,7 @@ const imgOf=(c,v)=>IMAGES[`${c.num}|${c.sub}|${v.n}`];
 for(const s of SETS)for(const[sub,l]of Object.entries(s.versions))for(const[n]of l)if(/SUPERFRACTOR|PRINTING PLATE/.test(n))RUNS[`${sub}|${n}`]=1;
 function versionsOf(c){const raw=SETS.find(s=>s.set===c.set).versions[c.sub]||[];
  const l=raw.map(([n,o])=>({n,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
- if(c.type==="Base")l.unshift({n:"BASE",o:{},best:0});if(!l.length)l.push({n:"",o:{},best:0});const run=v=>RUNS[`${c.sub}|${v.n}`],grp=v=>v.n==="BASE"?0:run(v)?2:c.sub==="BASE CARDS"&&!PLAIN.has(v.n)?3:1;
+ if(c.type==="Base")l.unshift({n:"BASE",o:{},best:0});if(!l.length)l.push({n:"",o:{},best:0});const run=v=>RUNS[`${c.sub}|${v.n}`],grp=v=>v.n==="BASE"||!v.n?0:run(v)?2:c.sub==="BASE CARDS"&&!PLAIN.has(v.n)?3:1;
  return l.sort((a,b)=>grp(a)-grp(b)||(run(b)||0)-(run(a)||0)||a.best-b.best)}
 const players=new Map();
 for(const c of cards)for(const p of c.p){const k=fold(p.name);if(!players.has(k))players.set(k,{name:p.name,teams:new Set(),cards:new Set()});const x=players.get(k);x.teams.add(p.team);x.cards.add(c)}
@@ -162,10 +162,12 @@ function versionRow(c,v,name){const r=run(c,v);
  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
  return `<tr data-version="${esc(v.n||"STANDARD")}"><th scope="row">${esc(name)}${v.n==="MOLTEN MERCURY"?" <small>First Day Issue</small>":""}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy"><a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a></td></tr>`}
 const vtable=rows=>`<div class="scroll"><table class="vt"><thead><tr><th>Version</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-function versionList(c){const vs=versionsOf(c);
- if(vs.length<=GROUP_OVER)return vtable(vs.map(v=>versionRow(c,v,label(v.n))).join(""));
- return families(vs).map(([f,l])=>{const rows=vtable(l.map(x=>versionRow(c,x.v,x.name)).join(""));
-  if(f==="Base card")return `<div class="fam base">${rows}</div>`;
+// the standard card always sits by itself, ahead of every parallel
+function versionList(c){const vs=versionsOf(c),std=vs.find(v=>!v.n||v.n==="BASE"),rest=vs.filter(v=>v!==std);
+ const top=std?`<div class="fam std">${vtable(versionRow(c,std,std.n?"Base":"Standard"))}</div>`:"";
+ if(!rest.length)return top;
+ if(vs.length<=GROUP_OVER)return top+vtable(rest.map(v=>versionRow(c,v,label(v.n))).join(""));
+ return top+families(rest).map(([f,l])=>{const rows=vtable(l.map(x=>versionRow(c,x.v,x.name)).join(""));
   const runs=l.map(x=>run(c,x.v)).filter(Boolean);
   return `<details class="fam"><summary><b>${f}</b><span class="n">${l.length}</span><span class="low">${runs.length?"down to /"+Math.min(...runs):""}</span></summary>${rows}</details>`}).join("")}
 

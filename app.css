@@ -109,8 +109,7 @@ a.card:hover,a.card:focus-visible{border-color:var(--acc);box-shadow:0 0 16px #2
 .fam>summary .dots{display:flex;flex-wrap:wrap;gap:4px;margin:0;flex:1}
 .fam>summary .low{color:var(--mute);font-size:13px;white-space:nowrap}
 .fam:has(.thumb)>summary b::after{content:"●";color:var(--lime);font-size:9px;margin-left:6px;vertical-align:middle}
-.fam.base thead{display:none}
-.fam .scroll{margin:0 0 8px}.fam.base .scroll{margin:0}
+.fam .scroll{margin:0 0 8px}
 @media(max-width:600px){.fam>summary b{min-width:84px}.fam>summary .low{display:none}}
 /* placeholders stay neutral and matte so real photos are what stands out */
 .art:not(.has){border:1px solid #2a2a33;background:#141418}
@@ -129,7 +128,6 @@ a.card:hover .art:not(.has),a.card:focus-visible .art:not(.has){background:#1d1d
 .setrow,.setrow:hover{padding:16px 0;box-shadow:none}
 .setrow:hover b,.setrow:hover h2{color:var(--acc)}
 th,td{border-top-color:#17171e}
-.fam.base th,.fam.base td{border-top:0}
 .art:not(.has){border:0}
 .art:not(.has) u{border-top:0}
 button,select,input{border-color:transparent;background:#121218}
@@ -146,3 +144,6 @@ nav#tabs{flex-wrap:wrap}
 .editor label.drop input{display:block;margin:10px auto 0}
 .editor label.drop.over{border-color:var(--acc);background:#2f8cff1f;color:var(--ink)}
 .art.over,tr.over{outline:2px dashed var(--acc);outline-offset:2px}
+.vt{table-layout:fixed}.vt th:nth-child(1){width:27%}.vt th:nth-child(2){width:16%}.vt th:nth-child(3){width:31%}.vt th:nth-child(4){width:26%}
+.fam.std{margin-bottom:22px}.fam.std .scroll{margin:0}
+.vt td.buy a{display:inline-block;margin-right:8px}
