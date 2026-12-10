@@ -59,7 +59,7 @@ const bySet=(a,b)=>TABS.indexOf(a.type)-TABS.indexOf(b.type)||(a.sub==="BASE CAR
 // team colours drive the stand-in art until real photos can be shown
 const TEAM={"New York Yankees":["#1d3f8f","#9fb4d9"],"Los Angeles Dodgers":["#0a7cff","#e8f1ff"],"Chicago White Sox":["#3a3a44","#d6d9de"],"St. Louis Cardinals":["#e3173e","#ffd23f"],"Cleveland Guardians":["#e50022","#1b3a6b"],"Cleveland":["#e50022","#1b3a6b"],"Pittsburgh Pirates":["#ffc20e","#222226"],"Atlanta Braves":["#d6123c","#16356e"],"Boston Red Sox":["#d5192e","#0d2b56"],"Philadelphia Phillies":["#ff2438","#2f6bd8"],"Cincinnati Reds":["#ff0022","#ffb3bd"],"New York Mets":["#0057d9","#ff6a13"],"Toronto Blue Jays":["#1264e3","#6fd3ff"],"Detroit Tigers":["#17386e","#ff6b1f"],"Miami Marlins":["#00c2e8","#ff3d6e"],"Florida Marlins":["#00b3a4","#16161c"],"Baltimore Orioles":["#ff5a00","#1a1a1e"],"Seattle Mariners":["#00857c","#14386b"],"San Diego Padres":["#ffc425","#5a3a22"],"Milwaukee Brewers":["#ffc52f","#14336b"],"San Francisco Giants":["#ff6a13","#26211e"],"New York Giants":["#ff6a13","#1d3557"],"Chicago Cubs":["#1451c9","#e0243c"],"Houston Astros":["#ff7f1f","#0b2d5c"],"Athletics":["#00915a","#ffcc1f"],"Oakland Athletics":["#00915a","#ffcc1f"],"Tampa Bay Rays":["#2f7fe0","#9fe0ff"],"Angels":["#e8112d","#8a96a8"],"Kansas City Royals":["#1664d9","#d9b673"],"Texas Rangers":["#0b4fbf","#e01a3c"],"Colorado Rockies":["#6a35c9","#c4ced4"],"Washington Nationals":["#d9143a","#1d3b78"],"Arizona Diamondbacks":["#c4153d","#30ced8"],"Minnesota Twins":["#e0183d","#123a75"],"Montréal Expos":["#1b6fe0","#ff3b4e"]};
 function art(c){const t=[...new Set(c.p.map(p=>p.team))],[a,b]=t.length>1?[TEAM[t[0]]?.[0],TEAM[t[1]]?.[0]]:(TEAM[t[0]]||["#00f0ff","#ff3df2"]);
- return `<span class="art" style="--a:${a||"#00f0ff"};--b:${b||"#ff3df2"}" aria-hidden="true"><i>${c.num}</i>${c.rc?"<em>RC</em>":""}<u>${esc(c.p.map(p=>p.name.split(" ").slice(1).join(" ")||p.name).join(" / "))}</u></span>`}
+ return `<span class="art" data-card="${cardId(c)}" style="--a:${a||"#00f0ff"};--b:${b||"#ff3df2"}" aria-hidden="true"><i>${c.num}</i>${c.rc?"<em>RC</em>":""}<u>${esc(c.p.map(p=>p.name.split(" ").slice(1).join(" ")||p.name).join(" / "))}</u></span>`}
 const KIND={"Base":"Base","Inserts":"Insert","Autographs":"Auto","Autograph relics":"Auto relic"};
 const dots=c=>[...new Set(versionsOf(c).map(v=>COLORS[colorOf(v.n)]).filter(Boolean))].map(h=>`<s style="--c:${h}"></s>`).join("");
 function tile(c){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join(" / "),vr=c.type==="Base"?(vars[c.set+c.num]||[]).length:0;
@@ -100,7 +100,7 @@ function versionRows(c){const names=c.p.map(p=>p.name);
   const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
   const url=`https://www.ebay.com/sch/i.html?_sacat=261328&_nkw=${encodeURIComponent(ebayWords(c,v,names))}`;
   const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
-  return `<tr><th scope="row">${g?`<span class="sw" style="background:${g}"></span>`:""}${esc(label(v.n))}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy"><a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a></td></tr>`}).join("")}
+  return `<tr data-version="${esc(v.n||"STANDARD")}"><th scope="row">${g?`<span class="sw" style="background:${g}"></span>`:""}${esc(label(v.n))}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy"><a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a></td></tr>`}).join("")}
 
 function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)),low=numbered.length?Math.min(...numbered.map(v=>run(c,v))):0;
  const others=c.p.filter(p=>fold(p.name)!==me);
@@ -138,3 +138,108 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
 search();
 if(document.body.dataset.page==="set")setPage();
 if(document.body.dataset.page==="player")playerPage(document.body.dataset.player);
+// card photos live in Supabase; the key below is the public one, and database rules decide who may write
+const SB="https://dwdhhfuxiaxsfvxhgucf.supabase.co",KEY="sb_publishable_C7ilD8u6IALlobhFcSguSw_TCwh8fSN";
+const photos=new Map(),byId=new Map(cards.map(c=>[cardId(c),c]));
+let admin=false;
+const vkey=v=>v.n||"STANDARD";
+const vname=n=>n==="STANDARD"||n==="BASE"?title(n):label(n);
+const photoUrl=p=>`${SB}/storage/v1/object/public/cards/${p}`;
+const store={get(){try{return JSON.parse(localStorage.getItem("ri-session"))}catch{return null}},set(s){try{s?localStorage.setItem("ri-session",JSON.stringify(s)):localStorage.removeItem("ri-session")}catch{}}};
+async function signIn(body,type){const r=await fetch(`${SB}/auth/v1/token?grant_type=${type}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||"Sign in failed");
+ const s={access:j.access_token,refresh:j.refresh_token,until:Date.now()+j.expires_in*1000,email:j.user?.email};store.set(s);return s}
+async function session(){let s=store.get();if(!s)return null;
+ if(Date.now()>s.until-60000){try{s=await signIn({refresh_token:s.refresh},"refresh_token")}catch{store.set(null);return null}}return s}
+async function api(path,opt={}){const s=await session();
+ const r=await fetch(SB+path,{...opt,headers:{apikey:KEY,...(s?{Authorization:"Bearer "+s.access}:{}),...opt.headers}});
+ if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||j.error||"Request failed ("+r.status+")")}
+ return r.status===204?null:r.json().catch(()=>null)}
+async function loadPhotos(){const rows=await api("/rest/v1/photos?select=card_id,version,path&limit=10000");photos.clear();
+ for(const r of rows)(photos.get(r.card_id)??photos.set(r.card_id,new Map()).get(r.card_id)).set(r.version,r.path)}
+
+// put photos (and, for the admin, upload buttons) into whatever is on the page
+function mainPhoto(c){const m=photos.get(cardId(c));if(!m)return null;const v=versionsOf(c).map(vkey).find(k=>m.has(k));return v?[v,m.get(v)]:[...m][0]}
+function decorate(){watch.disconnect();
+ for(const el of document.querySelectorAll(".art[data-card]:not([data-done])")){el.dataset.done=1;const c=byId.get(el.dataset.card),p=mainPhoto(c);
+  if(p){el.classList.add("has");el.removeAttribute("aria-hidden");el.innerHTML=`<img src="${photoUrl(p[1])}" alt="${esc(c.p.map(x=>x.name).join(" / ")+" "+vname(p[0]))}" loading="lazy">`}
+  if(admin){el.removeAttribute("aria-hidden");el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.card}">${p?"Change photo":"+ Add photo"}</button>`)}}
+ for(const tr of document.querySelectorAll("tr[data-version]:not([data-done])")){tr.dataset.done=1;const id=tr.closest("section").id,path=photos.get(id)?.get(tr.dataset.version),th=tr.querySelector("th");
+  if(path)th.insertAdjacentHTML("beforeend",` <a class="thumb" href="${photoUrl(path)}" target="_blank" rel="noopener"><img src="${photoUrl(path)}" alt="Photo of this version" loading="lazy"></a>`);
+  if(admin)th.insertAdjacentHTML("beforeend",` <button type="button" class="mini" data-add="${id}" data-ver="${esc(tr.dataset.version)}">${path?"Change":"+ Photo"}</button>`)}
+ watch.observe(document.body,{childList:true,subtree:true})}
+const watch=new MutationObserver(decorate);
+function redraw(){for(const el of document.querySelectorAll("[data-done]")){delete el.dataset.done;
+  if(el.classList.contains("art")){const t=document.createElement("template");t.innerHTML=art(byId.get(el.dataset.card));el.replaceWith(t.content)}
+  else el.querySelectorAll(".thumb,.mini").forEach(x=>x.remove())}decorate()}
+
+// crop and straighten: map the card's four corners onto a flat rectangle
+function homography(w,h,q){const src=[[0,0],[w,0],[w,h],[0,h]],A=[];
+ src.forEach(([x,y],i)=>{const[u,v]=q[i];A.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])});
+ for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+  for(let r=0;r<8;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<9;k++)A[r][k]-=f*A[c][k]}}
+ return A.map((r,i)=>r[8]/r[i])}
+function warp(source,q){const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),wide=d(q[0],q[1])+d(q[3],q[2])>d(q[0],q[3])+d(q[1],q[2]);
+ const W=wide?1050:750,H=wide?750:1050,[a,b,c,e,f,g,i,j]=homography(W,H,q),sw=source.width,sh=source.height;
+ const s=source.getContext("2d").getImageData(0,0,sw,sh).data,out=document.createElement("canvas");out.width=W;out.height=H;
+ const ctx=out.getContext("2d"),img=ctx.createImageData(W,H),o=img.data;
+ for(let y=0,n=0;y<H;y++)for(let x=0;x<W;x++,n+=4){const z=i*(x+.5)+j*(y+.5)+1;
+  const u=Math.min(sw-1.001,Math.max(0,(a*(x+.5)+b*(y+.5)+c)/z-.5)),v=Math.min(sh-1.001,Math.max(0,(e*(x+.5)+f*(y+.5)+g)/z-.5));
+  const u0=u|0,v0=v|0,du=u-u0,dv=v-v0,p=(v0*sw+u0)*4,r=p+sw*4;
+  for(let k=0;k<3;k++)o[n+k]=(s[p+k]*(1-du)+s[p+4+k]*du)*(1-dv)+(s[r+k]*(1-du)+s[r+4+k]*du)*dv;o[n+3]=255}
+ ctx.putImageData(img,0,0);return out}
+
+function editor(id,ver){const c=byId.get(id),vs=versionsOf(c).map(vkey),names=c.p.map(p=>p.name).join(" / ");
+ const d=document.createElement("dialog");d.className="editor";
+ d.innerHTML=`<div class="bar"><b>${esc(c.num)} · ${esc(names)}</b><button type="button" data-x>Close</button></div>
+ <label>Version <select>${vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}</option>`).join("")}</select></label>
+ <label class="pick">Photo <input type="file" accept="image/*"></label>
+ <p class="hint">Drag the four dots onto the corners of the card.</p>
+ <div class="work"><div class="stage" hidden><canvas></canvas><svg><polygon></polygon></svg>${["top left","top right","bottom right","bottom left"].map((n,i)=>`<button type="button" class="dot" data-i="${i}" aria-label="${n} corner"></button>`).join("")}</div><div class="result" hidden></div></div>
+ <div class="bar"><span><button type="button" data-rot hidden>Rotate</button> <button type="button" data-del hidden>Remove saved photo</button></span><button type="button" class="save" data-save disabled>Save photo</button></div><p class="msg" role="status"></p>`;
+ document.body.append(d);d.showModal();
+ const q=s=>d.querySelector(s),sel=q("select"),stage=q(".stage"),cv=q(".stage canvas"),msg=t=>q(".msg").textContent=t;
+ const src=document.createElement("canvas");let pts=null,result=null;
+ if(ver)sel.value=ver;
+ const saved=()=>photos.get(id)?.get(sel.value);
+ const refresh=()=>q("[data-del]").hidden=!saved();sel.onchange=refresh;refresh();
+ const place=()=>{const k=cv.clientWidth/cv.width;pts.forEach(([x,y],i)=>{const h=d.querySelector(`.dot[data-i="${i}"]`);h.style.left=x*k+"px";h.style.top=y*k+"px"});q("polygon").setAttribute("points",pts.map(([x,y])=>x*k+","+y*k).join(" "))};
+ const preview=()=>{result=warp(src,pts);q(".result").replaceChildren(result);q(".result").hidden=false;q("[data-save]").disabled=false};
+ function show(){cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0);stage.hidden=false;q("[data-rot]").hidden=false;
+  const w=src.width,h=src.height;pts=[[w*.15,h*.12],[w*.85,h*.12],[w*.85,h*.88],[w*.15,h*.88]];place();preview()}
+ q("input").onchange=async e=>{const file=e.target.files[0];if(!file)return;msg("Opening…");
+  try{const bm=await createImageBitmap(file,{imageOrientation:"from-image"}),k=Math.min(1,1800/Math.max(bm.width,bm.height));
+   src.width=Math.round(bm.width*k);src.height=Math.round(bm.height*k);src.getContext("2d").drawImage(bm,0,0,src.width,src.height);show();msg("")}
+  catch{msg("That file couldn't be opened. Try a JPG or PNG.")}};
+ q("[data-rot]").onclick=()=>{const t=document.createElement("canvas");t.width=src.height;t.height=src.width;const x=t.getContext("2d");x.translate(t.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);
+  src.width=t.width;src.height=t.height;src.getContext("2d").drawImage(t,0,0);show()};
+ let drag=null;
+ const move=(i,x,y)=>{pts[i]=[Math.min(src.width,Math.max(0,x)),Math.min(src.height,Math.max(0,y))];place()};
+ for(const h of d.querySelectorAll(".dot")){const i=+h.dataset.i;
+  h.onpointerdown=e=>{drag=i;h.setPointerCapture(e.pointerId);e.preventDefault()};
+  h.onpointermove=e=>{if(drag!==i)return;const r=cv.getBoundingClientRect(),k=src.width/r.width;move(i,(e.clientX-r.left)*k,(e.clientY-r.top)*k)};
+  h.onpointerup=h.onpointercancel=()=>{if(drag===i){drag=null;preview()}};
+  h.onkeydown=e=>{const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!step)return;e.preventDefault();const n=e.shiftKey?12:3;move(i,pts[i][0]+step[0]*n,pts[i][1]+step[1]*n);preview()}}
+ const close=()=>{d.close();d.remove()};q("[data-x]").onclick=close;d.oncancel=e=>{e.preventDefault();close()};
+ const removeFile=p=>api("/storage/v1/object/cards/"+p,{method:"DELETE"}).catch(()=>{});
+ q("[data-save]").onclick=async()=>{const v=sel.value,old=saved();q("[data-save]").disabled=true;msg("Saving…");
+  try{const blob=await new Promise(r=>result.toBlob(r,"image/jpeg",.88));
+   const path=`${id}/${slug(v.toLowerCase())}-${Date.now()}.jpg`;
+   await api("/storage/v1/object/cards/"+path,{method:"POST",headers:{"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:blob});
+   await api("/rest/v1/photos?on_conflict=card_id,version",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({card_id:id,version:v,path})});
+   if(old)await removeFile(old);await loadPhotos();redraw();close()}
+  catch(e){msg("Not saved: "+e.message);q("[data-save]").disabled=false}};
+ q("[data-del]").onclick=async()=>{if(!confirm("Remove the saved photo for this version?"))return;const v=sel.value,old=saved();
+  try{await api(`/rest/v1/photos?card_id=eq.${id}&version=eq.${encodeURIComponent(v)}`,{method:"DELETE"});await removeFile(old);await loadPhotos();redraw();refresh();msg("Removed.")}
+  catch(e){msg("Not removed: "+e.message)}}}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;e.preventDefault();e.stopPropagation();editor(b.dataset.add,b.dataset.ver)},true);
+
+function adminPage(){const box=$("admin"),draw=async()=>{const s=await session();
+  if(!s){box.innerHTML=`<h1>Admin sign in</h1><form><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="save">Sign in</button><p class="msg" role="status"></p></form>`;
+   box.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target;try{await signIn({email:f.email.value,password:f.password.value},"password");await check();draw()}catch(x){f.querySelector(".msg").textContent=x.message}};return}
+  box.innerHTML=`<h1>Admin</h1><p>Signed in as ${esc(s.email||"")}.</p><p>${admin?`Photo uploads are on. Open <a href="/">the set</a> or any player and select <b>+ Add photo</b>.`:"This account isn't set up as an admin, so uploads are off."}</p><button type="button">Sign out</button>`;
+  box.querySelector("button").onclick=()=>{store.set(null);admin=false;draw()}};draw()}
+
+async function check(){admin=false;if(!await session())return;try{admin=await api("/rest/v1/rpc/am_i_admin",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})===true}catch{}}
+(async()=>{await Promise.all([check(),loadPhotos().catch(()=>{})]);decorate();if($("admin"))adminPage()})();
