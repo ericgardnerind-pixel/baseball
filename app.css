@@ -119,3 +119,7 @@ a.card:hover,a.card:focus-visible{border-color:var(--acc);box-shadow:0 0 16px #0
 .dots,.fam>summary .dots{gap:3px}
 .dots{padding-left:3px;min-height:16px}
 .sw{height:13px;width:6px;margin:0 9px 0 3px;vertical-align:-2px}
+/* placeholders stay neutral so real photos are what stands out */
+.art:not(.has){border-color:#34343f;background:linear-gradient(115deg,transparent 42%,#ffffff0d 50%,transparent 58%),linear-gradient(160deg,#202027,#121217)}
+.art:not(.has) i{color:#8d8d9c;text-shadow:none}
+.art:not(.has) u{background:#0000;color:#8d8d9c;border-top:1px solid #2a2a34}
