@@ -64,14 +64,21 @@ const KIND={"Base":"Base","Inserts":"Insert","Autographs":"Auto","Autograph reli
 function tile(c,ver){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join(" / "),vr=c.type==="Base"?(vars[c.set+c.num]||[]).length:0;
  return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${ver?(RUNS[`${c.sub}|${ver}`]?"/"+RUNS[`${c.sub}|${ver}`]:"&nbsp;"):plural(nv,"version")}</span></a>`}
 
+// search finds insert and autograph sets by name as well as players
+const subUrl=sub=>"/#subset="+slug(sub.toLowerCase());
+function subMatches(q){if(q.length<3)return[];
+ return [...new Set(cards.filter(c=>c.sub!=="BASE CARDS").map(c=>c.sub))].filter(x=>fold(title(x)).includes(q))
+  .map(x=>({sub:x,n:cards.filter(c=>c.sub===x).length,type:cards.find(c=>c.sub===x).type}))}
+const subLink=x=>`<a href="${subUrl(x.sub)}"><span>${esc(title(x.sub))}</span><small>${x.type} · ${plural(x.n,"card")}</small></a>`;
+
 // player search, on every page that has the box
 function matches(){const q=fold($("pq").value.trim());if(!q)return[];
  return [...players].filter(([k])=>k.includes(q)).sort((a,b)=>b[0].startsWith(q)-a[0].startsWith(q)||b[1].cards.size-a[1].cards.size).slice(0,10)}
 function search(){if(!$("pq"))return;
  $("pq").addEventListener("input",()=>{const m=matches();$("sug").hidden=!$("pq").value.trim();
-  $("sug").innerHTML=m.map(([k,x])=>`<a href="/players/${slug(k)}/"><span>${esc(x.name)}</span><small>${plural(x.cards.size,"card")}</small></a>`).join("")||"<span class=none>No player by that name</span>"});
- $("pq").addEventListener("keydown",e=>{if(e.key==="Enter"){const m=matches();if(m.length)location.href=`/players/${slug(m[0][0])}/`}if(e.key==="Escape")$("sug").hidden=true});
- document.addEventListener("click",e=>{if(!e.target.closest(".find"))$("sug").hidden=true})}
+  $("sug").innerHTML=m.map(([k,x])=>`<a href="/players/${slug(k)}/"><span>${esc(x.name)}</span><small>${plural(x.cards.size,"card")}</small></a>`).join("")+subMatches(fold($("pq").value.trim())).slice(0,6).map(subLink).join("")||"<span class=none>Nothing by that name</span>"});
+ $("pq").addEventListener("keydown",e=>{if(e.key==="Enter"){const m=matches();const x=subMatches(fold($("pq").value.trim()))[0];if(m.length)location.href=`/players/${slug(m[0][0])}/`;else if(x)location.href=subUrl(x.sub)}if(e.key==="Escape")$("sug").hidden=true});
+ document.addEventListener("click",e=>{if(!e.target.closest(".find")||e.target.closest("#sug a"))$("sug").hidden=true})}
 
 const pslug=n=>slug(n.toLowerCase());
 let parIndex;
@@ -101,13 +108,14 @@ function setPage(){let tab="Base",par=null;
    const groups=new Map();for(const c of [...list].sort(bySet))(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
    $("count").textContent=`${plural(list.length,"card")} in ${label(par)}`;
    $("out").innerHTML='<p><a href="#parallels">← All parallels</a></p>'+([...groups].map(([sub,l])=>{const r=RUNS[`${sub}|${par}`];return `<h2>${esc(title(sub))}${r?" · /"+r:""}</h2><div class="grid">`+l.sort(cmp).map(c=>tile(c,par)).join("")+"</div>"}).join("")||"<p>No cards match. Clear a filter to see more.</p>");return}
+  const sets=subMatches(q),jump=sets.length?`<div class="subs">${sets.map(subLink).join("")}</div>`:"";
   const list=cards.filter(c=>c.type===tab&&(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
   const subs=[...new Set(cards.filter(c=>c.type===tab).map(c=>c.sub))];
   if(tab!=="Base"&&subs.length>1&&!s&&!q&&!tm&&!rc){$("count").textContent="Choose a subset to see its players";
    $("out").innerHTML='<div class="subs">'+subs.sort((a,b)=>title(a).localeCompare(title(b))).map(x=>`<button data-sub="${esc(x)}">${esc(title(x))}<small>${list.filter(c=>c.sub===x).length} cards</small></button>`).join("")+"</div>";return}
   $("count").textContent=list.length+" cards, in card number order";
   const groups=new Map();for(const c of list)(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
-  $("out").innerHTML=(tab!=="Base"&&s&&subs.length>1?'<p><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${esc(title(sub))}</h2><div class="grid">`+l.sort(cmp).map(c=>tile(c)).join("")+"</div>").join("")||"<p>No cards match. Clear a filter to see more.</p>")}
+  $("out").innerHTML=jump+(tab!=="Base"&&s&&subs.length>1?'<p><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${esc(title(sub))}</h2><div class="grid">`+l.sort(cmp).map(c=>tile(c)).join("")+"</div>").join("")||(jump?"":"<p>No cards match. Clear a filter to see more.</p>"))}
  function setTab(t){tab=t;
   $("tabs").innerHTML=names.map(x=>`<button aria-pressed="${x===t}">${x}</button>`).join("");
   const pool=t==="Parallels"?(par?parallels().get(par):[]):cards.filter(c=>c.type===t);
@@ -118,6 +126,9 @@ function setPage(){let tab="Base",par=null;
  let shown=null;
  function route(){const h=location.hash;if(h===shown)return;shown=h;
   if(h.startsWith("#parallel")){par=[...parallels().keys()].find(n=>h==="#parallel="+pslug(n))||null;setTab("Parallels");$("tabs").scrollIntoView()}
+  else if(h.startsWith("#subset=")){const c=cards.find(c=>subUrl(c.sub)==="/"+h);par=null;
+   if(!c){setTab("Base");return}
+   $("q").value="";setTab(c.type);$("sub").value=c.sub;draw();$("tabs").scrollIntoView()}
   else{par=null;setTab(names.includes(tab)&&tab!=="Parallels"?tab:"Base")}}
  $("tabs").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const t=e.target.textContent;
   if(t==="Parallels"){if(location.hash==="#parallels"){return}location.hash="parallels";return}
