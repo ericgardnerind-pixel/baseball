@@ -253,6 +253,14 @@ function warp(source,q){const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),wide=d(q[
   for(let k=0;k<3;k++)o[n+k]=(s[p+k]*(1-du)+s[p+4+k]*du)*(1-dv)+(s[r+k]*(1-du)+s[r+4+k]*du)*dv;o[n+3]=255}
  ctx.putImageData(img,0,0);return out}
 
+// a drop from this computer carries a file; a drop from a web page usually carries only the image's address
+const BLOCKED="That site blocks dragging. Right-click the photo, choose Copy image, then paste it here.";
+async function grab(dt){if(dt.files[0])return dt.files[0];
+ const html=dt.getData("text/html"),src=html&&new DOMParser().parseFromString(html,"text/html").querySelector("img")?.getAttribute("src");
+ const url=[src,...dt.getData("text/uri-list").split(/\r?\n/)].find(u=>/^(https?:\/\/|data:image\/)/.test(u||""));
+ if(!url)return null;
+ try{const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"}),b=await r.blob();return r.ok&&b.type.startsWith("image/")?b:null}catch{return null}}
+
 function editor(id,ver,dropped){const c=byId.get(id),vs=versionsOf(c).map(vkey),names=c.p.map(p=>p.name).join(" / ");
  const d=document.createElement("dialog");d.className="editor";
  const options=vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
@@ -289,12 +297,13 @@ function editor(id,ver,dropped){const c=byId.get(id),vs=versionsOf(c).map(vkey),
    src.width=Math.round(bm.width*k);src.height=Math.round(bm.height*k);src.getContext("2d").drawImage(bm,0,0,src.width,src.height);show();msg("")}
   catch{msg("That file couldn't be opened. Try a JPG or PNG.")}};
  q("input").onchange=e=>load(e.target.files[0]);
+ const take=p=>{msg("Opening…");p.then(f=>f?load(f):msg(BLOCKED))};
  // anywhere on the window takes a dropped or pasted photo
  d.ondragover=e=>{e.preventDefault();q(".drop").classList.add("over")};
  d.ondragleave=e=>{if(!d.contains(e.relatedTarget))q(".drop").classList.remove("over")};
- d.ondrop=e=>{e.preventDefault();e.stopPropagation();q(".drop").classList.remove("over");const f=e.dataTransfer.files[0];f?load(f):msg("Drag the photo from your computer, not from another web page.")};
+ d.ondrop=e=>{e.preventDefault();e.stopPropagation();q(".drop").classList.remove("over");take(grab(e.dataTransfer))};
  d.onpaste=e=>{const f=e.clipboardData.files[0];if(f){e.preventDefault();load(f)}};
- load(dropped);
+ if(dropped)take(dropped);
  q("[data-rot]").onclick=()=>{const t=document.createElement("canvas");t.width=src.height;t.height=src.width;const x=t.getContext("2d");x.translate(t.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);
   src.width=t.width;src.height=t.height;src.getContext("2d").drawImage(t,0,0);show()};
  let drag=null;
@@ -320,7 +329,10 @@ function editor(id,ver,dropped){const c=byId.get(id),vs=versionsOf(c).map(vkey),
 document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;e.preventDefault();e.stopPropagation();editor(b.dataset.add,b.dataset.ver)},true);
 
 // the admin can drop a photo straight onto a card or a version row
-const hasFile=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+// ignore drags that start on this page, such as dragging one of the site's own card links
+let ours=false;
+document.addEventListener("dragstart",()=>ours=true);document.addEventListener("dragend",()=>ours=false);
+const hasFile=e=>!ours&&[...(e.dataTransfer?.types||[])].some(t=>t==="Files"||t==="text/uri-list");
 const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-version]");if(!el)return null;
  if(el.matches("tr"))return{el,id:el.closest("section").id,ver:el.dataset.version};
  const art=el.matches(".art")?el:el.querySelector(".art");return{el:art,id:art.dataset.card,ver:art.dataset.ver}};
@@ -328,7 +340,7 @@ let over=null;
 const mark=el=>{over?.classList.remove("over");over=el;el?.classList.add("over")};
 document.addEventListener("dragover",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(t?.el||null);e.dataTransfer.dropEffect=t?"copy":"none"});
 document.addEventListener("dragleave",e=>{if(!e.relatedTarget)mark(null)});
-document.addEventListener("drop",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(null);if(t)editor(t.id,t.ver,e.dataTransfer.files[0])});
+document.addEventListener("drop",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(null);if(t)editor(t.id,t.ver,grab(e.dataTransfer))});
 
 function adminPage(){const box=$("admin"),draw=async()=>{const s=await session();
   if(!s){box.innerHTML=`<h1>Admin sign in</h1><form><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="save">Sign in</button><p class="msg" role="status"></p></form>`;
