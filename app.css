@@ -142,3 +142,7 @@ th small{display:block;color:var(--mute);font-size:11px}
 .subs a:hover,.subs a:focus-visible{background:#1d1d24}
 .subs small{font-size:12px}
 nav#tabs{flex-wrap:wrap}
+.editor label.drop{display:block;margin:10px 0;padding:22px 14px;text-align:center;border:1px dashed #3a3a48;border-radius:8px;cursor:pointer}
+.editor label.drop input{display:block;margin:10px auto 0}
+.editor label.drop.over{border-color:var(--acc);background:#2f8cff1f;color:var(--ink)}
+.art.over,tr.over{outline:2px dashed var(--acc);outline-offset:2px}

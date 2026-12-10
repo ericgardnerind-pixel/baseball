@@ -242,12 +242,12 @@ function warp(source,q){const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),wide=d(q[
   for(let k=0;k<3;k++)o[n+k]=(s[p+k]*(1-du)+s[p+4+k]*du)*(1-dv)+(s[r+k]*(1-du)+s[r+4+k]*du)*dv;o[n+3]=255}
  ctx.putImageData(img,0,0);return out}
 
-function editor(id,ver){const c=byId.get(id),vs=versionsOf(c).map(vkey),names=c.p.map(p=>p.name).join(" / ");
+function editor(id,ver,dropped){const c=byId.get(id),vs=versionsOf(c).map(vkey),names=c.p.map(p=>p.name).join(" / ");
  const d=document.createElement("dialog");d.className="editor";
  const options=vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
  d.innerHTML=`<div class="bar"><b>${esc(c.num)} · ${esc(title(c.sub))} · ${esc(names)}</b><button type="button" data-x>Close</button></div>
  <label>Which version is this? <select>${vs.length>1?'<option value="">Choose a version</option>':""}${options}</select></label>
- <label class="pick">Photo <input type="file" accept="image/*"></label>
+ <label class="drop">Drag a photo here, or choose a file<input type="file" accept="image/*"></label>
  <div class="saved"></div>
  <p class="hint" hidden></p>
  <div class="work"><div class="stage nocrop" hidden><canvas></canvas><svg><polygon></polygon></svg>${["top left","top right","bottom right","bottom left"].map((n,i)=>`<button type="button" class="dot" data-i="${i}" aria-label="${n} corner"></button>`).join("")}</div><div class="result" hidden></div></div>
@@ -273,10 +273,17 @@ function editor(id,ver){const c=byId.get(id),vs=versionsOf(c).map(vkey),names=c.
   const w=src.width,h=src.height;pts=[[w*.15,h*.12],[w*.85,h*.12],[w*.85,h*.88],[w*.15,h*.88]];place();preview()}
  q("[data-crop]").onclick=()=>{crop=!crop;stage.classList.toggle("nocrop",!crop);q("[data-crop]").setAttribute("aria-pressed",crop);q("[data-crop]").textContent=crop?"Use the whole photo":"Crop and straighten";
   q(".hint:not(.saved .hint)").hidden=!crop;q(".hint:not(.saved .hint)").textContent="Drag the four dots onto the corners of the card.";place();preview()};
- q("input").onchange=async e=>{const file=e.target.files[0];if(!file)return;msg("Opening…");
+ const load=async file=>{if(!file)return;msg("Opening…");
   try{const bm=await createImageBitmap(file,{imageOrientation:"from-image"}),k=Math.min(1,1600/Math.max(bm.width,bm.height));
    src.width=Math.round(bm.width*k);src.height=Math.round(bm.height*k);src.getContext("2d").drawImage(bm,0,0,src.width,src.height);show();msg("")}
   catch{msg("That file couldn't be opened. Try a JPG or PNG.")}};
+ q("input").onchange=e=>load(e.target.files[0]);
+ // anywhere on the window takes a dropped or pasted photo
+ d.ondragover=e=>{e.preventDefault();q(".drop").classList.add("over")};
+ d.ondragleave=e=>{if(!d.contains(e.relatedTarget))q(".drop").classList.remove("over")};
+ d.ondrop=e=>{e.preventDefault();e.stopPropagation();q(".drop").classList.remove("over");const f=e.dataTransfer.files[0];f?load(f):msg("Drag the photo from your computer, not from another web page.")};
+ d.onpaste=e=>{const f=e.clipboardData.files[0];if(f){e.preventDefault();load(f)}};
+ load(dropped);
  q("[data-rot]").onclick=()=>{const t=document.createElement("canvas");t.width=src.height;t.height=src.width;const x=t.getContext("2d");x.translate(t.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);
   src.width=t.width;src.height=t.height;src.getContext("2d").drawImage(t,0,0);show()};
  let drag=null;
@@ -300,6 +307,17 @@ function editor(id,ver){const c=byId.get(id),vs=versionsOf(c).map(vkey),names=c.
   catch(e){msg("Not removed: "+e.message)}}}
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;e.preventDefault();e.stopPropagation();editor(b.dataset.add,b.dataset.ver)},true);
+
+// the admin can drop a photo straight onto a card or a version row
+const hasFile=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-version]");if(!el)return null;
+ if(el.matches("tr"))return{el,id:el.closest("section").id,ver:el.dataset.version};
+ const art=el.matches(".art")?el:el.querySelector(".art");return{el:art,id:art.dataset.card,ver:art.dataset.ver}};
+let over=null;
+const mark=el=>{over?.classList.remove("over");over=el;el?.classList.add("over")};
+document.addEventListener("dragover",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(t?.el||null);e.dataTransfer.dropEffect=t?"copy":"none"});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)mark(null)});
+document.addEventListener("drop",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(null);if(t)editor(t.id,t.ver,e.dataTransfer.files[0])});
 
 function adminPage(){const box=$("admin"),draw=async()=>{const s=await session();
   if(!s){box.innerHTML=`<h1>Admin sign in</h1><form><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="save">Sign in</button><p class="msg" role="status"></p></form>`;
