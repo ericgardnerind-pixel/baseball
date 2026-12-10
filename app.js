@@ -56,8 +56,14 @@ const run=(c,v)=>RUNS[`${c.sub}|${v.n}`];
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const bySet=(a,b)=>TABS.indexOf(a.type)-TABS.indexOf(b.type)||(a.sub==="BASE CARDS"?-1:b.sub==="BASE CARDS"?1:0)||a.sub.localeCompare(b.sub)||cmp(a,b);
 
-function tile(c){const nv=versionsOf(c).length,tags=c.type==="Base"?(vars[c.set+c.num]||[]):[];
- return `<a class="card" href="${cardUrl(c)}"><span class="ph"><b>${c.num}</b>Photo to come</span><span class="name">${c.p.map(p=>esc(p.name)).join(" / ")}</span><span class="team">${esc(teamsOf(c))}</span><span>${c.rc?'<span class="tag rc">RC</span>':""}${tags.map(v=>`<span class="tag">${esc(v)}</span>`).join("")}</span><span class="price"><span>${plural(nv,"version")}</span><span>View →</span></span></a>`}
+// team colours drive the stand-in art until real photos can be shown
+const TEAM={"New York Yankees":["#1d3f8f","#9fb4d9"],"Los Angeles Dodgers":["#0a7cff","#e8f1ff"],"Chicago White Sox":["#3a3a44","#d6d9de"],"St. Louis Cardinals":["#e3173e","#ffd23f"],"Cleveland Guardians":["#e50022","#1b3a6b"],"Cleveland":["#e50022","#1b3a6b"],"Pittsburgh Pirates":["#ffc20e","#222226"],"Atlanta Braves":["#d6123c","#16356e"],"Boston Red Sox":["#d5192e","#0d2b56"],"Philadelphia Phillies":["#ff2438","#2f6bd8"],"Cincinnati Reds":["#ff0022","#ffb3bd"],"New York Mets":["#0057d9","#ff6a13"],"Toronto Blue Jays":["#1264e3","#6fd3ff"],"Detroit Tigers":["#17386e","#ff6b1f"],"Miami Marlins":["#00c2e8","#ff3d6e"],"Florida Marlins":["#00b3a4","#16161c"],"Baltimore Orioles":["#ff5a00","#1a1a1e"],"Seattle Mariners":["#00857c","#14386b"],"San Diego Padres":["#ffc425","#5a3a22"],"Milwaukee Brewers":["#ffc52f","#14336b"],"San Francisco Giants":["#ff6a13","#26211e"],"New York Giants":["#ff6a13","#1d3557"],"Chicago Cubs":["#1451c9","#e0243c"],"Houston Astros":["#ff7f1f","#0b2d5c"],"Athletics":["#00915a","#ffcc1f"],"Oakland Athletics":["#00915a","#ffcc1f"],"Tampa Bay Rays":["#2f7fe0","#9fe0ff"],"Angels":["#e8112d","#8a96a8"],"Kansas City Royals":["#1664d9","#d9b673"],"Texas Rangers":["#0b4fbf","#e01a3c"],"Colorado Rockies":["#6a35c9","#c4ced4"],"Washington Nationals":["#d9143a","#1d3b78"],"Arizona Diamondbacks":["#c4153d","#30ced8"],"Minnesota Twins":["#e0183d","#123a75"],"Montréal Expos":["#1b6fe0","#ff3b4e"]};
+function art(c){const t=[...new Set(c.p.map(p=>p.team))],[a,b]=t.length>1?[TEAM[t[0]]?.[0],TEAM[t[1]]?.[0]]:(TEAM[t[0]]||["#00f0ff","#ff3df2"]);
+ return `<span class="art" style="--a:${a||"#00f0ff"};--b:${b||"#ff3df2"}" aria-hidden="true"><i>${c.num}</i>${c.rc?"<em>RC</em>":""}<u>${esc(c.p.map(p=>p.name.split(" ").slice(1).join(" ")||p.name).join(" / "))}</u></span>`}
+const KIND={"Base":"Base","Inserts":"Insert","Autographs":"Auto","Autograph relics":"Auto relic"};
+const dots=c=>[...new Set(versionsOf(c).map(v=>COLORS[colorOf(v.n)]).filter(Boolean))].map(h=>`<s style="--c:${h}"></s>`).join("");
+function tile(c){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join(" / "),vr=c.type==="Base"?(vars[c.set+c.num]||[]).length:0;
+ return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${art(c)}<span class="row"><span class="name">${esc(names)}</span><span class="no">${c.num}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${plural(nv,"version")}</span><span class="dots">${dots(c)}</span></a>`}
 
 // player search, on every page that has the box
 function matches(){const q=fold($("pq").value.trim());if(!q)return[];
@@ -101,7 +107,7 @@ function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)
  const photo=c.sub==="BASE CARDS"?cards.filter(o=>o!==c&&o.set===c.set&&VAR[o.sub]&&o.num===c.num):[];
  const facts=[["Card number",c.num],["Subset",title(c.sub)],["Team",teamsOf(c)],["Versions",vs.length],["Numbered versions",numbered.length||"None listed"]];
  if(low)facts.push(["Lowest print run","/"+low]);
- return `<section class="cardsec" id="${cardId(c)}"><span class="ph"><b>${c.num}</b>Photo to come</span><div>
+ return `<section class="cardsec" id="${cardId(c)}">${art(c)}<div>
  <h3>${esc(title(c.sub))} <span>${c.num}</span>${c.rc?' <span class="tag rc">RC</span>':""}</h3>
  ${others.length?`<p>Shared with ${others.map(p=>`<a href="${playerUrl(p.name)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}
  <dl>${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>
