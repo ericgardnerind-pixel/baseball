@@ -147,3 +147,7 @@ nav#tabs{flex-wrap:wrap}
 .vt{table-layout:fixed}.vt th:nth-child(1){width:27%}.vt th:nth-child(2){width:16%}.vt th:nth-child(3){width:31%}.vt th:nth-child(4){width:26%}
 .fam.std{margin-bottom:22px}.fam.std .scroll{margin:0}
 .vt td.buy a{display:inline-block;margin-right:8px}
+.sublink{color:inherit;text-decoration:none}a.sublink:hover{color:var(--acc);text-decoration:underline}
+.cardsec h3 .sublink{color:var(--ink)}.cardsec h3 .sublink:hover{color:var(--acc)}
+.cardsec p.all{font-size:13px;margin:4px 0}.cardsec p.all a{text-decoration:none}
+.vline{font-size:13px;margin-top:10px}
