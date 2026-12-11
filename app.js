@@ -45,6 +45,14 @@ for(const s of SETS)for(const[sub,l]of Object.entries(s.versions))for(const[n]of
 // colour parallels of base and insert cards share these print runs; autographs can differ and are left alone
 {const C={BLUE:150,GREEN:99,GOLD:50,ORANGE:25,BLACK:10,RED:5},autos=new Set(cards.filter(c=>c.type.startsWith("Auto")).map(c=>c.sub));
  for(const s of SETS)for(const[sub,l]of Object.entries(s.versions))if(!autos.has(sub))for(const[n]of l){const col=n.split(" ")[0];if(C[col]&&!n.startsWith("RED WHITE"))RUNS[`${sub}|${n}`]=C[col]}}
+// remaining runs, as listed by Checklist Insider's guide to the set
+{const set=(sub,runs)=>{for(const[n,r]of Object.entries(runs))RUNS[`${sub}|${n}`]??=r},byColor=(cols,suffix="REFRACTOR")=>Object.fromEntries(Object.entries(cols).map(([c,r])=>[`${c} ${suffix}`,r]));
+ for(const s of SETS)for(const[sub,l]of Object.entries(s.versions))for(const[n]of l){if(n==="PURPLE REFRACTOR"||n==="PURPLE X-FRACTOR")RUNS[`${sub}|${n}`]??=75;if(n==="ROSE GOLD CUPFRACTOR")RUNS[`${sub}|${n}`]=1}
+ const rookie=Object.fromEntries(Object.entries(RUNS).filter(([k])=>k.startsWith("ROOKIE AUTOGRAPHS|")).map(([k,v])=>[k.split("|")[1],v]));
+ for(const sub of ["CHROME UPDATE SERIES AUTOGRAPHS","ROOKIE DEBUT AUTOGRAPHS","CHROME UPDATE RETAIL AUTOGRAPHS"])set(sub,rookie);
+ for(const sub of ["1991 TOPPS CHROME AUTOGRAPHS","AUTUMN ASCENSION AUTOGRAPHS","CHROME LEGEND AUTOGRAPHS"])set(sub,byColor({GOLD:50,ORANGE:25,BLACK:10,RED:5}));
+ set("CUPFRACTOR AUTOGRAPH VARIATION",byColor({ORANGE:25,BLACK:10,RED:5},"CUPFRACTOR"));
+ for(const sub of ["DUAL AUTOGRAPHS","TRIPLE AUTOGRAPHS"])set(sub,{"":25,...byColor({BLACK:10,RED:5})})}
 function versionsOf(c){const raw=SETS.find(s=>s.set===c.set).versions[c.sub]||[];
  const l=raw.map(([n,o])=>({n,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
  if(c.type==="Base")l.unshift({n:"BASE",o:{},best:0});if(!l.length)l.push({n:"",o:{},best:0});const run=v=>RUNS[`${c.sub}|${v.n}`],grp=v=>v.n==="BASE"||!v.n?0:run(v)?2:c.sub==="BASE CARDS"&&!PLAIN.has(v.n)?3:1;
