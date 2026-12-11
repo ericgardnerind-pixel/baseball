@@ -144,7 +144,7 @@ const GROUP_OVER=10;
 const FINISHES=[["RayWave","RAYWAVE REFRACTOR"],["Wave","WAVE REFRACTOR"],["Lava","LAVA REFRACTOR"],["Geometric","GEOMETRIC REFRACTOR"],["X-Fractor","X-FRACTOR"],["Refractor","REFRACTOR"]];
 const ORDER=["Base card","Refractor","RayWave","Wave","Lava","Geometric","X-Fractor","Specialty","Printing plates"];
 function finishOf(n){if(n==="BASE")return["Base card","Base"];
- if(!n)return["Base card","Standard"];
+ if(!n)return["Base card","Base"];
  if(n.startsWith("PRINTING PLATE "))return["Printing plates",label(n.slice(15))];
  for(const[fam,end] of FINISHES){if(n===end)return[fam,"Original"];
   if(n.endsWith(" "+end)){const c=n.slice(0,-end.length-1);if(COLORS[c]||c==="TYE-DIE")return[fam,label(c)];break}}
@@ -165,13 +165,12 @@ function versionRow(c,{v,name}){const r=run(c,v);
  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
  return `<tr data-version="${esc(v.n||"STANDARD")}"><td class="pic">${verArt(c,v)}</td><th scope="row">${verName(v,name)}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
-// the standard card always sits by itself, ahead of every parallel; big checklists are split by finish
+// the base card leads the first section (Refractor, where there is one); big checklists are split by finish
 function versionGroups(c){const vs=versionsOf(c),std=vs.find(v=>!v.n||v.n==="BASE"),rest=vs.filter(v=>v!==std);
- const top=std?[{list:[{v:std,name:std.n?"Base":"Standard"}]}]:[];
- if(!rest.length)return top;
- if(vs.length<=GROUP_OVER)return [...top,{list:rest.map(v=>({v,name:label(v.n)}))}];
- return [...top,...families(rest).map(([f,list])=>({f,list}))]}
-const groupHead=(c,{f,list})=>{const runs=list.map(x=>run(c,x.v)).filter(Boolean);
+ const groups=!rest.length?[]:vs.length<=GROUP_OVER?[{list:rest.map(v=>({v,name:label(v.n)}))}]:families(rest).map(([f,list])=>({f,list}));
+ if(std){const g=groups.find(g=>g.f==="Refractor")||groups[0],item={v:std,name:"Base",base:true};g?g.list=[item,...g.list]:groups.push({list:[item]})}
+ return groups}
+const groupHead=(c,{f,list:all})=>{const list=all.filter(x=>!x.base),runs=list.map(x=>run(c,x.v)).filter(Boolean);
  return `<b>${f}</b><span class="n">${list.length}</span><span class="low">${runs.length?"down to /"+Math.min(...runs):""}</span>`};
 function versions(c,view){const groups=versionGroups(c);
  if(view==="table")return `<div class="scroll"><table class="vt"><thead><tr><th>Photo</th><th>Version</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead>${groups.map(g=>`<tbody>${g.f?`<tr class="grp"><th colspan="5">${groupHead(c,g)}</th></tr>`:""}${g.list.map(x=>versionRow(c,x)).join("")}</tbody>`).join("")}</table></div>`;
@@ -183,7 +182,7 @@ function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)
  const others=c.p.filter(p=>fold(p.name)!==me);
  const photo=c.sub==="BASE CARDS"?cards.filter(o=>o!==c&&o.set===c.set&&VAR[o.sub]&&o.num===c.num):[];
  const facts=[["Card number",c.num],["Team",teamsOf(c)],["Versions",vs.length],["Numbered versions",numbered.length||"None listed"]];
- return `<section class="cardsec" id="${cardId(c)}">${art(c)}<div>
+ return `<section class="cardsec" id="${cardId(c)}"><div>
  <h3>${subHead(c.sub)} <span>${c.num}</span>${c.rc?' <span class="tag rc">RC</span>':""}</h3>
  <p class="all"><a href="${subUrl(c.sub)}">See all ${cards.filter(o=>o.sub===c.sub).length} cards in this set →</a></p>
  ${others.length?`<p>Shared with ${others.map(p=>`<a href="${playerUrl(p.name)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}
@@ -226,7 +225,7 @@ function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$(
  box.innerHTML=`<p class="crumbs"><a href="/sets/">Sets</a> › <a href="/">${esc(set)}</a> › ${esc(name)}</p>
  <header><h1>${esc(name)}</h1><p>${all[0].type} · ${esc(set)}</p>
  <div class="stats">${[["Cards",all.length],["Rookies",all.filter(c=>c.rc).length],["Versions of each",vs.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
- <p class="vline">${kinds.map(({v,r})=>`${esc(!v.n?"Standard":v.n==="BASE"?"Base":label(v.n))}${r?" /"+r:""}`).join(" · ")}</p></header>
+ <p class="vline">${kinds.map(({v,r})=>`${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}${r?" /"+r:""}`).join(" · ")}</p></header>
  <div class="tools"><input type="search" id="q" placeholder="Find a player, team or card number" aria-label="Search cards">
  <select id="team" aria-label="Team"><option value="">All teams</option>${teams.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
  <label><input type="checkbox" id="rc"> Rookies only</label></div><div id="count"></div><div id="out"></div>`;
@@ -245,7 +244,7 @@ const SB="https://dwdhhfuxiaxsfvxhgucf.supabase.co",KEY="sb_publishable_C7ilD8u6
 const photos=new Map(),byId=new Map(cards.map(c=>[cardId(c),c]));
 let admin=false;
 const vkey=v=>v.n||"STANDARD";
-const vname=n=>n==="STANDARD"||n==="BASE"?title(n):label(n);
+const vname=n=>n==="STANDARD"||n==="BASE"?"Base":label(n);
 const photoUrl=p=>`${SB}/storage/v1/object/public/cards/${p}`;
 const store={get(){try{return JSON.parse(localStorage.getItem("ri-session"))}catch{return null}},set(s){try{s?localStorage.setItem("ri-session",JSON.stringify(s)):localStorage.removeItem("ri-session")}catch{}}};
 async function signIn(body,type){const r=await fetch(`${SB}/auth/v1/token?grant_type=${type}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
