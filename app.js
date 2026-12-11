@@ -200,8 +200,8 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const mates=[...players].filter(([k,y])=>k!==me&&teams.some(t=>y.teams.has(t))).map(([k,y])=>y.name).sort();
  const set=mine[0].set;
  box.innerHTML=`<p class="crumbs"><a href="/sets/">Sets</a> › <a href="/">${esc(set)}</a> › ${esc(x.name)}</p>
- <header><h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")} · ${esc(set)}</p>
- <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Versions to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></header>
+ <div class="hero">${art(mine.find(c=>c.sub==="BASE CARDS")||mine[0])}<div class="who"><h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p><p>${esc(set)}</p></div>
+ <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Versions to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>
  <div class="split"><aside class="side" aria-label="Checklist"><h2>Checklist</h2>${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<h3>${t} <span>${l.length}</span></h3><ul>${l.map(c=>`<li><a href="#${cardId(c)}"><b>${esc(title(c.sub))}</b><span>${c.num} · ${plural(versionsOf(c).length,"version")}</span></a></li>`).join("")}</ul>`:""}).join("")}</aside>
  <div class="main">${TABS.flatMap(t=>mine.filter(c=>c.type===t)).map(c=>cardSection(c,me)).join("")}</div></div>
  ${at>-1?`<div class="pager">${nb(-1)}${nb(1)}</div>`:""}
@@ -217,7 +217,7 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;const y=b.getBoundingClientRect().top;
   try{localStorage.setItem("ri-view",b.dataset.view)}catch{}show(b.dataset.view);scrollBy(0,b.getBoundingClientRect().top-y)});
  // after a pick, bring the top of the card into view if it has scrolled away
- const top=()=>{const m=box.querySelector(".split .main");if(m.getBoundingClientRect().top<0||innerWidth<=760)m.scrollIntoView()};
+ const top=()=>{const m=box.querySelector(".split .main");if(m.getBoundingClientRect().top<box.querySelector(".hero").getBoundingClientRect().bottom||innerWidth<=760)m.scrollIntoView()};
  addEventListener("hashchange",()=>{pick();top()});pick();if(location.hash)top()}
 
 function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$("page"),name=title(sub),set=all[0].set;

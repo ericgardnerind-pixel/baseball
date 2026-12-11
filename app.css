@@ -184,3 +184,12 @@ body[data-page="player"] .wrap,body[data-page="player"] .top{max-width:1320px}
 .side a b{display:block;font-weight:600}.side a span{color:var(--mute);font-size:12px}.side a:hover{background:#141418}.side a[aria-current]{background:#101a2c}.side a[aria-current] b{color:var(--acc)}
 .split .main{min-width:0;scroll-margin-top:8px}.cardsec[hidden]{display:none}.split .cardsec{padding-top:0;margin-top:0}
 @media(max-width:760px){.split{display:block}.side{position:static;max-height:none;overflow:visible;margin-bottom:18px}.side h3{display:none}.side{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.side h2{display:none}.side ul{display:flex;gap:6px}.side a{white-space:nowrap;background:#141418}}
+.topright{display:flex;align-items:center;gap:22px;margin-left:auto}
+.topright .find{width:220px;margin:0}.topright .find input{padding:8px 12px;font-size:13px}.topright #sug{left:auto;right:0;width:320px;max-width:calc(100vw - 32px);z-index:50}
+.hero{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 18px;margin:6px 0 4px;background:#101016;border-bottom:2px solid var(--acc);border-radius:10px 10px 0 0;box-shadow:0 10px 18px #000c}
+.hero>.art{width:80px;flex:none}.hero>.art :is(em,u,.which,.addph){display:none}.hero>.art:not(.has){background:#1c1c25}.hero>.art.has{border:0}
+.hero .who{min-width:0}.hero h1{font-size:26px;line-height:1.15;margin:0}.hero p{margin:3px 0 0;color:var(--mute);font-size:13px}
+.hero .stats{margin:0 0 0 auto;flex-wrap:nowrap;gap:28px}.hero .stats b{font-size:22px}
+.split .side{top:154px;max-height:calc(100vh - 166px)}.split .main{scroll-margin-top:154px}
+@media(max-width:760px){.hero{gap:12px;padding:8px 10px}.hero>.art{width:52px}.hero h1{font-size:19px}.hero p+p{display:none}.hero .stats{gap:12px}.hero .stats>div:not(:last-child){display:none}.hero .stats span{font-size:11px}.hero .stats b{font-size:17px}.split .side{max-height:none}.split .main{scroll-margin-top:106px}}
+@media(max-width:560px){.topright{width:100%;flex-direction:column-reverse;align-items:flex-end;gap:8px}.top{justify-content:space-between}.topright .find{width:200px}}
