@@ -145,7 +145,7 @@ function setPage(){let tab="Base",par=null;
 // long checklists are grouped by finish, with the colors listed inside each one
 const GROUP_OVER=10;
 const FINISHES=[["RayWave","RAYWAVE REFRACTOR"],["Wave","WAVE REFRACTOR"],["Lava","LAVA REFRACTOR"],["Geometric","GEOMETRIC REFRACTOR"],["X-Fractor","X-FRACTOR"],["Refractor","REFRACTOR"]];
-const ORDER=["Base card","Refractor","RayWave","Wave","Lava","Geometric","X-Fractor","Specialty","Printing plates"];
+const ORDER=["Base card","Refractor","RayWave","Wave","Lava","Geometric","X-Fractor","Short Prints","Printing plates"];
 function finishOf(n){if(n==="BASE")return["Base card","Base"];
  // named refractors that belong with the plain colours
  if(["PRISM REFRACTOR","RED WHITE AND BLUE REFRACTOR","BASEBALL SEAMS REFRACTOR"].includes(n))return["Refractor",label(n.replace(/ REFRACTOR$/,""))];
@@ -153,12 +153,12 @@ function finishOf(n){if(n==="BASE")return["Base card","Base"];
  if(n.startsWith("PRINTING PLATE "))return["Printing plates",label(n.slice(15))];
  for(const[fam,end] of FINISHES){if(n===end)return[fam,fam==="Refractor"?"Refractor":"Base"];
   if(n.endsWith(" "+end)){const c=n.slice(0,-end.length-1);if(COLORS[c]||c==="TYE-DIE")return[fam,label(c)];break}}
- return["Specialty",label(n)]}
+ return["Short Prints",label(n)]}
 function families(vs){const g=new Map();
  const add=(f,v,name)=>(g.get(f)??g.set(f,[]).get(f)).push({v,name});
  for(const v of vs){const[f,name]=finishOf(v.n);add(f,v,name)}
  // a finish with only one color is not worth its own group
- for(const[f,l] of [...g])if(l.length===1&&f!=="Base card"&&f!=="Specialty"){g.delete(f);add("Specialty",l[0].v,label(l[0].v.n))}
+ for(const[f,l] of [...g])if(l.length===1&&f!=="Base card"&&f!=="Short Prints"){g.delete(f);add("Short Prints",l[0].v,label(l[0].v.n))}
  return [...g].sort((a,b)=>ORDER.indexOf(a[0])-ORDER.indexOf(b[0]))}
 const ebayLinks=(c,v)=>{const url=`https://www.ebay.com/sch/i.html?_sacat=261328&_nkw=${encodeURIComponent(ebayWords(c,v,c.p.map(p=>p.name)))}`;
  return `<a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a>`};
@@ -170,9 +170,16 @@ function versionRow(c,{v,name}){const r=run(c,v);
  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
  return `<tr data-version="${esc(v.n||"STANDARD")}"><td class="pic">${verArt(c,v)}</td><th scope="row">${verName(v,name)}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
+// Short Prints is only for runs of 100 or less; anything else there goes in with the Refractors
+function shortPrints(c,groups){const sp=groups.find(g=>g.f==="Short Prints");if(!sp)return groups;
+ const short=x=>run(c,x.v)&&run(c,x.v)<=100,out=sp.list.filter(x=>!short(x));if(!out.length)return groups;
+ sp.list=sp.list.filter(short);
+ let r=groups.find(g=>g.f==="Refractor");if(!r)groups.unshift(r={f:"Refractor",list:[]});
+ r.list=[...r.list,...out.map(x=>({v:x.v,name:x.name.replace(/ Refractor$/,"")}))];
+ return groups.filter(g=>g.list.length)}
 // the base card leads the first section (Refractor, where there is one); big checklists are split by finish
 function versionGroups(c){const vs=versionsOf(c),std=vs.find(v=>!v.n||v.n==="BASE"),rest=vs.filter(v=>v!==std);
- const groups=!rest.length?[]:vs.length<=GROUP_OVER?[{list:rest.map(v=>({v,name:label(v.n)}))}]:families(rest).map(([f,list])=>({f,list}));
+ const groups=!rest.length?[]:vs.length<=GROUP_OVER?[{list:rest.map(v=>({v,name:label(v.n)}))}]:shortPrints(c,families(rest).map(([f,list])=>({f,list})));
  if(std){const g=groups.find(g=>g.f==="Refractor")||groups[0],item={v:std,name:"Base",base:true};g?g.list=[item,...g.list]:groups.push({list:[item]})}
  return groups}
 const groupHead=(c,{f,list:all})=>{const list=all.filter(x=>!x.base),runs=list.map(x=>run(c,x.v)).filter(Boolean);
