@@ -202,17 +202,23 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  box.innerHTML=`<p class="crumbs"><a href="/sets/">Sets</a> › <a href="/">${esc(set)}</a> › ${esc(x.name)}</p>
  <header><h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")} · ${esc(set)}</p>
  <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Versions to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></header>
- <h2>Checklist</h2><div class="scroll"><table class="index"><thead><tr><th>Card</th><th>Subset</th><th>Type</th><th>Versions</th></tr></thead><tbody>${mine.map(c=>`<tr><th scope="row"><a href="#${cardId(c)}">${c.num}</a></th><td>${subHead(c.sub)}</td><td>${c.type}</td><td>${versionsOf(c).length}</td></tr>`).join("")}</tbody></table></div>
- ${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<h2>${t} (${l.length})</h2>${l.map(c=>cardSection(c,me)).join("")}`:""}).join("")}
+ <div class="split"><aside class="side" aria-label="Checklist"><h2>Checklist</h2>${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<h3>${t} <span>${l.length}</span></h3><ul>${l.map(c=>`<li><a href="#${cardId(c)}"><b>${esc(title(c.sub))}</b><span>${c.num} · ${plural(versionsOf(c).length,"version")}</span></a></li>`).join("")}</ul>`:""}).join("")}</aside>
+ <div class="main">${TABS.flatMap(t=>mine.filter(c=>c.type===t)).map(c=>cardSection(c,me)).join("")}</div></div>
  ${at>-1?`<div class="pager">${nb(-1)}${nb(1)}</div>`:""}
  <h2>${teams.length===1?"More "+esc(teams[0]):"Teammates"} in this set</h2><ul class="mates">${mates.map(n=>`<li><a href="${playerUrl(n)}">${esc(n)}</a></li>`).join("")}</ul>`;
- // one switch drives every card on the page, and is remembered
- const show=view=>{for(const sec of box.querySelectorAll(".cardsec"))sec.querySelector(".vbody").innerHTML=versions(mine.find(c=>cardId(c)===sec.id),view);
-  for(const b of box.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",b.dataset.view===view)};
+ // the sidebar picks which card is showing; the Cards/Table switch is remembered
+ const secs=[...box.querySelectorAll(".cardsec")];let cur;
+ const show=view=>{cur.querySelector(".vbody").innerHTML=versions(mine.find(c=>cardId(c)===cur.id),view);
+  for(const b of cur.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",b.dataset.view===view)};
+ const pick=()=>{cur=secs.find(s=>s.id===location.hash.slice(1))||secs[0];
+  for(const s of secs){s.hidden=s!==cur;if(s!==cur)s.querySelector(".vbody").innerHTML=""}
+  for(const a of box.querySelectorAll(".side a")){const on=a.hash==="#"+cur.id;on?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}
+  show(savedView())};
  box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;const y=b.getBoundingClientRect().top;
   try{localStorage.setItem("ri-view",b.dataset.view)}catch{}show(b.dataset.view);scrollBy(0,b.getBoundingClientRect().top-y)});
- const jump=()=>{const s=location.hash&&document.getElementById(location.hash.slice(1));if(s)s.scrollIntoView()};
- show(savedView());addEventListener("hashchange",jump);jump()}
+ // after a pick, bring the top of the card into view if it has scrolled away
+ const top=()=>{const m=box.querySelector(".split .main");if(m.getBoundingClientRect().top<0||innerWidth<=760)m.scrollIntoView()};
+ addEventListener("hashchange",()=>{pick();top()});pick();if(location.hash)top()}
 
 function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$("page"),name=title(sub),set=all[0].set;
  const teams=[...new Set(all.flatMap(c=>c.p.map(p=>p.team)))].sort(),vs=versionsOf(all[0]);
