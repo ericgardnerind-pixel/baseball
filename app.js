@@ -42,6 +42,9 @@ const PLAIN=new Set(["BASEBALL SEAMS REFRACTOR", "GEOMETRIC REFRACTOR", "NEGATIV
 const imgOf=(c,v)=>IMAGES[`${c.num}|${c.sub}|${v.n}`];
 // superfractors and printing plates are one of one in every subset
 for(const s of SETS)for(const[sub,l]of Object.entries(s.versions))for(const[n]of l)if(/SUPERFRACTOR|PRINTING PLATE/.test(n))RUNS[`${sub}|${n}`]=1;
+// colour parallels of base and insert cards share these print runs; autographs can differ and are left alone
+{const C={BLUE:150,GREEN:99,GOLD:50,ORANGE:25,BLACK:10,RED:5},autos=new Set(cards.filter(c=>c.type.startsWith("Auto")).map(c=>c.sub));
+ for(const s of SETS)for(const[sub,l]of Object.entries(s.versions))if(!autos.has(sub))for(const[n]of l){const col=n.split(" ")[0];if(C[col]&&!n.startsWith("RED WHITE"))RUNS[`${sub}|${n}`]=C[col]}}
 function versionsOf(c){const raw=SETS.find(s=>s.set===c.set).versions[c.sub]||[];
  const l=raw.map(([n,o])=>({n,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
  if(c.type==="Base")l.unshift({n:"BASE",o:{},best:0});if(!l.length)l.push({n:"",o:{},best:0});const run=v=>RUNS[`${c.sub}|${v.n}`],grp=v=>v.n==="BASE"||!v.n?0:run(v)?2:c.sub==="BASE CARDS"&&!PLAIN.has(v.n)?3:1;
