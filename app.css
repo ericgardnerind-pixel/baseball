@@ -201,3 +201,14 @@ body[data-page="player"] .wrap,body[data-page="player"] .top{max-width:1320px}
 .estnote{font-size:12px;color:var(--mute);margin:0 0 12px}.est{white-space:nowrap}
 
 .some{display:block;color:var(--mute);font-size:11px;font-weight:400}
+
+.setindex[hidden],.settable[hidden]{display:none}
+.vt.ct{width:100%;table-layout:auto;margin-bottom:18px}.vt.ct th:nth-child(n),.vt.ct td{width:auto;text-align:left;vertical-align:middle}
+.vt.ct th:first-child:not([scope]):not([colspan]){width:64px}.vt.ct.ls th:first-child,.vt.ct.ls3 th:first-child{width:60%}
+.vt.ct th small.tm{display:none}.vt.ct th a{color:var(--ink);text-decoration:none}.vt.ct th a:hover{color:var(--acc)}
+.vt.ct td.pic .cover{width:44px;margin:0;border-radius:4px}.vt.ct .cover .addph{display:none}.vt.ct tr.over{outline:2px dashed var(--acc)}
+@media(max-width:640px){.vt.ct .team{display:none}.vt.ct th:has(>.team){display:none}.vt.ct th small.tm{display:block}}
+.vt.ct{min-width:0}
+@media(max-width:640px){.vt.ct th,.vt.ct td{padding-right:6px;overflow-wrap:anywhere}.vt.ct th:first-child:not([scope]):not([colspan]),.vt.ct td.pic{width:40px}.vt.ct td.pic .art,.vt.ct td.pic .cover{width:34px}.vt.ct td.buy a{display:block;margin:0}}
+.vt.st th a{color:var(--acc)}
+@media(max-width:640px){.vt.ct thead th:first-child{font-size:0}}

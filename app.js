@@ -140,6 +140,8 @@ function parallelPicker(){const fams=new Map();
   (fams.get(f)??fams.set(f,[]).get(f)).push([n,l])}
  const order=["First Day Issue",...ORDER];
  const size=([n])=>runsOf(n,parallels().get(n)).pop()||Infinity;
+ const runLabel=r=>r.length?(r.length>2?`/${r[0]} to /${r[r.length-1]}`:r.map(x=>"/"+x).join(" or ")):"";
+ if(savedView()==="table")return table("ls3",["Parallel","Cards","Print run"],[...fams].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([f,l])=>`<tr class="grp"><th colspan="3">${f}</th></tr>`+l.sort((a,b)=>size(b)-size(a)||a[0].localeCompare(b[0])).map(([n,cs])=>`<tr><th scope="row"><a href="#parallel=${pslug(n)}">${esc(label(n))}</a></th><td>${cs.length}</td><td>${runLabel(runsOf(n,cs))||"–"}</td></tr>`).join("")).join(""));
  return [...fams].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([f,l])=>`<h2>${f}</h2><div class="subs">${l.sort((a,b)=>size(b)-size(a)||a[0].localeCompare(b[0])).map(([n,cs])=>{const r=runsOf(n,cs);
   return `<a href="#parallel=${pslug(n)}">${esc(label(n))}<small>${plural(cs.length,"card")}${r.length?" · "+(r.length>2?`/${r[0]} to /${r[r.length-1]}`:r.map(x=>"/"+x).join(" or ")):""}</small></a>`}).join("")}</div>`).join("")}
 
@@ -151,19 +153,19 @@ function setPage(){let tab="Base",par=null;
  function draw(){const q=fold($("q").value.trim()),s=$("sub").value,tm=$("team").value,rc=$("rc").checked;
   const picker=tab==="Parallels"&&!par;
   document.querySelector(".tools").style.display=picker?"none":"";
-  if(picker){$("count").textContent="Choose a parallel to see every card that comes in it";$("out").innerHTML=parallelPicker();return}
+  if(picker){$("count").textContent="Choose a parallel to see every card that comes in it";$("out").innerHTML=viewbar()+parallelPicker();return}
   if(tab==="Parallels"){const list=filtered(parallels().get(par),q,s,tm,rc);
    const groups=new Map();for(const c of [...list].sort(bySet))(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
    $("count").textContent=`${plural(list.length,"card")} in ${label(par)}`;
-   $("out").innerHTML='<p><a href="#parallels">← All parallels</a></p>'+([...groups].map(([sub,l])=>{const r=RUNS[`${sub}|${par}`];return `<h2>${subHead(sub)}${r?" · /"+r:""}</h2><div class="grid">`+l.sort(cmp).map(c=>tile(c,par)).join("")+"</div>"}).join("")||"<p>No cards match. Clear a filter to see more.</p>");return}
+   $("out").innerHTML=viewbar()+'<p><a href="#parallels">← All parallels</a></p>'+([...groups].map(([sub,l])=>{const r=RUNS[`${sub}|${par}`];return `<h2>${subHead(sub)}${r?" · /"+r:""}</h2>`+cardList(l.sort(cmp),par)}).join("")||"<p>No cards match. Clear a filter to see more.</p>");return}
   const sets=subMatches(q),jump=sets.length?`<div class="subs">${sets.map(subLink).join("")}</div>`:"";
   const list=cards.filter(c=>c.type===tab&&(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
   const subs=[...new Set(cards.filter(c=>c.type===tab).map(c=>c.sub))];
   if(tab!=="Base"&&subs.length>1&&!s&&!q&&!tm&&!rc){$("count").textContent="Choose a subset to see its players";
-   $("out").innerHTML='<div class="subs">'+subs.sort((a,b)=>title(a).localeCompare(title(b))).map(x=>`<a href="${subUrl(x)}">${esc(title(x))}<small>${plural(list.filter(c=>c.sub===x).length,"card")}</small></a>`).join("")+"</div>";return}
+   $("out").innerHTML=viewbar()+subsetList(subs.sort((a,b)=>title(a).localeCompare(title(b))).map(x=>[x,list.filter(c=>c.sub===x).length]));return}
   $("count").textContent=list.length+" cards, in card number order";
   const groups=new Map();for(const c of list)(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
-  $("out").innerHTML=jump+(tab!=="Base"&&s&&subs.length>1?'<p><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${subHead(sub)}</h2><div class="grid">`+l.sort(cmp).map(c=>tile(c)).join("")+"</div>").join("")||(jump?"":"<p>No cards match. Clear a filter to see more.</p>"))}
+  $("out").innerHTML=viewbar()+jump+(tab!=="Base"&&s&&subs.length>1?'<p><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${subHead(sub)}</h2>`+cardList(l.sort(cmp))).join("")||(jump?"":"<p>No cards match. Clear a filter to see more.</p>"))}
  function setTab(t){tab=t;
   $("tabs").innerHTML=names.map(x=>`<button aria-pressed="${x===t}">${x}</button>`).join("");
   const pool=t==="Parallels"?(par?parallels().get(par):[]):cards.filter(c=>c.type===t);
@@ -180,7 +182,7 @@ function setPage(){let tab="Base",par=null;
   if(t==="Parallels"){if(location.hash==="#parallels"){return}location.hash="parallels";return}
   history.pushState(null,"",location.pathname);shown="";par=null;setTab(t)};
  addEventListener("hashchange",route);addEventListener("popstate",route);
- $("out").onclick=e=>{const s=e.target.closest("[data-sub]");if(s){$("sub").value=s.dataset.sub;draw();$("tabs").scrollIntoView()}};
+ $("out").onclick=e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw();return}const s=e.target.closest("[data-sub]");if(s){$("sub").value=s.dataset.sub;draw();$("tabs").scrollIntoView()}};
  for(const id of ["q","sub","team","rc"])$(id).addEventListener("input",draw);
  route()}
 
@@ -230,7 +232,30 @@ function versions(c,view){const groups=versionGroups(c);
  if(view==="table")return `<div class="scroll"><table class="vt"><thead><tr><th>Photo</th><th>Version</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead>${groups.map(g=>`<tbody>${g.f?`<tr class="grp"><th colspan="5">${groupHead(c,g)}</th></tr>`:""}${g.list.map(x=>versionRow(c,x)).join("")}</tbody>`).join("")}</table></div>`;
  return groups.map(g=>`<div class="vgroup">${g.f?`<h4>${groupHead(c,g)}</h4>`:""}<ul class="vgrid">${g.list.map(x=>versionTile(c,x)).join("")}</ul></div>`).join("")}
 const VIEWS=[["cards","Cards"],["table","Table"]];
-const savedView=()=>{try{return localStorage.getItem("ri-view")==="table"?"table":"cards"}catch{return"cards"}};
+let viewNow;
+const savedView=()=>{if(!viewNow)try{viewNow=localStorage.getItem("ri-view")}catch{}return viewNow==="table"?"table":"cards"};
+const saveView=v=>{viewNow=v;try{localStorage.setItem("ri-view",v)}catch{}};
+
+// every list on the site can be a grid or a table, and the choice is remembered
+const viewbar=()=>`<div class="viewbar" role="group" aria-label="Show as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="${savedView()===k}">${n}</button>`).join("")}</div>`;
+const table=(cls,heads,body)=>`<div class="scroll"><table class="vt ct ${cls}"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+const rcTag=c=>c.rc?' <span class="tag rc">RC</span>':"";
+function cardRow(c,ver){const names=c.p.map(p=>p.name).join(" / "),v={n:ver,o:{}};
+ return `<tr class="cardrow"><td class="pic">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}</td><td>${c.num}</td><th scope="row"><a href="${cardUrl(c)}">${esc(names)}</a>${rcTag(c)}<small class="tm">${esc(teamsOf(c))}</small></th><td class="team">${esc(teamsOf(c))}</td>${ver?`<td>${runText(c,v,"–")}${some(c,v)}</td><td class="buy">${ebayLinks(c,v)}</td>`:`<td>${versionsOf(c).length}</td>`}</tr>`}
+const cardList=(list,ver)=>savedView()==="table"?table(ver?"par":"cl",["Photo","Card","Player",'<span class="team">Team</span>',...ver?["Print run","eBay"]:["Versions"]],list.map(c=>cardRow(c,ver)).join("")):`<div class="grid">${list.map(c=>tile(c,ver)).join("")}</div>`;
+function subsetList(subs){// [sub, number of cards]
+ return savedView()==="table"?table("ls",["Subset","Cards"],subs.map(([x,n])=>`<tr><th scope="row"><a href="${subUrl(x)}">${esc(title(x))}</a></th><td>${n}</td></tr>`).join("")):`<div class="subs">${subs.map(([x,n])=>`<a href="${subUrl(x)}">${esc(title(x))}<small>${plural(n,"card")}</small></a>`).join("")}</div>`}
+
+function playersPage(){const box=$("page"),list=[...players].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,x])=>{const mine=[...x.cards].sort(bySet);return{x,mine,teams:[...x.teams].join(" / "),autos:mine.filter(c=>c.type.startsWith("Auto")).length}});
+ const first=p=>p.mine.find(c=>c.sub==="BASE CARDS")||p.mine[0];
+ const draw=()=>box.innerHTML=viewbar()+(savedView()==="table"?table("pl",["Photo","Player",'<span class="team">Team</span>',"Cards","Autos"],list.map(p=>`<tr class="cardrow"><td class="pic">${art(first(p))}</td><th scope="row"><a href="${playerUrl(p.x.name)}">${esc(p.x.name)}</a><small class="tm">${esc(p.teams)}</small></th><td class="team">${esc(p.teams)}</td><td>${p.mine.length}</td><td>${p.autos||"–"}</td></tr>`).join("")):`<div class="grid">${list.map(p=>`<a class="card" href="${playerUrl(p.x.name)}">${art(first(p))}<span class="row"><span class="name">${esc(p.x.name)}</span></span><span class="team">${esc(p.teams)}</span><span class="nv">${plural(p.mine.length,"card")}</span></a>`).join("")}</div>`);
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw()}});draw()}
+
+// the sets page comes with both layouts already built; this only switches between them
+function setsPage(){const grid=document.querySelector(".setindex"),tbl=document.querySelector(".settable");
+ grid.insertAdjacentHTML("beforebegin",viewbar());const bar=grid.previousElementSibling;
+ const show=()=>{const t=savedView()==="table";grid.hidden=t;tbl.hidden=!t;for(const b of bar.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",b.dataset.view===savedView())};
+ bar.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);show()}});show()}
 
 function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v));
  const others=c.p.filter(p=>fold(p.name)!==me);
@@ -269,7 +294,7 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
   for(const a of box.querySelectorAll(".side a")){const on=a.hash==="#"+cur.id;on?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}
   show(savedView())};
  box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;const y=b.getBoundingClientRect().top;
-  try{localStorage.setItem("ri-view",b.dataset.view)}catch{}show(b.dataset.view);scrollBy(0,b.getBoundingClientRect().top-y)});
+  saveView(b.dataset.view);show(b.dataset.view);scrollBy(0,b.getBoundingClientRect().top-y)});
  // after a pick, bring the top of the card into view if it has scrolled away
  const top=()=>{const m=box.querySelector(".split .main");if(m.getBoundingClientRect().top<box.querySelector(".hero").getBoundingClientRect().bottom||innerWidth<=760)m.scrollIntoView()};
  addEventListener("hashchange",()=>{pick();top()});pick();if(location.hash)top()}
@@ -286,11 +311,14 @@ function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$(
  function draw(){const q=fold($("q").value.trim()),tm=$("team").value,rc=$("rc").checked;
   const list=all.filter(c=>(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
   $("count").textContent=plural(list.length,"card")+", in card number order";
-  $("out").innerHTML=list.length?`<div class="grid">${list.map(c=>tile(c)).join("")}</div>`:"<p>No cards match. Clear a filter to see more.</p>"}
+  $("out").innerHTML=list.length?viewbar()+cardList(list):"<p>No cards match. Clear a filter to see more.</p>"}
+ $("out").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw()}});
  for(const id of ["q","team","rc"])$(id).addEventListener("input",draw);draw()}
 
 search();
 if(document.body.dataset.page==="set")setPage();
+if(document.body.dataset.page==="players")playersPage();
+if(document.body.dataset.page==="sets")setsPage();
 if(document.body.dataset.page==="subset")subsetPage(document.body.dataset.sub);
 if(document.body.dataset.page==="player")playerPage(document.body.dataset.player);
 // card photos live in Supabase; the key below is the public one, and database rules decide who may write
@@ -435,9 +463,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(
 let ours=false;
 document.addEventListener("dragstart",()=>ours=true);document.addEventListener("dragend",()=>ours=false);
 const hasFile=e=>!ours&&[...(e.dataTransfer?.types||[])].some(t=>t==="Files"||t==="text/uri-list");
-const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-version],.setcard,.vtile");if(!el)return null;
- if(el.matches("tr"))return{el,id:el.closest("section").id,ver:el.dataset.version};
- if(el.matches(".setcard")){const box=el.querySelector(".cover");return{el:box,id:box.dataset.set}}
+const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-version],tr.cardrow,tr.setline,.setcard,.vtile");if(!el)return null;
+ if(el.matches("tr[data-version]"))return{el,id:el.closest("section").id,ver:el.dataset.version};
+ if(el.matches(".setcard,.setline")){const box=el.querySelector(".cover");return{el:box,id:box.dataset.set}}
  const art=el.matches(".art")?el:el.querySelector(".art");return{el:art,id:art.dataset.card,ver:art.dataset.ver}};
 let over=null;
 const mark=el=>{over?.classList.remove("over");over=el;el?.classList.add("over")};
