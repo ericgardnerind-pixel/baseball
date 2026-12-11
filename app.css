@@ -212,3 +212,12 @@ body[data-page="player"] .wrap,body[data-page="player"] .top{max-width:1320px}
 @media(max-width:640px){.vt.ct th,.vt.ct td{padding-right:6px;overflow-wrap:anywhere}.vt.ct th:first-child:not([scope]):not([colspan]),.vt.ct td.pic{width:40px}.vt.ct td.pic .art,.vt.ct td.pic .cover{width:34px}.vt.ct td.buy a{display:block;margin:0}}
 .vt.st th a{color:var(--acc)}
 @media(max-width:640px){.vt.ct thead th:first-child{font-size:0}}
+
+.sethead{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start;margin:18px 0 24px}.sethead .cover{margin:0}.sethead h1{margin:0 0 6px}.sethead.over .cover{outline:2px dashed var(--acc)}
+.cta{display:inline-block;margin-top:6px;padding:10px 18px;border-radius:8px;background:var(--acc);color:#141110;font-weight:700;text-decoration:none}
+#setbody h2{margin:28px 0 10px}#setbody h3{font-size:14px;margin:16px 0 4px;color:var(--mute)}#setbody .viewbar{margin:0}#setbody .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.facts li{background:#1e1a18;border-radius:8px;padding:14px;font-size:13px}
+.facts li>b{display:block;font-size:15px;margin-bottom:6px;color:var(--acc)}.facts dl{margin:0}.facts dl div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.facts dt{color:var(--mute)}.facts dd{margin:0;text-align:right}
+@media(max-width:640px){.sethead{grid-template-columns:1fr}.sethead .cover{max-width:180px}}
+@media(max-width:640px){#setbody .vt.info.boxes{display:block;overflow-x:auto}#setbody .vt.info.boxes th,#setbody .vt.info.boxes td{overflow-wrap:normal;min-width:56px}#setbody .vt.info thead th:first-child{font-size:inherit}}
+@media(max-width:640px){#setbody .vt.info th,#setbody .vt.info td{overflow-wrap:normal;width:auto!important}#setbody .vt.info th[scope]{min-width:96px}#setbody .vt.info.boxes td:nth-child(6){min-width:150px}#setbody .vt.info.fin td:nth-child(3){min-width:130px}#setbody .vt.info.fin{display:block;overflow-x:auto}}

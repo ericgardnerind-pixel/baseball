@@ -316,6 +316,28 @@ function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$(
  for(const id of ["q","team","rc"])$(id).addEventListener("input",draw);draw()}
 
 search();
+// set information page: what is in the boxes, the checklist, the base parallels
+const HM="https://www.hobbymonitor.com/insights/2026-topps-chrome-update-series-baseball-the-complete-odds-parallel-and-print-run-breakdown";
+const BOXES=[["Hobby","20","4","80","1","Prism and Negative Refractors","≈112,000"],["Jumbo","12","11","132","2","Wave Refractors","≈43,300 or fewer"],["Breaker Delight","1","12","12","2","Geometric Refractors","≈47,000"],["Mega Box","6","7","42","≈1 in 6 boxes","X-Fractors, Glass Canvas, Lightboard Logo","≈373,000"],["Value Box","7","4","28","≈1 in 9 boxes","RayWave, Red White and Blue, Baseball Seams","≈582,000"]];
+const HOBBY=[["Base cards","≈56"],["Inserts, numbered ones included","≈10"],["Base Refractors","≈7"],["Prism Refractors","4"],["Numbered base parallels","≈1.4"],["Autographs","≈1"],["Negative Refractors","≈1 in 1.4 boxes"],["Variations and short prints","≈1 in 4 boxes"]];
+const FINISH_INFO=[["Refractor","All formats","Yellow /275 down to Red /5, FrozenFractor /5, SuperFractor 1/1","≈22,800"],["Lava","All formats","Aqua /199 down to Red /5","None"],["Wave","Jumbo and First Day Issue","Aqua /199 down to Red /5","≈870 or fewer"],["RayWave","Value Box","Aqua /199 down to Black /10","≈5,100"],["X-Fractor","Mega Box","Blue /150 down to Black /10","≈11,200"],["Geometric","Breaker Delight","Green /99 down to Red /5","≈700"],["Prism","Hobby","None","≈2,250"],["Negative","Hobby","None","≈400"],["Red White and Blue","Value Box","None","≈2,900"],["Baseball Seams","Value Box","None","≈2,900"],["Molten Mercury","First Day Issue","/13","None"]];
+const CHASE=[["MLB Debut Patch Autographs","197 cards, each 1 of 1","≈1 in 1,370 hobby boxes"],["Base SuperFractors","200 cards, each 1 of 1","≈1 in 1,310 hobby boxes"],["Tie-Dye Geometric Autographs","Numbered to 2","Breaker Delight only"],["Topps Chrome Expose","30 cards, Refractor /10","The scarcest insert"]];
+// the same rows as boxes or as a table, following the site-wide choice
+const infoList=(cls,heads,rows)=>savedView()==="table"?table("info "+cls,heads,rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")):`<ul class="facts">${rows.map(r=>`<li><b>${r[0]}</b><dl>${r.slice(1).map((x,i)=>`<div><dt>${heads[i+1]}</dt><dd>${x}</dd></div>`).join("")}</dl></li>`).join("")}</ul>`;
+function setInfoPage(){const box=$("setbody"),n=t=>cards.filter(c=>c.type===t).length,base=cards.filter(c=>c.sub==="BASE CARDS");
+ $("setstats").innerHTML=[["Base cards",base.length],["Base rookies",base.filter(c=>c.rc).length],["Players",players.size],["Inserts",n("Inserts")],["Autographs",n("Autographs")+n("Autograph relics")]].map(([l,v])=>`<div><span>${l}</span><b>${v.toLocaleString("en-US")}</b></div>`).join("");
+ const subsOf=type=>[...new Set(cards.filter(c=>c.type===type).map(c=>c.sub))].sort((a,b)=>title(a).localeCompare(title(b))).map(s=>[s,cards.filter(c=>c.sub===s).length]);
+ const draw=()=>box.innerHTML=viewbar()+`<h2 id="boxes">Box types</h2>${infoList("boxes",["Box","Packs","Cards per pack","Cards per box","Autographs","Only or mainly here","Boxes made"],BOXES)}
+ <p class="note">Box contents are from Topps' box guide. Retail autograph rates and boxes made are estimates from pack odds. A sixth format, First Day Issue, has no published configuration; it is where Molten Mercury is found.</p>
+ <h2>In an average hobby box</h2>${infoList("hobby",["Cards","How many"],HOBBY)}
+ <h2>Checklist</h2><p><a href="/">Open the full checklist →</a></p>${[["Inserts and variations","Inserts"],["Autographs","Autographs"],["Autograph relics","Autograph relics"]].map(([h,t])=>`<h3>${h}</h3>${subsetList(subsOf(t))}`).join("")}
+ <h2>Base card parallels</h2>${infoList("fin",["Finish","Where to find it","Numbered","Not numbered, copies of each card"],FINISH_INFO)}
+ <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby. <a href="/#parallels">See every parallel →</a></p>
+ <h2>The big pulls</h2>${infoList("chase",["Card","Run","How often"],CHASE)}
+ <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p>`;
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw()}});draw()}
+
+if(document.body.dataset.page==="setinfo")setInfoPage();
 if(document.body.dataset.page==="set")setPage();
 if(document.body.dataset.page==="players")playersPage();
 if(document.body.dataset.page==="sets")setsPage();
@@ -463,7 +485,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(
 let ours=false;
 document.addEventListener("dragstart",()=>ours=true);document.addEventListener("dragend",()=>ours=false);
 const hasFile=e=>!ours&&[...(e.dataTransfer?.types||[])].some(t=>t==="Files"||t==="text/uri-list");
-const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-version],tr.cardrow,tr.setline,.setcard,.vtile");if(!el)return null;
+const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-version],tr.cardrow,tr.setline,.setline,.setcard,.vtile");if(!el)return null;
  if(el.matches("tr[data-version]"))return{el,id:el.closest("section").id,ver:el.dataset.version};
  if(el.matches(".setcard,.setline")){const box=el.querySelector(".cover");return{el:box,id:box.dataset.set}}
  const art=el.matches(".art")?el:el.querySelector(".art");return{el:art,id:art.dataset.card,ver:art.dataset.ver}};
