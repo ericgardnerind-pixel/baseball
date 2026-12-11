@@ -149,7 +149,7 @@ const ORDER=["Base card","Refractor","RayWave","Wave","Lava","Geometric","X-Frac
 function finishOf(n){if(n==="BASE")return["Base card","Base"];
  if(!n)return["Base card","Base"];
  if(n.startsWith("PRINTING PLATE "))return["Printing plates",label(n.slice(15))];
- for(const[fam,end] of FINISHES){if(n===end)return[fam,"Original"];
+ for(const[fam,end] of FINISHES){if(n===end)return[fam,fam==="Refractor"?"Refractor":"Base"];
   if(n.endsWith(" "+end)){const c=n.slice(0,-end.length-1);if(COLORS[c]||c==="TYE-DIE")return[fam,label(c)];break}}
  return["Specialty",label(n)]}
 function families(vs){const g=new Map();
