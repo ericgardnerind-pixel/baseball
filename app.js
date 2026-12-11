@@ -258,6 +258,10 @@ function decorate(){watch.disconnect();
   if(path)th.insertAdjacentHTML("beforeend",` <a class="thumb" href="${photoUrl(path)}" target="_blank" rel="noopener"><img src="${photoUrl(path)}" alt="Photo of this version" loading="lazy"></a>`);
   if(path)orient(th.querySelector(".thumb img"));
   if(admin)th.insertAdjacentHTML("beforeend",` <button type="button" class="mini" data-add="${id}" data-ver="${esc(tr.dataset.version)}">${path?"Change":"+ Photo"}</button>`)}
+ // set covers use the same photo store, under an id of their own
+ for(const el of document.querySelectorAll(".cover[data-set]:not([data-done])")){el.dataset.done=1;const path=photos.get(el.dataset.set)?.get("COVER");
+  el.classList.toggle("has",!!path);el.innerHTML=path?`<img src="${photoUrl(path)}" alt="${esc(el.dataset.name)} cover" loading="lazy">`:"";
+  if(admin)el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.set}">${path?"Change cover":"+ Add cover"}</button>`)}
  watch.observe(document.body,{childList:true,subtree:true})}
 const watch=new MutationObserver(decorate);
 function redraw(){for(const el of document.querySelectorAll("[data-done]")){delete el.dataset.done;
@@ -288,11 +292,13 @@ async function grab(dt){if(dt.files[0])return dt.files[0];
  if(!url)return null;
  try{const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"}),b=await r.blob();return r.ok&&b.type.startsWith("image/")?b:null}catch{return null}}
 
-function editor(id,ver,dropped){const c=byId.get(id),vs=versionsOf(c).map(vkey),names=c.p.map(p=>p.name).join(" / ");
+function editor(id,ver,dropped){const cover=document.querySelector(`.cover[data-set="${id}"]`);
+ const c=byId.get(id),vs=cover?["COVER"]:versionsOf(c).map(vkey),names=cover?"":c.p.map(p=>p.name).join(" / ");
+ const heading=cover?`${cover.dataset.name} · Cover`:`${c.num} · ${title(c.sub)} · ${names}`;
  const d=document.createElement("dialog");d.className="editor";
- const options=vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
- d.innerHTML=`<div class="bar"><b>${esc(c.num)} · ${esc(title(c.sub))} · ${esc(names)}</b><button type="button" data-x>Close</button></div>
- <label>Which version is this? <select>${vs.length>1?'<option value="">Choose a version</option>':""}${options}</select></label>
+ const options=vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${c&&RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
+ d.innerHTML=`<div class="bar"><b>${esc(heading)}</b><button type="button" data-x>Close</button></div>
+ <label${cover?" hidden":""}>Which version is this? <select>${vs.length>1?'<option value="">Choose a version</option>':""}${options}</select></label>
  <label class="drop">Drag a photo here, or choose a file<input type="file" accept="image/*"></label>
  <div class="saved"></div>
  <p class="hint" hidden></p>
@@ -306,7 +312,7 @@ function editor(id,ver,dropped){const c=byId.get(id),vs=versionsOf(c).map(vkey),
  const saved=()=>photos.get(id)?.get(sel.value);
  const ready=()=>q("[data-save]").disabled=!(src.width&&!stage.hidden&&sel.value);
  // photos already on this card, with a way to move one that landed on the wrong version
- const list=()=>{const m=[...(photos.get(id)||[])];q(".saved").innerHTML=m.length?`<p class="hint">Saved on this card. Change the menu to move a photo.</p>`+m.map(([v,path])=>`<span class="have"><img src="${photoUrl(path)}" alt=""><select data-from="${esc(v)}" aria-label="Version for this saved photo">${options}</select></span>`).join(""):"";
+ const list=()=>{const m=cover?[]:[...(photos.get(id)||[])];q(".saved").innerHTML=m.length?`<p class="hint">Saved on this card. Change the menu to move a photo.</p>`+m.map(([v,path])=>`<span class="have"><img src="${photoUrl(path)}" alt=""><select data-from="${esc(v)}" aria-label="Version for this saved photo">${options}</select></span>`).join(""):"";
   for(const s of d.querySelectorAll("[data-from]"))s.value=s.dataset.from};
  const refresh=()=>{q("[data-del]").hidden=!saved();list();ready()};sel.onchange=refresh;refresh();
  q(".saved").onchange=async e=>{const from=e.target.dataset.from,to=e.target.value;if(!from||from===to)return;
@@ -315,7 +321,7 @@ function editor(id,ver,dropped){const c=byId.get(id),vs=versionsOf(c).map(vkey),
   catch(x){e.target.value=from;msg("Not moved: "+x.message)}};
  const place=()=>{const k=cv.clientWidth/cv.width;pts.forEach(([x,y],i)=>{const h=d.querySelector(`.dot[data-i="${i}"]`);h.style.left=x*k+"px";h.style.top=y*k+"px"});q("polygon").setAttribute("points",pts.map(([x,y])=>x*k+","+y*k).join(" "))};
  const preview=()=>{if(crop){result=warp(src,pts);q(".result").replaceChildren(result);q(".result").hidden=false}else{result=src;q(".result").hidden=true}ready()};
- function show(){cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0);stage.hidden=false;q("[data-rot]").hidden=q("[data-crop]").hidden=false;
+ function show(){cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0);stage.hidden=false;q("[data-rot]").hidden=false;q("[data-crop]").hidden=!!cover;
   const w=src.width,h=src.height;pts=[[w*.15,h*.12],[w*.85,h*.12],[w*.85,h*.88],[w*.15,h*.88]];place();preview()}
  q("[data-crop]").onclick=()=>{crop=!crop;stage.classList.toggle("nocrop",!crop);q("[data-crop]").setAttribute("aria-pressed",crop);q("[data-crop]").textContent=crop?"Use the whole photo":"Crop and straighten";
   q(".hint:not(.saved .hint)").hidden=!crop;q(".hint:not(.saved .hint)").textContent="Drag the four dots onto the corners of the card.";place();preview()};
@@ -360,8 +366,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(
 let ours=false;
 document.addEventListener("dragstart",()=>ours=true);document.addEventListener("dragend",()=>ours=false);
 const hasFile=e=>!ours&&[...(e.dataTransfer?.types||[])].some(t=>t==="Files"||t==="text/uri-list");
-const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-version]");if(!el)return null;
+const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-version],.setcard");if(!el)return null;
  if(el.matches("tr"))return{el,id:el.closest("section").id,ver:el.dataset.version};
+ if(el.matches(".setcard")){const box=el.querySelector(".cover");return{el:box,id:box.dataset.set}}
  const art=el.matches(".art")?el:el.querySelector(".art");return{el:art,id:art.dataset.card,ver:art.dataset.ver}};
 let over=null;
 const mark=el=>{over?.classList.remove("over");over=el;el?.classList.add("over")};
