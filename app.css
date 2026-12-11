@@ -151,3 +151,8 @@ nav#tabs{flex-wrap:wrap}
 .cardsec h3 .sublink{color:var(--ink)}.cardsec h3 .sublink:hover{color:var(--acc)}
 .cardsec p.all{font-size:13px;margin:4px 0}.cardsec p.all a{text-decoration:none}
 .vline{font-size:13px;margin-top:10px}
+.art.turned img{inset:auto;left:50%;top:50%;width:140%;height:71.4286%;max-width:none;transform:translate(-50%,-50%) rotate(-90deg)}
+.cardsec>.art.wide{aspect-ratio:7/5}
+.thumb.wide img{width:42px;height:30px}
+.cardsec:has(>.art.wide){grid-template-columns:196px minmax(0,1fr)}
+@media(max-width:640px){.cardsec:has(>.art.wide){grid-template-columns:1fr}.cardsec>.art.wide{width:182px}}

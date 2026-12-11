@@ -246,12 +246,17 @@ async function loadPhotos(){const rows=await api("/rest/v1/photos?select=card_id
 
 // put photos (and, for the admin, upload buttons) into whatever is on the page
 function mainPhoto(c){const m=photos.get(cardId(c));if(!m)return null;const v=versionsOf(c).map(vkey).find(k=>m.has(k));return v?[v,m.get(v)]:[...m][0]}
+// a horizontal card is turned to fill the upright box in grids, and keeps its own shape on a player page
+function orient(img){const set=()=>{if(img.naturalWidth<=img.naturalHeight*1.1)return;const a=img.closest(".art"),el=a||img.parentElement;el.classList.add(a&&!a.parentElement.matches(".cardsec")?"turned":"wide")};
+ img.complete&&img.naturalWidth?set():img.addEventListener("load",set,{once:true})}
 function decorate(){watch.disconnect();
  for(const el of document.querySelectorAll(".art[data-card]:not([data-done])")){el.dataset.done=1;const c=byId.get(el.dataset.card),want=el.dataset.ver,p=want?(photos.get(el.dataset.card)?.get(want)?[want,photos.get(el.dataset.card).get(want)]:null):mainPhoto(c);
   if(p){el.classList.add("has");el.removeAttribute("aria-hidden");el.innerHTML=`<img src="${photoUrl(p[1])}" alt="${esc(c.p.map(x=>x.name).join(" / ")+" "+vname(p[0]))}" loading="lazy">${p[0]==="BASE"?"":`<span class="which">${esc(vname(p[0]))}${RUNS[`${c.sub}|${p[0]}`]?" /"+RUNS[`${c.sub}|${p[0]}`]:""}</span>`}`}
+  if(p)orient(el.querySelector("img"));
   if(admin){el.removeAttribute("aria-hidden");el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.card}"${want?` data-ver="${esc(want)}"`:""}>${p?"Change photo":"+ Add photo"}</button>`)}}
  for(const tr of document.querySelectorAll("tr[data-version]:not([data-done])")){tr.dataset.done=1;const id=tr.closest("section").id,path=photos.get(id)?.get(tr.dataset.version),th=tr.querySelector("th");
   if(path)th.insertAdjacentHTML("beforeend",` <a class="thumb" href="${photoUrl(path)}" target="_blank" rel="noopener"><img src="${photoUrl(path)}" alt="Photo of this version" loading="lazy"></a>`);
+  if(path)orient(th.querySelector(".thumb img"));
   if(admin)th.insertAdjacentHTML("beforeend",` <button type="button" class="mini" data-add="${id}" data-ver="${esc(tr.dataset.version)}">${path?"Change":"+ Photo"}</button>`)}
  watch.observe(document.body,{childList:true,subtree:true})}
 const watch=new MutationObserver(decorate);
