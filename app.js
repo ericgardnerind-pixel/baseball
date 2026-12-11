@@ -62,7 +62,28 @@ const EST={};
   "LOCKED IN":"300","MICKEY AND FRIENDS AWAY JERSEY":"100","BASE CARD LIGHTBOARD LOGO VARIATION":"330","BASE CARD CUPFRACTOR VARIATION":"200","ALL STAR GAME SUPER SHORT PRINTS":"100","ROOKIE SUPER SHORT PRINTS":"100",
   "CHROME UPDATE SERIES AUTOGRAPHS":"380","ROOKIE DEBUT AUTOGRAPHS":"400","ROOKIE AUTOGRAPHS":"1,000","CHROME UPDATE RETAIL AUTOGRAPHS":"507",CHROMEOGRAPHY:"73","SIGNATURE STYLE":"71","1991 TOPPS CHROME AUTOGRAPHS":"70","CUPFRACTOR AUTOGRAPH VARIATION":"46","RADIATING ROOKIES AUTOGRAPHS":"25","AUTUMN ASCENSION AUTOGRAPHS":"20"});
  add("GEOMETRIC REFRACTOR",{"DIAMOND IMPACT":"520","WRECKING CREW":"520","AUTUMN ASCENSIONS":"520",PERSPECTIVES:"470"});
- add("REFRACTOR",{"IMAGE VARIATION":"1,000","RADIATING ROOKIES":"565","SHADOW ETCH":"565",CELEBRACION:"500",PARADOX:"300","MAJOR LEAGUE MINIS":"300","ALTER EGO SUPER HEROES":"100",HELIX:"100","GLASS CANVAS":"100","TOPPS CHROME EXPOSE":"10"})}
+ add("REFRACTOR",{"IMAGE VARIATION":"1,000","RADIATING ROOKIES":"565","SHADOW ETCH":"565",CELEBRACION:"500",PARADOX:"300","MAJOR LEAGUE MINIS":"300","ALTER EGO SUPER HEROES":"100",HELIX:"100","GLASS CANVAS":"100",})}
+RUNS["SIGNATURE STYLE|BLUE REFRACTOR"]=25;RUNS["TOPPS CHROME EXPOSE|REFRACTOR"]=10;
+// colors that only part of a set's signers appear to have (HobbyMonitor's reading of the odds; the players aren't named)
+const SOME={};
+{const R=c=>c==="SUPERFRACTOR"?c:c+" REFRACTOR";
+ const add=(sub,of,list)=>{for(const[names,n]of list)for(const c of names)SOME[`${sub}|${c}`]=`about ${n} of ${of}${typeof of==="number"?" signers":""}`};
+ const high=["REFRACTOR","TEAL REFRACTOR","YELLOW REFRACTOR","PINK REFRACTOR","AQUA REFRACTOR"];
+ const low=["BLUE","GREEN","PURPLE","GOLD","WHITE","ORANGE","BLACK","RED"];
+ add("CHROME UPDATE SERIES AUTOGRAPHS",70,[[["REFRACTOR"],30],[["TEAL REFRACTOR"],34],[["YELLOW REFRACTOR"],35],[["PINK REFRACTOR","AQUA REFRACTOR","BLUE REFRACTOR"],"37 to 38"],[["GREEN REFRACTOR"],41],[["PURPLE REFRACTOR"],46],[["GOLD REFRACTOR","WHITE REFRACTOR"],55],[["ORANGE REFRACTOR"],66],[["SUPERFRACTOR"],68]]);
+ add("ROOKIE DEBUT AUTOGRAPHS",39,[[high,"15 to 23"],[[...low.map(R),...["GREEN","PURPLE","GOLD","ORANGE","BLACK","RED"].map(c=>c+" GEOMETRIC REFRACTOR"),"TYE-DIE GEOMETRIC REFRACTOR"],"26 to 30"],[["SUPERFRACTOR"],24]]);
+ const rays=["GREEN","PURPLE","GOLD","ORANGE","BLACK","RED"].flatMap(c=>[c+" GEOMETRIC REFRACTOR",c+" RAYWAVE REFRACTOR"]);
+ add("ROOKIE AUTOGRAPHS",17,[[[...high,...low.map(R),...rays],"13 to 16"],[["TYE-DIE GEOMETRIC REFRACTOR"],13],[["SUPERFRACTOR"],10]]);
+ add("CHROME UPDATE RETAIL AUTOGRAPHS",23,[[[...high,"BLUE REFRACTOR"],"15 to 21"],[[...low.slice(1).map(R),...["GREEN","PURPLE","GOLD","ORANGE","BLACK","RED"].map(c=>c+" RAYWAVE REFRACTOR")],21],[["SUPERFRACTOR"],19]]);
+ add("CHROMEOGRAPHY",46,[[["ORANGE REFRACTOR"],44],[["SUPERFRACTOR"],45]]);
+ add("SIGNATURE STYLE",43,[[["GOLD REFRACTOR","SUPERFRACTOR"],42]]);
+ add("1991 TOPPS CHROME AUTOGRAPHS",40,[[["ORANGE REFRACTOR","RED REFRACTOR"],39],[["GOLD REFRACTOR"],36],[["SUPERFRACTOR"],35]]);
+ add("DUAL AUTOGRAPHS","28 pairs",[[["BLACK REFRACTOR"],27],[["SUPERFRACTOR"],26]]);
+ add("TRIPLE AUTOGRAPHS","20 trios",[[["RED REFRACTOR"],19],[["BLACK REFRACTOR"],17],[["SUPERFRACTOR"],18]]);
+ add("RADIATING ROOKIES AUTOGRAPHS",13,[[["SUPERFRACTOR"],10]]);
+ add("CUPFRACTOR AUTOGRAPH VARIATION",11,[[["RED CUPFRACTOR"],10],[["ROSE GOLD CUPFRACTOR"],5]]);
+ add("AUTUMN ASCENSION AUTOGRAPHS",25,[[["ORANGE REFRACTOR","BLACK REFRACTOR","RED REFRACTOR"],"22 to 23"],[["SUPERFRACTOR"],19]]);
+ add("CHROME LEGEND AUTOGRAPHS",34,[[["SUPERFRACTOR"],33]])}
 function versionsOf(c){const raw=SETS.find(s=>s.set===c.set).versions[c.sub]||[];
  const l=raw.map(([n,o])=>({n,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
  if(c.type==="Base")l.unshift({n:"BASE",o:{},best:0});if(!l.length)l.push({n:"",o:{},best:0});const run=v=>RUNS[`${c.sub}|${v.n}`],grp=v=>v.n==="BASE"||!v.n?0:run(v)?2:c.sub==="BASE CARDS"&&!PLAIN.has(v.n)?3:1;
@@ -77,6 +98,7 @@ const cardUrl=(c,name)=>playerUrl(name||c.p[0].name)+"#"+cardId(c);
 const teamsOf=c=>[...new Set(c.p.map(p=>p.team))].join(" / ");
 const run=(c,v)=>RUNS[`${c.sub}|${v.n}`];
 const est=(c,v)=>run(c,v)?"":EST[`${c.sub}|${v.n}`]||"";
+const some=(c,v)=>SOME[`${c.sub}|${v.n}`]?`<small class="some">${SOME[`${c.sub}|${v.n}`]}</small>`:"";
 const runText=(c,v,none)=>run(c,v)?"/"+run(c,v):est(c,v)?`<span class="est" title="Estimate from pack odds, not a serial number">≈${est(c,v)}</span>`:none;
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const bySet=(a,b)=>TABS.indexOf(a.type)-TABS.indexOf(b.type)||(a.sub==="BASE CARDS"?-1:b.sub==="BASE CARDS"?1:0)||a.sub.localeCompare(b.sub)||cmp(a,b);
@@ -185,11 +207,11 @@ const ebayLinks=(c,v)=>{const url=`https://www.ebay.com/sch/i.html?_sacat=261328
 const verArt=(c,v)=>art(c).replace("data-card=",`data-ver="${esc(v.n||"STANDARD")}" data-card=`);
 const verName=(v,name)=>`${esc(name)}${v.n==="MOLTEN MERCURY"?" <small>First Day Issue</small>":""}`;
 function versionTile(c,{v,name}){
- return `<li class="vtile">${verArt(c,v)}<b>${verName(v,name)}</b><span>${runText(c,v,"&nbsp;")}</span><span class="buy">${ebayLinks(c,v)}</span></li>`}
+ return `<li class="vtile">${verArt(c,v)}<b>${verName(v,name)}</b><span>${runText(c,v,"&nbsp;")}</span>${some(c,v)}<span class="buy">${ebayLinks(c,v)}</span></li>`}
 function versionRow(c,{v,name}){
  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
- return `<tr data-version="${esc(v.n||"STANDARD")}"><td class="pic">${verArt(c,v)}</td><th scope="row">${verName(v,name)}</th><td>${runText(c,v,"–")}</td><td>${all}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
+ return `<tr data-version="${esc(v.n||"STANDARD")}"><td class="pic">${verArt(c,v)}</td><th scope="row">${verName(v,name)}</th><td>${runText(c,v,"–")}${some(c,v)}</td><td>${all}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
 // Short Prints is only for runs of 100 or less; anything else there goes in with the Refractors
 function shortPrints(c,groups){const sp=groups.find(g=>g.f==="Short Prints");if(!sp)return groups;
  const short=x=>run(c,x.v)&&run(c,x.v)<=100,out=sp.list.filter(x=>!short(x));if(!out.length)return groups;
@@ -222,6 +244,7 @@ function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)
  ${photo.length?`<p class="also">Photo variations: ${photo.map(o=>`<a href="#${cardId(o)}">${esc(title(o.sub))}</a>`).join(", ")}</p>`:""}
  </div><div class="versions"><div class="viewbar" role="group" aria-label="Show versions as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}">${n}</button>`).join("")}</div>
  ${vs.some(v=>est(c,v))?'<p class="estnote">≈ is an estimated number of copies worked out from pack odds. Those cards are not serial numbered.</p>':""}
+ ${vs.some(v=>some(c,v))?'<p class="estnote">"About 30 of 70 signers" means the pack odds suggest only that many have that color. Which players is not known.</p>':""}
  <div class="vbody"></div></div></section>`}
 
 function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),box=$("page");
