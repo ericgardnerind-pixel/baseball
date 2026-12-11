@@ -156,3 +156,9 @@ nav#tabs{flex-wrap:wrap}
 .thumb.wide img{width:42px;height:30px}
 .cardsec:has(>.art.wide){grid-template-columns:196px minmax(0,1fr)}
 @media(max-width:640px){.cardsec:has(>.art.wide){grid-template-columns:1fr}.cardsec>.art.wide{width:182px}}
+.setindex{display:grid;grid-template-columns:180px minmax(0,1fr);gap:32px;align-items:start;margin-top:18px}
+.setindex nav{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}.setindex nav a{color:var(--ink);text-decoration:none;font-size:14px}.setindex nav a:hover{color:var(--acc)}
+.setindex section{margin-bottom:28px;scroll-margin-top:12px}.setindex h2{font-size:18px;margin:0 0 10px}
+.setindex ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 24px}
+.setindex li{display:flex;justify-content:space-between;gap:10px;font-size:14px}.setindex li a{color:var(--acc);font-weight:700;text-decoration:none}.setindex li span{color:#8b8b98}.setindex small{color:#6c6c78;white-space:nowrap}
+@media(max-width:640px){.setindex{grid-template-columns:1fr;gap:18px}.setindex nav{position:static;flex-direction:row;flex-wrap:wrap}}
