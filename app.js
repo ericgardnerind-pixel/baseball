@@ -53,6 +53,16 @@ for(const s of SETS)for(const[sub,l]of Object.entries(s.versions))for(const[n]of
  for(const sub of ["1991 TOPPS CHROME AUTOGRAPHS","AUTUMN ASCENSION AUTOGRAPHS","CHROME LEGEND AUTOGRAPHS"])set(sub,byColor({GOLD:50,ORANGE:25,BLACK:10,RED:5}));
  set("CUPFRACTOR AUTOGRAPH VARIATION",byColor({ORANGE:25,BLACK:10,RED:5},"CUPFRACTOR"));
  for(const sub of ["DUAL AUTOGRAPHS","TRIPLE AUTOGRAPHS"])set(sub,{"":25,...byColor({BLACK:10,RED:5})})}
+// approximate copies of each card for versions with no serial number: HobbyMonitor's reading of the pack odds
+const EST={};
+{const add=(n,list)=>{for(const[sub,v]of Object.entries(list))EST[`${sub}|${n}`]=v};
+ for(const[n,v]of Object.entries({BASE:"147,000",REFRACTOR:"22,800","X-FRACTOR":"11,200","RAYWAVE REFRACTOR":"5,100","RED WHITE AND BLUE REFRACTOR":"2,900","BASEBALL SEAMS REFRACTOR":"2,900","PRISM REFRACTOR":"2,250","GEOMETRIC REFRACTOR":"700","NEGATIVE REFRACTOR":"400"}))EST[`BASE CARDS|${n}`]=v;
+ EST["BASE CARDS|WAVE REFRACTOR"]="870 or fewer";
+ add("",{"DIAMOND IMPACT":"49,400","WRECKING CREW":"49,400","AUTUMN ASCENSIONS":"49,400",PERSPECTIVES:"47,900","PAST TO PRESENT":"19,100","RIVALRIES AWAY":"19,100","CLUTCH GENE":"11,100","RIVALRIES HOME":"3,100","WILD STYLE":"3,100","CHROMATIC CORNERSTONES":"2,700",VIBIN:"2,700","DIAMOND MOMENTS":"1,180",
+  "LOCKED IN":"300","MICKEY AND FRIENDS AWAY JERSEY":"100","BASE CARD LIGHTBOARD LOGO VARIATION":"330","BASE CARD CUPFRACTOR VARIATION":"200","ALL STAR GAME SUPER SHORT PRINTS":"100","ROOKIE SUPER SHORT PRINTS":"100",
+  "CHROME UPDATE SERIES AUTOGRAPHS":"380","ROOKIE DEBUT AUTOGRAPHS":"400","ROOKIE AUTOGRAPHS":"1,000","CHROME UPDATE RETAIL AUTOGRAPHS":"507",CHROMEOGRAPHY:"73","SIGNATURE STYLE":"71","1991 TOPPS CHROME AUTOGRAPHS":"70","CUPFRACTOR AUTOGRAPH VARIATION":"46","RADIATING ROOKIES AUTOGRAPHS":"25","AUTUMN ASCENSION AUTOGRAPHS":"20"});
+ add("GEOMETRIC REFRACTOR",{"DIAMOND IMPACT":"520","WRECKING CREW":"520","AUTUMN ASCENSIONS":"520",PERSPECTIVES:"470"});
+ add("REFRACTOR",{"IMAGE VARIATION":"1,000","RADIATING ROOKIES":"565","SHADOW ETCH":"565",CELEBRACION:"500",PARADOX:"300","MAJOR LEAGUE MINIS":"300","ALTER EGO SUPER HEROES":"100",HELIX:"100","GLASS CANVAS":"100","TOPPS CHROME EXPOSE":"10"})}
 function versionsOf(c){const raw=SETS.find(s=>s.set===c.set).versions[c.sub]||[];
  const l=raw.map(([n,o])=>({n,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
  if(c.type==="Base")l.unshift({n:"BASE",o:{},best:0});if(!l.length)l.push({n:"",o:{},best:0});const run=v=>RUNS[`${c.sub}|${v.n}`],grp=v=>v.n==="BASE"||!v.n?0:run(v)?2:c.sub==="BASE CARDS"&&!PLAIN.has(v.n)?3:1;
@@ -66,6 +76,8 @@ const cardId=c=>"c-"+slug(`${c.type} ${c.sub} ${c.num}`.toLowerCase());
 const cardUrl=(c,name)=>playerUrl(name||c.p[0].name)+"#"+cardId(c);
 const teamsOf=c=>[...new Set(c.p.map(p=>p.team))].join(" / ");
 const run=(c,v)=>RUNS[`${c.sub}|${v.n}`];
+const est=(c,v)=>run(c,v)?"":EST[`${c.sub}|${v.n}`]||"";
+const runText=(c,v,none)=>run(c,v)?"/"+run(c,v):est(c,v)?`<span class="est" title="Estimate from pack odds, not a serial number">≈${est(c,v)}</span>`:none;
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const bySet=(a,b)=>TABS.indexOf(a.type)-TABS.indexOf(b.type)||(a.sub==="BASE CARDS"?-1:b.sub==="BASE CARDS"?1:0)||a.sub.localeCompare(b.sub)||cmp(a,b);
 
@@ -172,12 +184,12 @@ const ebayLinks=(c,v)=>{const url=`https://www.ebay.com/sch/i.html?_sacat=261328
  return `<a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a>`};
 const verArt=(c,v)=>art(c).replace("data-card=",`data-ver="${esc(v.n||"STANDARD")}" data-card=`);
 const verName=(v,name)=>`${esc(name)}${v.n==="MOLTEN MERCURY"?" <small>First Day Issue</small>":""}`;
-function versionTile(c,{v,name}){const r=run(c,v);
- return `<li class="vtile">${verArt(c,v)}<b>${verName(v,name)}</b><span>${r?"/"+r:"&nbsp;"}</span><span class="buy">${ebayLinks(c,v)}</span></li>`}
-function versionRow(c,{v,name}){const r=run(c,v);
+function versionTile(c,{v,name}){
+ return `<li class="vtile">${verArt(c,v)}<b>${verName(v,name)}</b><span>${runText(c,v,"&nbsp;")}</span><span class="buy">${ebayLinks(c,v)}</span></li>`}
+function versionRow(c,{v,name}){
  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
- return `<tr data-version="${esc(v.n||"STANDARD")}"><td class="pic">${verArt(c,v)}</td><th scope="row">${verName(v,name)}</th><td>${r?"/"+r:"–"}</td><td>${all}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
+ return `<tr data-version="${esc(v.n||"STANDARD")}"><td class="pic">${verArt(c,v)}</td><th scope="row">${verName(v,name)}</th><td>${runText(c,v,"–")}</td><td>${all}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
 // Short Prints is only for runs of 100 or less; anything else there goes in with the Refractors
 function shortPrints(c,groups){const sp=groups.find(g=>g.f==="Short Prints");if(!sp)return groups;
  const short=x=>run(c,x.v)&&run(c,x.v)<=100,out=sp.list.filter(x=>!short(x));if(!out.length)return groups;
@@ -209,6 +221,7 @@ function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)
  <dl>${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>
  ${photo.length?`<p class="also">Photo variations: ${photo.map(o=>`<a href="#${cardId(o)}">${esc(title(o.sub))}</a>`).join(", ")}</p>`:""}
  </div><div class="versions"><div class="viewbar" role="group" aria-label="Show versions as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}">${n}</button>`).join("")}</div>
+ ${vs.some(v=>est(c,v))?'<p class="estnote">≈ is an estimated number of copies worked out from pack odds. Those cards are not serial numbered.</p>':""}
  <div class="vbody"></div></div></section>`}
 
 function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),box=$("page");
@@ -243,7 +256,7 @@ function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$(
  const kinds=vs.map(v=>({v,r:run(all[0],v)}));
  box.innerHTML=`<header><h1>${esc(name)}</h1><p>${all[0].type} · ${esc(set)}</p>
  <div class="stats">${[["Cards",all.length],["Rookies",all.filter(c=>c.rc).length],["Versions of each",vs.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
- <p class="vline">${kinds.map(({v,r})=>`${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}${r?" /"+r:""}`).join(" · ")}</p></header>
+ <p class="vline">${kinds.map(({v,r})=>`${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}${r?" /"+r:est(all[0],v)?" ≈"+est(all[0],v):""}`).join(" · ")}</p>${vs.some(v=>est(all[0],v))?'<p class="estnote">≈ is an estimated number of copies of each card, worked out from pack odds.</p>':""}</header>
  <div class="tools"><input type="search" id="q" placeholder="Find a player, team or card number" aria-label="Search cards">
  <select id="team" aria-label="Team"><option value="">All teams</option>${teams.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
  <label><input type="checkbox" id="rc"> Rookies only</label></div><div id="count"></div><div id="out"></div>`;

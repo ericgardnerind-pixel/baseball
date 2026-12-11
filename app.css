@@ -197,3 +197,5 @@ body[data-page="player"] .wrap,body[data-page="player"] .top{max-width:1320px}
 .top .brand{display:flex;align-items:center;gap:10px}.top .brand svg{flex:none}
 
 .top .brand,.top nav a[aria-current]{text-shadow:none}
+
+.estnote{font-size:12px;color:var(--mute);margin:0 0 12px}.est{white-space:nowrap}
