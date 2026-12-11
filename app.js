@@ -147,6 +147,8 @@ const GROUP_OVER=10;
 const FINISHES=[["RayWave","RAYWAVE REFRACTOR"],["Wave","WAVE REFRACTOR"],["Lava","LAVA REFRACTOR"],["Geometric","GEOMETRIC REFRACTOR"],["X-Fractor","X-FRACTOR"],["Refractor","REFRACTOR"]];
 const ORDER=["Base card","Refractor","RayWave","Wave","Lava","Geometric","X-Fractor","Specialty","Printing plates"];
 function finishOf(n){if(n==="BASE")return["Base card","Base"];
+ // named refractors that belong with the plain colours
+ if(["PRISM REFRACTOR","RED WHITE AND BLUE REFRACTOR","BASEBALL SEAMS REFRACTOR"].includes(n))return["Refractor",label(n.replace(/ REFRACTOR$/,""))];
  if(!n)return["Base card","Base"];
  if(n.startsWith("PRINTING PLATE "))return["Printing plates",label(n.slice(15))];
  for(const[fam,end] of FINISHES){if(n===end)return[fam,fam==="Refractor"?"Refractor":"Base"];
