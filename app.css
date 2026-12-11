@@ -194,3 +194,4 @@ body[data-page="player"] .wrap,body[data-page="player"] .top{max-width:1320px}
 @media(max-width:760px){.hero{gap:12px;padding:8px 10px}.hero>.art{width:52px}.hero h1{font-size:19px}.hero p+p{display:none}.hero .stats{gap:12px}.hero .stats>div:not(:last-child){display:none}.hero .stats span{font-size:11px}.hero .stats b{font-size:17px}.split .side{max-height:none}.split .main{scroll-margin-top:106px}}
 @media(max-width:560px){.topright{width:100%;flex-direction:column-reverse;align-items:flex-end;gap:8px}.top{justify-content:space-between}.topright .find{width:200px}}
 .split .cardsec{display:block}
+.top .brand{display:flex;align-items:center;gap:10px}.top .brand svg{flex:none}

@@ -210,8 +210,7 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const nb=d=>{const c=base[at+d];return c?`<a href="${playerUrl(c.p[0].name)}">${d<0?"← ":""}${c.num} ${esc(c.p[0].name)}${d>0?" →":""}</a>`:"<span></span>"};
  const mates=[...players].filter(([k,y])=>k!==me&&teams.some(t=>y.teams.has(t))).map(([k,y])=>y.name).sort();
  const set=mine[0].set;
- box.innerHTML=`<p class="crumbs"><a href="/sets/">Sets</a> › <a href="/">${esc(set)}</a> › ${esc(x.name)}</p>
- <div class="hero">${art(mine.find(c=>c.sub==="BASE CARDS")||mine[0])}<div class="who"><h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p><p>${esc(set)}</p></div>
+ box.innerHTML=`<div class="hero">${art(mine.find(c=>c.sub==="BASE CARDS")||mine[0])}<div class="who"><h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p><p>${esc(set)}</p></div>
  <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Versions to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>
  <div class="split"><aside class="side" aria-label="Checklist"><h2>Checklist</h2>${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<h3>${t} <span>${l.length}</span></h3><ul>${l.map(c=>`<li><a href="#${cardId(c)}"><b>${esc(title(c.sub))}</b><span>${c.num} · ${plural(versionsOf(c).length,"version")}</span></a></li>`).join("")}</ul>`:""}).join("")}</aside>
  <div class="main">${TABS.flatMap(t=>mine.filter(c=>c.type===t)).map(c=>cardSection(c,me)).join("")}</div></div>
@@ -234,8 +233,7 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
 function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$("page"),name=title(sub),set=all[0].set;
  const teams=[...new Set(all.flatMap(c=>c.p.map(p=>p.team)))].sort(),vs=versionsOf(all[0]);
  const kinds=vs.map(v=>({v,r:run(all[0],v)}));
- box.innerHTML=`<p class="crumbs"><a href="/sets/">Sets</a> › <a href="/">${esc(set)}</a> › ${esc(name)}</p>
- <header><h1>${esc(name)}</h1><p>${all[0].type} · ${esc(set)}</p>
+ box.innerHTML=`<header><h1>${esc(name)}</h1><p>${all[0].type} · ${esc(set)}</p>
  <div class="stats">${[["Cards",all.length],["Rookies",all.filter(c=>c.rc).length],["Versions of each",vs.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
  <p class="vline">${kinds.map(({v,r})=>`${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}${r?" /"+r:""}`).join(" · ")}</p></header>
  <div class="tools"><input type="search" id="q" placeholder="Find a player, team or card number" aria-label="Search cards">
