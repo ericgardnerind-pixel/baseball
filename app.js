@@ -403,11 +403,17 @@ function warp(source,q){const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),wide=d(q[
 
 // a drop from this computer carries a file; a drop from a web page usually carries only the image's address
 const BLOCKED="That site blocks dragging. Right-click the photo, choose Copy image, then paste it here.";
+// say "copy" (or "link") back to the browser, matching what the dragged thing allows; a mismatch cancels the drop
+const fx=e=>{const a=e.dataTransfer.effectAllowed||"all";e.dataTransfer.dropEffect=/copy|all/i.test(a)?"copy":/link/i.test(a)?"link":"move"};
+// eBay and similar shops serve small thumbnails; ask for the big version
+const big=u=>u.replace(/(ebayimg\.com\/.*\/s-l)\d+/i,"$11600").replace(/(ebayimg\.com\/thumbs\/images\/.*\/s-l)\d+/i,"$11600");
 async function grab(dt){if(dt.files[0])return dt.files[0];
  const html=dt.getData("text/html"),src=html&&new DOMParser().parseFromString(html,"text/html").querySelector("img")?.getAttribute("src");
- const url=[src,...dt.getData("text/uri-list").split(/\r?\n/)].find(u=>/^(https?:\/\/|data:image\/)/.test(u||""));
- if(!url)return null;
- try{const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"}),b=await r.blob();return r.ok&&b.type.startsWith("image/")?b:null}catch{return null}}
+ const urls=[src,...dt.getData("text/uri-list").split(/\r?\n/)].filter(u=>/^(https?:\/\/|data:image\/)/.test(u||""));
+ // try the picture first (its large version, then as given), the page address last
+ const tries=[];for(const u of urls){const g=big(u);if(g!==u)tries.push(g);tries.push(u)}
+ for(const u of tries){try{const r=await fetch(u,{credentials:"omit",referrerPolicy:"no-referrer"}),b=await r.blob();if(r.ok&&b.type.startsWith("image/"))return b}catch{}}
+ return null}
 
 
 // find the card in a photo: the big shape that differs from the background, then straight lines along its four sides
@@ -524,7 +530,7 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
  q("input").onchange=e=>load(e.target.files[0]);
  const take=p=>{msg("Opening…");p.then(f=>f?load(f):msg(BLOCKED))};
  // anywhere on the window takes a dropped or pasted photo
- d.ondragover=e=>{e.preventDefault();q(".drop").classList.add("over")};
+ d.ondragover=e=>{e.preventDefault();fx(e);q(".drop").classList.add("over")};
  d.ondragleave=e=>{if(!d.contains(e.relatedTarget))q(".drop").classList.remove("over")};
  d.ondrop=e=>{e.preventDefault();e.stopPropagation();q(".drop").classList.remove("over");take(grab(e.dataTransfer))};
  d.onpaste=e=>{const f=e.clipboardData.files[0];if(f){e.preventDefault();load(f)}};
@@ -568,7 +574,7 @@ const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-ver
  const art=el.matches(".art")?el:el.querySelector(".art");return{el:art,id:art.dataset.card,ver:art.dataset.ver}};
 let over=null;
 const mark=el=>{over?.classList.remove("over");over=el;el?.classList.add("over")};
-document.addEventListener("dragover",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(t?.el||null);e.dataTransfer.dropEffect="copy"});
+document.addEventListener("dragover",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(t?.el||null);fx(e)});
 document.addEventListener("dragleave",e=>{if(!e.relatedTarget)mark(null)});
 document.addEventListener("drop",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(null);editor(t?.id||null,t?.ver,grab(e.dataTransfer))});
 
