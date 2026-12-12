@@ -351,7 +351,7 @@ function setInfoPage(){viewDefault="table";
  const big=v=>esc(v).replace(/^≈/,'<i>≈</i>');
  const FEAT=[["MLB DEBUT PATCH AUTOGRAPHS","Patch autographs where every card is a 1 of 1."],["CHROME UPDATE SERIES AUTOGRAPHS","The set's main autographs, with color parallels down to 1 of 1."],["TOPPS CHROME EXPOSE","The scarcest insert in the set, with Refractors numbered to /10."],["ROOKIE DEBUT AUTOGRAPHS","Rookie autographs with a deep rainbow of parallels."],["1991 TOPPS CHROME AUTOGRAPHS","Autographs on the 1991 Topps design."],["SIGNATURE STYLE","Autographs with parallels including Blue /25 and down to 1 of 1."],["CHROMEOGRAPHY","Autographs with parallels down to 1 of 1."],["SHADOW ETCH","An insert with color parallels down to 1 of 1."]].filter(([sb])=>cards.some(c=>c.sub===sb));
  const feat=FEAT.map(([sb,line])=>{const cs=cards.filter(c=>c.sub===sb),c=cs[0],vs=versionsOf(c),rs=vs.map(v=>run(c,v)).filter(Boolean),lo=rs.length?Math.min(...rs):0;
-  return `<li class="slide"><a href="/sets/${slug(sb.toLowerCase())}/">${art(c)}<span class="kind">${esc(c.type==="Inserts"?"Insert":c.type==="Autograph relics"?"Autograph relic":"Autograph")}</span><b>${esc(title(sb))}</b><p>${esc(line)}</p><small>${cs.length} card${cs.length>1?"s":""} · ${vs.length} version${vs.length>1?"s":""}${lo?` · down to ${lo===1?"1 of 1":"/"+lo}`:""}</small></a></li>`}).join("");
+  return `<li class="slide"><a href="/sets/${slug(sb.toLowerCase())}/"><div class="slot" data-slot="c-slot-chase-${slug(sb.toLowerCase())}" data-name="${esc(title(sb))}">${art(c)}</div><span class="kind">${esc(c.type==="Inserts"?"Insert":c.type==="Autograph relics"?"Autograph relic":"Autograph")}</span><b>${esc(title(sb))}</b><p>${esc(line)}</p><small>${cs.length} card${cs.length>1?"s":""} · ${vs.length} version${vs.length>1?"s":""}${lo?` · down to ${lo===1?"1 of 1":"/"+lo}`:""}</small></a></li>`}).join("");
  const overview=`<section class="info" id="boxes"><h2>Which box?</h2>${table("boxes",["Box","Packs × cards","Cards","Autographs","Exclusive parallels","Boxes made"],BOXES.map(([nm,packs,per,cardsN,autos,only,made])=>`<tr><th scope="row">${esc(nm)}</th><td>${packs} × ${per}</td><td class="n"><b>${esc(cardsN)}</b></td><td class="n">${esc(autos)}</td><td>${esc(only)}</td><td class="n">${esc(made)}</td></tr>`).join(""))}</section>
  <section class="info" id="inserts"><div class="h2row"><h2>Top Chases</h2><span class="carnav"><button type="button" data-car="-1" aria-label="Previous">←</button><button type="button" data-car="1" aria-label="Next">→</button></span></div><ul class="carousel">${feat}</ul></section>`;
  // base card odds by box, straight from the version list
@@ -418,13 +418,17 @@ function decorate(){watch.disconnect();
  for(const el of document.querySelectorAll(".art[data-card]:not([data-done])")){el.dataset.done=1;const c=byId.get(el.dataset.card),want=el.dataset.ver,p=want?(photos.get(el.dataset.card)?.get(want)?[want,photos.get(el.dataset.card).get(want)]:null):mainPhoto(c);
   if(p){el.classList.add("has");el.removeAttribute("aria-hidden");el.innerHTML=`<img src="${photoUrl(p[1])}" alt="${esc(c.p.map(x=>x.name).join(" / ")+" "+vname(p[0]))}" loading="lazy">${p[0]==="BASE"?"":`<span class="which">${esc(vname(p[0]))}${RUNS[`${c.sub}|${p[0]}`]?" /"+RUNS[`${c.sub}|${p[0]}`]:""}</span>`}`}
   if(p)orient(el.querySelector("img"));
-  if(admin){el.removeAttribute("aria-hidden");el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.card}"${want?` data-ver="${esc(want)}"`:""}>${p?"Change photo":"+ Add photo"}</button>`)}}
+  if(admin&&!el.closest("[data-slot]")){el.removeAttribute("aria-hidden");el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.card}"${want?` data-ver="${esc(want)}"`:""}>${p?"Change photo":"+ Add photo"}</button>`)}}
  for(const tr of document.querySelectorAll("tr[data-version]:not([data-done])")){tr.dataset.done=1;const id=tr.closest("section").id,path=photos.get(id)?.get(tr.dataset.version),th=tr.querySelector("th");
   if(admin)th.insertAdjacentHTML("beforeend",` <button type="button" class="mini" data-add="${id}" data-ver="${esc(tr.dataset.version)}">${path?"Change":"+ Photo"}</button>`)}
  // set covers use the same photo store, under an id of their own
  for(const el of document.querySelectorAll(".cover[data-set]:not([data-done])")){el.dataset.done=1;const path=photos.get(el.dataset.set)?.get("COVER");
   el.classList.toggle("has",!!path);el.innerHTML=path?`<img src="${photoUrl(path)}" alt="${esc(el.dataset.name)} cover" loading="lazy">`:"";
   if(admin)el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.set}">${path?"Change cover":"+ Add cover"}</button>`)}
+ // any other picture spot on the site: home hero, featured set, carousel tiles and so on
+ for(const el of document.querySelectorAll("[data-slot]:not([data-done])")){el.dataset.done=1;if(el._fb===undefined)el._fb=el.innerHTML;const path=photos.get(el.dataset.slot)?.get("COVER");
+  el.classList.toggle("has",!!path);el.innerHTML=path?`<img class="slotimg" src="${photoUrl(path)}" alt="${esc(el.dataset.name||"")}" loading="lazy">`:el._fb;
+  if(admin)el.insertAdjacentHTML("beforeend",`<button type="button" class="addph" data-add="${el.dataset.slot}">${path?"Change photo":"+ Add photo"}</button>`)}
  watch.observe(document.body,{childList:true,subtree:true})}
 const watch=new MutationObserver(decorate);
 function redraw(){for(const el of document.querySelectorAll("[data-done]")){delete el.dataset.done;
@@ -524,8 +528,8 @@ function findCard(img){
 
 // with no card given, the photo comes first and the card is found by search afterwards
 function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
- const setCard=nid=>{id=nid;cover=nid?document.querySelector(`.cover[data-set="${nid}"]`):null;c=nid?byId.get(nid):null;vs=!nid?[]:cover?["COVER"]:versionsOf(c).map(vkey)};setCard(id);
- const headingOf=()=>!id?"Add a photo":cover?`${cover.dataset.name} · Cover`:`${c.num} · ${title(c.sub)} · ${c.p.map(p=>p.name).join(" / ")}`;
+ const setCard=nid=>{id=nid;cover=nid?document.querySelector(`.cover[data-set="${nid}"],[data-slot="${nid}"]`):null;c=nid?byId.get(nid):null;vs=!nid?[]:cover?["COVER"]:versionsOf(c).map(vkey)};setCard(id);
+ const headingOf=()=>!id?"Add a photo":cover?`${cover.dataset.name} · ${cover.dataset.slot?"Photo":"Cover"}`:`${c.num} · ${title(c.sub)} · ${c.p.map(p=>p.name).join(" / ")}`;
  const d=document.createElement("dialog");d.className="editor";
  const optionsOf=()=>(vs.length>1?'<option value="">Choose a version</option>':"")+vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${c&&RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
  d.innerHTML=`<div class="bar"><b data-head>${esc(headingOf())}</b><button type="button" data-x>Close</button></div>
@@ -562,7 +566,7 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
   catch(x){e.target.value=from;msg("Not moved: "+x.message)}};
  const place=()=>{const k=cv.clientWidth/cv.width;pts.forEach(([x,y],i)=>{const h=d.querySelector(`.dot[data-i="${i}"]`);h.style.left=x*k+"px";h.style.top=y*k+"px"});q("polygon").setAttribute("points",pts.map(([x,y])=>x*k+","+y*k).join(" "))};
  const preview=()=>{if(crop){result=warp(src,pts);q(".result").replaceChildren(result);q(".result").hidden=false}else{result=src;q(".result").hidden=true}ready()};
- function show(){cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0);stage.hidden=false;if(inbox)q(".finder").hidden=false;q("[data-rot]").hidden=false;q("[data-crop]").hidden=!!cover;
+ function show(){cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0);stage.hidden=false;if(inbox)q(".finder").hidden=false;q("[data-rot]").hidden=false;q("[data-crop]").hidden=false;
   const w=src.width,h=src.height;pts=[[w*.15,h*.12],[w*.85,h*.12],[w*.85,h*.88],[w*.15,h*.88]];
   const found=cover?null:findCard(src);auto=!!found;if(found)pts=found;
   if(found&&!crop)q("[data-crop]").click();else{place();preview()}
