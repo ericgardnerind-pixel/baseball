@@ -469,3 +469,55 @@ small.who{display:block;font-size:12px;color:var(--mute);margin-top:4px;font-wei
 .rhit .pull>span{display:flex;gap:6px;align-items:center}.rhit .pull span.tag,.rhit .pull span.rb{display:inline-block}
 .pull b .tag{margin-left:6px;vertical-align:middle;font-size:10px}
 .art.mine{aspect-ratio:auto;height:auto}.art.mine img{position:static;inset:auto}
+/* ===== Pack Bros look (turn on with ?theme=packbros, off with ?theme=off) =====
+   white page, black type, Archivo with heavy tight headings, square buttons and boxes, thin black rules */
+html.pb{color-scheme:light;--bg:#fff;--panel:#fff;--card:#fff;--line:#e3e3e3;--line2:#000;--ink:#000;--ink2:#262626;--mute:#555;--faint:#8a8a8a;--surf1:#f6f6f6;--surf2:#ededed;--hero:#000;--brand:#000;--brandtext:#000;--acc:#000;--lime:#000;--pink:#555}
+html.pb body{background:#fff;color:#000;font-family:Archivo,ui-sans-serif,system-ui,sans-serif}
+html.pb *:not(.av):not(.dot){border-radius:0 !important}
+html.pb h1,html.pb h2,html.pb h3{font-weight:800;letter-spacing:-.03em;color:#000}
+html.pb h1{letter-spacing:-.035em}
+html.pb a{color:#000}
+/* top bar: thin rule under it, like their header */
+html.pb .top{border-bottom:1px solid #000;padding-bottom:14px}
+html.pb .top nav a{color:#000;font-weight:500;padding:6px 10px}html.pb .top nav a:hover{background:none;text-decoration:underline}
+html.pb .top nav a[aria-current],html.pb .side a[aria-current]{background:none;color:#000;text-decoration:underline;text-underline-offset:4px}
+/* buttons: black solid or black outline, uppercase */
+html.pb button,html.pb .btn,html.pb .cta,html.pb .viewbar button,html.pb nav button{text-transform:uppercase;font-size:13px;letter-spacing:.02em;font-weight:500;background:transparent;border:1px solid #000;color:#000}
+html.pb button:hover,html.pb .btn:hover{background:#00000026;border-color:#262626;color:#000}
+html.pb .btn.primary,html.pb .cta,html.pb .save,html.pb nav button[aria-pressed=true],html.pb .viewbar button[aria-pressed=true],html.pb .inbox,html.pb button.own.on,html.pb button.fav.on{background:#000;border-color:#000;color:#fff}
+html.pb .btn.primary:hover,html.pb .cta:hover,html.pb .inbox:hover{background:#262626;color:#fff}
+html.pb .btn.google{background:#fff;color:#000;border-color:#000}
+html.pb .link{color:#000}
+/* surfaces: white boxes with a black outline instead of shaded cards */
+html.pb header,html.pb .cardsec,html.pb .fam,html.pb .setrow,html.pb .strip div,html.pb .feat div,html.pb .featset,html.pb .note2,html.pb .ripcard,html.pb .pull,html.pb .pform,html.pb .mhead,html.pb .riphead,html.pb .hero{background:#fff;border:1px solid #000;box-shadow:none}
+html.pb a.card{background:#fff;border:1px solid #e3e3e3;box-shadow:none}html.pb a.card:hover{border-color:#000;box-shadow:none}
+html.pb .ripcard:hover{box-shadow:none;transform:none;background:#f6f6f6}
+html.pb .art:not(.has){background:#f2f2f2;border:1px solid #e3e3e3}html.pb .art:not(.has) i,html.pb .art:not(.has) u{color:#8a8a8a}
+html.pb input,html.pb select,html.pb textarea{background:#fff;color:#333;border:1px solid #dfdfdf}
+html.pb .find input:focus,html.pb .pform input:focus,html.pb textarea:focus{border-color:#000;box-shadow:none}
+html.pb #sug,html.pb .adder .found,html.pb dialog{background:#fff;color:#000;border:1px solid #000;box-shadow:0 10px 30px #0002}
+/* home hero: their big centered statement on white */
+html.pb .hero2{background:#fff;color:#000;border:0;border-bottom:1px solid #000;padding:40px 0}
+html.pb .hero2 h1{color:#000;font-size:clamp(36px,6vw,72px)}html.pb .hero2 .lead{color:#333}html.pb .hero2 .eyebrow{color:#000}
+html.pb .hero2 .herofind input{background:#fff;color:#000;border:1px solid #000}html.pb .hero2 .herofind input::placeholder{color:#777}
+html.pb .hero2 .btn{background:#fff;color:#000;border-color:#000}html.pb .hero2 .btn.primary{background:#000;color:#fff}
+html.pb .fan{filter:none}
+html.pb .sethead{background:#000;color:#fff}html.pb .sethead h1,html.pb .sethead a{color:#fff}html.pb .sethead .stats b{color:#fff}html.pb .sethead .cta{background:#fff;color:#000;border-color:#fff}
+/* chips, tags and badges in black and white, with color kept only for scarcity */
+html.pb .tag{border-color:#000;color:#000}html.pb .tag.rc{background:#000;color:#fff;border-color:#000}
+html.pb .pill,html.pb .pill.k1,html.pb .pill.rc{background:#000;color:#fff}html.pb .pill.var,html.pb .pill.k2,html.pb .pill.k3{background:#ededed;color:#000}
+html.pb .ico,html.pb .av.none{background:#000;color:#fff}
+html.pb .vchips span{background:#fff;border-color:#000;color:#000}html.pb .vchips b{color:#000}
+html.pb .rb{background:#ededed;color:#000}html.pb .rb.hot{background:#c8102e;color:#fff}html.pb .rb.warm{background:#e87722;color:#fff}html.pb .rb.cool{background:#1d4ed8;color:#fff}html.pb .rb.est{background:#fff;border:1px dashed #999;color:#555}
+html.pb .stats b,html.pb .strip b{color:#000}html.pb .vt.ct td.num{color:#000}
+html.pb .scroll:has(.vt.ct),html.pb .cardsec .scroll{background:#fff;border:1px solid #000}
+html.pb .vt.ct thead th,html.pb .cardsec .vt:not(.ct) thead th{background:#000;color:#fff}
+html.pb .cardsec .vt:not(.ct) tr.grp th{background:#f6f6f6}
+html.pb .cardsec dl>div,html.pb .shead .stats div,html.pb .mhead .stats div,html.pb .picked li{background:#f6f6f6}
+html.pb small.who a,html.pb .note2 a{color:#000;text-decoration:underline}
+html.pb .acct .me{background:#fff;border-color:#000;color:#000}
+html.pb .people a{background:#fff;border:1px solid #000;color:#000}
+html.pb button.own{background:#fff;color:#000;border-color:#000}
+html.pb .toast{background:#000;color:#fff}
+html.pb .side a:hover,html.pb .subs a:hover{background:#f6f6f6}
+html.pb footer,html.pb footer a{color:#555}
