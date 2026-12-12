@@ -98,7 +98,8 @@ const cardUrl=(c,name)=>playerUrl(name||c.p[0].name)+"#"+cardId(c);
 const teamsOf=c=>[...new Set(c.p.map(p=>p.team))].join(" / ");
 const run=(c,v)=>RUNS[`${c.sub}|${v.n}`];
 const est=(c,v)=>run(c,v)?"":EST[`${c.sub}|${v.n}`]||"";
-const some=(c,v)=>SOME[`${c.sub}|${v.n}`]?`<small class="some">${SOME[`${c.sub}|${v.n}`]}</small>`:"";
+// the "about N of M signers" estimates are kept in the data but not shown
+const some=(c,v)=>"";
 const runText=(c,v,none)=>run(c,v)?"/"+run(c,v):est(c,v)?`<span class="est" title="Estimate from pack odds, not a serial number">≈${est(c,v)}</span>`:none;
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const bySet=(a,b)=>TABS.indexOf(a.type)-TABS.indexOf(b.type)||(a.sub==="BASE CARDS"?-1:b.sub==="BASE CARDS"?1:0)||a.sub.localeCompare(b.sub)||cmp(a,b);
@@ -299,7 +300,7 @@ function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)
  ${photo.length?`<p class="also">Photo variations: ${photo.map(o=>`<a href="#${cardId(o)}">${esc(title(o.sub))}</a>`).join(", ")}</p>`:""}
  </div><div class="versions"><div class="viewbar" role="group" aria-label="Show variations as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}">${n}</button>`).join("")}</div>
  ${vs.some(v=>est(c,v))?'<p class="estnote">≈ is an estimated number of copies worked out from pack odds. Those cards are not serial numbered.</p>':""}
- ${vs.some(v=>some(c,v))?'<p class="estnote">"About 30 of 70 signers" means the pack odds suggest only that many have that color. Which players is not known.</p>':""}
+ 
  <div class="vbody"></div></div></section>`}
 
 function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),box=$("page");
