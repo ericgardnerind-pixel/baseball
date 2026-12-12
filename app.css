@@ -228,3 +228,27 @@ body[data-page="player"] .wrap,body[data-page="player"] .top{max-width:1320px}
 .found li{border-top:1px solid var(--line)}.found li:first-child{border-top:0}.found .none{padding:10px 12px;color:var(--mute);font-size:13px}
 .found button{display:block;width:100%;text-align:left;padding:9px 12px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer}.found button:hover,.found button:focus{background:#2f2517}
 .found small{display:block;color:var(--mute);font-size:12px}.finder .chosen{margin:8px 0}
+/* every button is a pill */
+button,.cta,.btn,.save,.inbox,.viewbar button,nav button{border-radius:999px}
+.dot{border-radius:50%}.found button,.editor label.drop,#sug button{border-radius:0}
+button.mini,.mini{padding:2px 10px}
+.cta,.btn{display:inline-block;padding:10px 20px;border-radius:999px;font-weight:700;text-decoration:none;color:var(--ink);background:#2a2422;border:1px solid #463d38;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--acc)}.btn.primary,.cta{background:var(--acc);border-color:var(--acc);color:#141110}.btn.primary:hover,.cta:hover{background:var(--lime);border-color:var(--lime)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+/* home page */
+body[data-page=home] .wrap{max-width:1100px;padding-top:8px}
+.hero2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center;padding:36px 34px;margin-top:10px;border-radius:28px;border:1px solid var(--line);background:radial-gradient(circle at 85% 20%,#d0a15c33,transparent 55%),radial-gradient(circle at 10% 100%,#5b2a8633,transparent 50%),#1b1715}
+.hero2 h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:6px 0 14px}
+.eyebrow{color:var(--acc);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.lead{font-size:17px;color:var(--mute);max-width:520px;margin-bottom:20px}
+.herofind{margin:0;max-width:480px}.herofind input{border-radius:999px;padding:14px 20px;font-size:16px;background:#141110;border:1px solid #463d38}.herofind #sug{border-radius:18px}
+.heroart{display:flex;justify-content:center}.fan{width:100%;max-width:440px;height:auto;filter:drop-shadow(0 18px 30px #000a)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.strip div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}.strip b{display:block;font-size:26px;color:var(--acc)}.strip span{color:var(--mute);font-size:13px}
+.band{margin:40px 0}.band h2{font-size:22px;text-transform:none;letter-spacing:-.01em;color:var(--ink);margin:0 0 16px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feat div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}.feat h3{font-size:17px;margin:12px 0 6px}.feat p{color:var(--mute);font-size:14px}
+.ico{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#141110;font-weight:800;align-items:center;justify-content:center}
+.featset{display:grid;grid-template-columns:200px minmax(0,1fr);gap:26px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px}.featset h3{font-size:22px;margin-bottom:8px}.featset p{color:var(--mute)}.featset .btns{margin-top:16px}.featset .cover{margin:0}
+.chips{margin-top:0}.note2{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 26px}.note2 h2{font-size:18px}.note2 a{color:var(--acc)}
+@media(max-width:760px){.hero2{grid-template-columns:1fr;padding:24px 20px}.heroart{order:-1}.fan{max-width:260px}.strip{grid-template-columns:repeat(2,1fr)}.feat{grid-template-columns:1fr}.featset{grid-template-columns:110px minmax(0,1fr);gap:14px}}
+.setart{aspect-ratio:1;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#8e1f2f,#c9a227 35%,#1e6b45 55%,#1f5f8f 75%,#5b2a86);color:#fff;text-shadow:0 2px 8px #0008}.setart b{font-size:40px;letter-spacing:-.02em}.setart i{font-style:normal;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.1em}
+@media(max-width:760px){.featset .btns{margin-top:12px}}
