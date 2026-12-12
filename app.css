@@ -316,3 +316,4 @@ th{color:var(--mute);border-bottom:1px solid var(--line)}td{border-bottom:1px so
 .cardsec h3>span:not(.tag){color:var(--mute)}
 .fam:has(.thumb)>summary b::after{color:var(--brandtext)}
 .setcard a>b,.setcard a b{color:var(--ink)}.setcard a:hover b{color:var(--brandtext)}
+.art .addph,.cover .addph{background:#09090Bf0;border-color:var(--brand);color:var(--brand)}
