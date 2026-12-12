@@ -388,6 +388,8 @@ function setInfoPage(){viewDefault="table";
   <div class="tools"><input type="search" id="q" placeholder="Find a player, team, insert or card number" aria-label="Search cards"><select id="sub" aria-label="Subset"></select><select id="team" aria-label="Team"></select><label><input type="checkbox" id="rc"> RC Only</label></div>
   <div id="count"></div><main id="out"></main>`;
  box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
+ // the section buttons sit in a column beside the set photo
+ {const st=document.querySelector(".sethero .stage");if(st)st.after($("switch"))}
  let now="";
  function show(){const h=location.hash,k=panelOf(h);
   $("switch").innerHTML=switcher(k);

@@ -846,3 +846,14 @@ select::-ms-expand{display:none}
 .vt.ct td.hs{width:auto;white-space:nowrap}
 .heads .head{border:2px solid var(--panel)!important}
 .cardpop .popwho>span.heads{flex-direction:row;gap:0}
+
+/* set header: Overview / Checklist / Odds in a column beside the photo */
+.sethero{grid-template-columns:minmax(0,250px) auto minmax(0,1fr)!important;gap:28px!important}
+.sethero #switch .setnav{position:static;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:0;border:0;background:none;overflow:visible}
+.sethero #switch .setnav a{text-align:center;white-space:nowrap;padding:9px 16px}
+@media(max-width:760px){.sethero{grid-template-columns:1fr!important;gap:16px!important}.sethero #switch{order:3}.sethero #switch .setnav{flex-direction:row;flex-wrap:wrap}.sethero #switch .setnav a{flex:1}}
+/* Cards / Table switch: small and quiet */
+.viewbar{gap:0!important;margin:6px 0 8px!important}
+.viewbar button,html.pb .viewbar button{font-size:10px!important;letter-spacing:.06em!important;padding:3px 9px!important;border:1px solid var(--line2)!important;background:transparent!important;color:var(--mute)!important;line-height:1.4}
+.viewbar button+button{border-left:0!important}
+.viewbar button[aria-pressed=true],html.pb .viewbar button[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
