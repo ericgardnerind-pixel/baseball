@@ -367,8 +367,7 @@ function setInfoPage(){viewDefault="table";
  const pulls=`<section class="info" id="chase"><h2>The big pulls</h2>
   <div class="chase">${CHASE.map(([c,r,how])=>`<article><h3>${esc(c)}</h3><p>${esc(r)}</p><b>${big(how)}</b></article>`).join("")}</div>
   <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p></section>`;
- const checklist=`<p class="lede">Every card in card number order, with the scarcest run and the easiest parallel to pull. Photos are still being added; switch to Cards to see the grid.</p>
-  <div class="stats" id="stats" hidden></div><nav id="tabs"></nav>
+ const checklist=`<div class="stats" id="stats" hidden></div><nav id="tabs"></nav>
   <div class="tools"><input type="search" id="q" placeholder="Find a player, team, insert or card number" aria-label="Search cards"><select id="sub" aria-label="Subset"></select><select id="team" aria-label="Team"></select><label><input type="checkbox" id="rc"> Rookies only</label></div>
   <div id="count"></div><main id="out"></main>`;
  box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
