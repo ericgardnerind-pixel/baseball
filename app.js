@@ -730,7 +730,7 @@ async function memberPage(){const box=$("member");const h=decodeURIComponent(loc
   ${top.length?`<section class="band"><h2>Top cards</h2><ul class="vgrid owned">${top.map(ownedTile).join("")}</ul></section>`:""}
   ${favP.length?`<section class="band"><h2>Favorite players</h2><p class="btns chips">${favP.map(x=>`<a class="btn" href="${playerUrl(x.name)}">${esc(x.name)}</a>`).join("")}</p></section>`:""}
   ${rips.length?`<section class="band"><h2>Pulls</h2><div class="ripgrid">${rips.map(ripCard).join("")}</div></section>`:""}
-  <section class="band"><h2>Collection</h2>${own.length?`<ul class="vgrid owned">${own.map(ownedTile).join("")}</ul>`:`<p class="mute">${itsMe?"Nothing here yet. Open any player and tap <b>I have it</b> on the versions you own.":"No cards added yet."}</p>`}</section>`;
+  <section class="band"><h2>Collection</h2>${own.length?`<ul class="vgrid owned">${own.map(ownedTile).join("")}</ul>`:`<p class="mute">${itsMe?"Nothing here yet. Open any player and tap the <b>+</b> on the versions you own.":"No cards added yet."}</p>`}</section>`;
  decorate()}
 const ownedTile=r=>{const v={n:r.version==="STANDARD"?"":r.version,o:{}},c=r.c;
  return `<li class="vtile">${art(c).replace("data-card=",`data-ver="${esc(r.version)}" data-card=`)}<b><a href="${cardUrl(c)}">${esc(c.p.map(p=>p.name).join(" / "))}</a></b><span>${esc(vname(r.version))} ${runBadge(c,v)}</span><small>${esc(title(c.sub))} · ${c.num}</small></li>`};
@@ -740,8 +740,9 @@ function ownButtons(){for(const row of document.querySelectorAll("tr[data-versio
   row.querySelector("th[scope]")?.insertAdjacentHTML("beforeend",ownBtn(id,v))}
  for(const t of document.querySelectorAll(".vtile:not([data-own])")){t.dataset.own=1;if(t.closest(".owned"))continue;const a=t.querySelector(".art[data-card]");if(!a)continue;
   t.insertAdjacentHTML("beforeend",ownBtn(a.dataset.card,a.dataset.ver||"STANDARD"))}}
-const ownBtn=(id,v)=>{const on=mine.has(ownKey(id,v));return `<button type="button" class="own${on?" on":""}" data-own="${esc(id)}" data-v="${esc(v)}" aria-pressed="${on}">${on?"✓ In my collection":"I have it"}</button>`};
-function refreshOwn(){document.querySelectorAll("button.own").forEach(b=>{const on=mine.has(ownKey(b.dataset.own,b.dataset.v));b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ In my collection":"I have it"});favButton()}
+const ownTip=on=>on?"In my collection. Tap to remove":"Add to my collection";
+const ownBtn=(id,v)=>{const on=mine.has(ownKey(id,v));return `<button type="button" class="own${on?" on":""}" data-own="${esc(id)}" data-v="${esc(v)}" aria-pressed="${on}" aria-label="${ownTip(on)}" title="${ownTip(on)}">${on?"✓":"+"}</button>`};
+function refreshOwn(){document.querySelectorAll("button.own").forEach(b=>{const on=mine.has(ownKey(b.dataset.own,b.dataset.v));b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",ownTip(on));b.title=ownTip(on);b.textContent=on?"✓":"+"});favButton()}
 function favButton(){const box=document.querySelector('body[data-page="player"] .hero .who');if(!box)return;
  box.querySelector(".fav")?.remove();const on=favs.has("player|"+document.body.dataset.player);
  box.insertAdjacentHTML("beforeend",`<button type="button" class="fav${on?" on":""}" data-fav="${esc(document.body.dataset.player)}" aria-pressed="${on}">${on?"★ Favorite":"☆ Favorite"}</button>`)}

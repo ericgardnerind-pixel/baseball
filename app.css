@@ -655,3 +655,24 @@ html.pb .sethero .more a{text-transform:uppercase;font-size:11px;letter-spacing:
 .glance .stats b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
 .glance .stats span{display:block;font-size:12px;color:var(--mute);margin-top:4px}
 @media(max-width:760px){.sethero{grid-template-columns:1fr;gap:22px}.sethero .stage{max-width:240px;padding:20px}.glance .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.glance .stats div{border-left:0;border-top:1px solid var(--line)}.glance .stats div:nth-child(even){border-left:1px solid var(--line)}.glance .stats div:nth-child(-n+2){border-top:0}}
+
+/* collection button is a round plus; version rows get compact on a phone */
+button.own,html.pb button.own{width:30px;height:30px;padding:0;margin:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1;font-weight:500;letter-spacing:0;text-transform:none}
+.vt th[scope] button.own{display:inline-flex;margin:6px 0 0}
+.vtile{position:relative}.vtile button.own{position:absolute;top:6px;right:6px;width:28px;height:28px;margin:0;background:var(--panel);z-index:2}
+html.pb .vtile button.own{background:#fff}html.pb .vtile button.own.on,.vtile button.own.on{background:var(--brand)}html.pb .vtile button.own.on{background:#000}
+@media(max-width:640px){
+ .cardsec .vt:not(.ct) tr[data-version]{position:relative;grid-template-columns:40px auto minmax(0,1fr) 76px;grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;padding:10px 14px}
+ .cardsec .vt:not(.ct) td.pic{grid-column:1;grid-row:1/span 2;width:40px}.cardsec .vt:not(.ct) td.pic .art{width:40px}
+ .cardsec .vt:not(.ct) tr[data-version] th[scope]{grid-column:2/4;grid-row:1;font-size:15px;line-height:1.25;position:static;padding-right:38px !important;min-height:30px}
+ .cardsec .vt:not(.ct) tr[data-version] th[scope] small{display:inline;margin-left:4px;font-size:11px}
+ .cardsec .vt:not(.ct) tr[data-version] th[scope] small.who{display:block;margin:2px 0 0}
+ .cardsec .vt:not(.ct) tr[data-version]>td:nth-child(3){grid-column:2;grid-row:2;font-size:13px}
+ .cardsec .vt:not(.ct) tr[data-version]>td:nth-child(3) .some{display:none}
+ .cardsec .vt:not(.ct) tr[data-version]>td:nth-child(4){grid-column:3;grid-row:2;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .cardsec .vt:not(.ct) tr[data-version]>td:nth-child(4):empty{display:block !important}
+ .cardsec .vt:not(.ct) tr[data-version] .rb{padding:2px 8px;font-size:12px}
+ .cardsec .vt:not(.ct) tr[data-version] button.own{position:absolute;right:calc(14px + 76px + 10px);top:8px;margin:0}
+ .cardsec .vt:not(.ct) tr[data-version] td.buy{grid-column:4;grid-row:1/span 2;margin:0;display:flex !important;flex-direction:column;gap:4px}
+ .cardsec .vt:not(.ct) td.buy a,html.pb .cardsec .vt:not(.ct) td.buy a{display:block;margin:0;padding:5px 6px;font-size:11px;text-align:center}
+}
