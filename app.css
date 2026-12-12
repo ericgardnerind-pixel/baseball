@@ -715,3 +715,6 @@ html.pb .vtile button.own{background:#fff}html.pb .vtile button.own.on,.vtile bu
  #p-checklist .vt.ct thead th{position:sticky;top:0;z-index:5}
 }
 @media(min-width:761px){#p-checklist .vt.ct{overflow:visible}}
+
+/* checklist: the subset menu leads the tools row */
+#p-checklist .tools #sub{order:-1;flex:0 1 340px;font-weight:600;border-color:var(--ink)}

@@ -112,7 +112,7 @@ function tile(c,ver){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join
  return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${ver?(RUNS[`${c.sub}|${ver}`]?"/"+RUNS[`${c.sub}|${ver}`]:"&nbsp;"):plural(nv,"version")}</span></a>`}
 
 // search finds insert and autograph sets by name as well as players
-const subUrl=sub=>`/sets/${slug(sub.toLowerCase())}/`;
+const subUrl=sub=>`${SET_PATH}#subset=${slug(sub.toLowerCase())}`;
 const subHead=sub=>`<a class="sublink" href="${subUrl(sub)}">${esc(title(sub))}</a>`;
 function subMatches(q){if(q.length<3)return[];
  return [...new Set(cards.filter(c=>c.sub!=="BASE CARDS").map(c=>c.sub))].filter(x=>fold(title(x)).includes(q))
@@ -161,22 +161,20 @@ function setPage(active){let tab="Base",par=null;
   const sets=subMatches(q),jump=sets.length?`<div class="subs">${sets.map(subLink).join("")}</div>`:"";
   const list=cards.filter(c=>c.type===tab&&(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
   const subs=[...new Set(cards.filter(c=>c.type===tab).map(c=>c.sub))];
-  if(tab!=="Base"&&subs.length>1&&!s&&!q&&!tm&&!rc){$("count").textContent="Choose a subset to see its players";
-   $("out").innerHTML=viewbar()+subsetList(subs.sort((a,b)=>title(a).localeCompare(title(b))).map(x=>[x,list.filter(c=>c.sub===x).length]));return}
   $("count").textContent=list.length+" cards, in card number order";
   const groups=new Map();for(const c of list)(groups.get(c.sub)??groups.set(c.sub,[]).get(c.sub)).push(c);
-  $("out").innerHTML=viewbar()+jump+(tab!=="Base"&&s&&subs.length>1?'<p><button data-sub="">← All subsets</button></p>':"")+([...groups].map(([sub,l])=>`<h2>${subHead(sub)}</h2>`+cardList(l.sort(cmp))).join("")||(jump?"":"<p>No cards match. Clear a filter to see more.</p>"))}
- function setTab(t){tab=t;
+  $("out").innerHTML=viewbar()+jump+([...groups].map(([sub,l])=>`<h2>${subHead(sub)}</h2>`+cardList(l.sort(cmp))).join("")||(jump?"":"<p>No cards match. Clear a filter to see more.</p>"))}
+ function setTab(t,want){tab=t;
   $("tabs").innerHTML=names.map(x=>`<button aria-pressed="${x===t}">${x}</button>`).join("");
   const pool=t==="Parallels"?(par?parallels().get(par):[]):cards.filter(c=>c.type===t);
-  const subs=[...new Set(pool.map(c=>c.sub))];
-  $("sub").innerHTML='<option value="">All subsets</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(title(s))}</option>`).join("");
-  $("sub").hidden=subs.length<2;draw()}
+  const subs=[...new Set(pool.map(c=>c.sub))].sort((a,b)=>title(a).localeCompare(title(b)));
+  $("sub").innerHTML=(t==="Base"||t==="Parallels"?'<option value="">All subsets</option>':"")+subs.map(s=>`<option value="${esc(s)}">${esc(title(s))} (${pool.filter(c=>c.sub===s).length})</option>`).join("")+(t!=="Base"&&t!=="Parallels"&&subs.length>1?'<option value="">Show all at once</option>':"");
+  $("sub").hidden=subs.length<2;if(subs.length>1&&t!=="Base"&&t!=="Parallels")$("sub").value=want&&subs.includes(want)?want:subs[0];draw()}
  // the parallel being viewed lives in the address, so back works and links can be shared
  let shown=null;
  function route(){const h=location.hash;if(active&&!active())return;if(h===shown)return;shown=h;
   if(h.startsWith("#parallel")){par=[...parallels().keys()].find(n=>h==="#parallel="+pslug(n))||null;setTab("Parallels");$("tabs").scrollIntoView()}
-  else if(h.startsWith("#subset=")){location.replace(`/sets/${h.slice(8)}/`)}
+  else if(h.startsWith("#subset=")){const sb=[...new Set(cards.map(c=>c.sub))].find(x=>slug(x.toLowerCase())===h.slice(8));if(sb){par=null;setTab(cards.find(c=>c.sub===sb).type,sb);$("tabs").scrollIntoView()}else setTab("Base")}
   else{par=null;setTab(names.includes(tab)&&tab!=="Parallels"?tab:"Base")}}
  $("tabs").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const t=e.target.textContent;
   if(t==="Parallels"){if(location.hash==="#parallels"){return}location.hash="parallels";return}
@@ -184,6 +182,7 @@ function setPage(active){let tab="Base",par=null;
  addEventListener("hashchange",route);addEventListener("popstate",route);
  $("out").onclick=e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw();return}const s=e.target.closest("[data-sub]");if(s){$("sub").value=s.dataset.sub;draw();$("tabs").scrollIntoView()}};
  for(const id of ["q","sub","team","rc"])$(id).addEventListener("input",draw);
+ $("sub").addEventListener("change",()=>{if(tab==="Parallels")return;const v=$("sub").value,h=v?"#subset="+slug(v.toLowerCase()):"#checklist";history.replaceState(null,"",location.pathname+h);shown=h});
  route()}
 
 // long checklists are grouped by finish, with the colors listed inside each one
@@ -351,7 +350,7 @@ function setInfoPage(){viewDefault="table";
  const big=v=>esc(v).replace(/^≈/,'<i>≈</i>');
  const FEAT=[["MLB DEBUT PATCH AUTOGRAPHS","Patch autographs where every card is a 1 of 1."],["CHROME UPDATE SERIES AUTOGRAPHS","The set's main autographs, with color parallels down to 1 of 1."],["TOPPS CHROME EXPOSE","The scarcest insert in the set, with Refractors numbered to /10."],["ROOKIE DEBUT AUTOGRAPHS","Rookie autographs with a deep rainbow of parallels."],["1991 TOPPS CHROME AUTOGRAPHS","Autographs on the 1991 Topps design."],["SIGNATURE STYLE","Autographs with parallels including Blue /25 and down to 1 of 1."],["CHROMEOGRAPHY","Autographs with parallels down to 1 of 1."],["SHADOW ETCH","An insert with color parallels down to 1 of 1."]].filter(([sb])=>cards.some(c=>c.sub===sb));
  const feat=FEAT.map(([sb,line])=>{const cs=cards.filter(c=>c.sub===sb),c=cs[0],vs=versionsOf(c),rs=vs.map(v=>run(c,v)).filter(Boolean),lo=rs.length?Math.min(...rs):0;
-  return `<li class="slide"><a href="/sets/${slug(sb.toLowerCase())}/"><div class="slot" data-slot="c-slot-chase-${slug(sb.toLowerCase())}" data-name="${esc(title(sb))}">${art(c)}</div><span class="kind">${esc(c.type==="Inserts"?"Insert":c.type==="Autograph relics"?"Autograph relic":"Autograph")}</span><b>${esc(title(sb))}</b><p>${esc(line)}</p><small>${cs.length} card${cs.length>1?"s":""} · ${vs.length} version${vs.length>1?"s":""}${lo?` · down to ${lo===1?"1 of 1":"/"+lo}`:""}</small></a></li>`}).join("");
+  return `<li class="slide"><a href="${subUrl(sb)}"><div class="slot" data-slot="c-slot-chase-${slug(sb.toLowerCase())}" data-name="${esc(title(sb))}">${art(c)}</div><span class="kind">${esc(c.type==="Inserts"?"Insert":c.type==="Autograph relics"?"Autograph relic":"Autograph")}</span><b>${esc(title(sb))}</b><p>${esc(line)}</p><small>${cs.length} card${cs.length>1?"s":""} · ${vs.length} version${vs.length>1?"s":""}${lo?` · down to ${lo===1?"1 of 1":"/"+lo}`:""}</small></a></li>`}).join("");
  const overview=`<section class="info" id="boxes"><h2>Which box?</h2>${table("boxes",["Box","Packs × cards","Cards","Autographs","Exclusive parallels","Boxes made"],BOXES.map(([nm,packs,per,cardsN,autos,only,made])=>`<tr><th scope="row">${esc(nm)}</th><td>${packs} × ${per}</td><td class="n"><b>${esc(cardsN)}</b></td><td class="n">${esc(autos)}</td><td>${esc(only)}</td><td class="n">${esc(made)}</td></tr>`).join(""))}</section>
  <section class="info" id="inserts"><div class="h2row"><h2>Top Chases</h2><span class="carnav"><button type="button" data-car="-1" aria-label="Previous">←</button><button type="button" data-car="1" aria-label="Next">→</button></span></div><ul class="carousel">${feat}</ul></section>`;
  // base card odds by box, straight from the version list
