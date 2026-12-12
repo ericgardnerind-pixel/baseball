@@ -521,3 +521,48 @@ html.pb button.own{background:#fff;color:#000;border-color:#000}
 html.pb .toast{background:#000;color:#fff}
 html.pb .side a:hover,html.pb .subs a:hover{background:#f6f6f6}
 html.pb footer,html.pb footer a{color:#555}
+/* ===== spacing pass: room inside every box, and a phone layout for the version table ===== */
+.split .cardsec,.split .cardsec:target,.cardsec:target{padding:28px 30px;margin:0 0 20px}
+.cardsec h3{margin-bottom:6px}.cardsec p.all{margin-bottom:18px}
+.cardsec dl{gap:12px;margin:18px 0 20px}
+.cardsec .viewbar{margin:18px 0 10px}
+.cardsec .scroll{margin-top:14px}
+.cardsec .vt:not(.ct) thead th:first-child,.cardsec .vt:not(.ct) td:first-child,.cardsec .vt:not(.ct) tr.grp th{padding-left:22px}
+.cardsec .vt:not(.ct) thead th:last-child,.cardsec .vt:not(.ct) td:last-child{padding-right:22px}
+.cardsec .vt:not(.ct) td,.cardsec .vt:not(.ct) tbody th[scope]{padding-top:16px;padding-bottom:16px}
+.vt td.buy{white-space:nowrap}.vt td.buy a{margin:0 6px 0 0}
+html.pb button.own{font-size:11px;padding:6px 12px;letter-spacing:.04em}
+html.pb .vt td.buy a{background:#fff;border:1px solid #000;color:#000;text-transform:uppercase;font-size:11px;letter-spacing:.04em;padding:6px 12px}html.pb .vt td.buy a:hover{background:#000;color:#fff}
+html.pb .vtile .buy a{text-decoration:underline}
+header,.shead,.mhead,.riphead,.sethead{padding:28px 30px}
+.prose{padding:0 2px}
+.wrap{padding-left:20px;padding-right:20px}
+@media(max-width:640px){
+ .wrap{padding-left:14px;padding-right:14px}
+ .split .cardsec,.split .cardsec:target,.cardsec:target,.cardsec{padding:20px 16px}
+ header,.shead,.mhead,.riphead,.sethead{padding:20px 16px}
+ .cardsec dl>div{min-width:0;flex:1 1 calc(50% - 6px);padding:10px 12px}
+ /* the version table becomes a list of rows: photo beside the name, details underneath */
+ .cardsec .scroll{overflow:visible}
+ .cardsec .vt:not(.ct){min-width:0}
+ .cardsec .vt:not(.ct) thead{display:none}
+ .cardsec .vt:not(.ct) tbody,.cardsec .vt:not(.ct) tr{display:block}
+ .cardsec .vt:not(.ct) tr.grp th{display:block;padding:14px 16px 8px}
+ .cardsec .vt:not(.ct) tr[data-version]{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:14px;row-gap:6px;padding:14px 16px;border-bottom:1px solid var(--line)}
+ .cardsec .vt:not(.ct) tr[data-version]>*{border:0 !important;padding:0 !important;display:block}
+ .cardsec .vt:not(.ct) td.pic{grid-row:1/span 4;width:56px}.cardsec .vt:not(.ct) td.pic .art{width:56px}
+ .cardsec .vt:not(.ct) tr[data-version] td:not(.pic):not(.buy){font-size:14px}
+ .cardsec .vt:not(.ct) td.buy{white-space:normal;margin-top:4px}
+ .cardsec .vt .odds summary,.cardsec .vt td:nth-child(4){color:var(--mute)}
+}
+@media(max-width:640px){.cardsec .vt:not(.ct) tr.grp th{width:auto !important}.cardsec .vt:not(.ct) tr[data-version] td:nth-child(4):empty{display:none}}
+/* phone header: logo and account on one line, menu and search under it */
+@media(max-width:640px){
+ .top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand acct" "nav nav" "find find";align-items:center;gap:10px 12px;padding:12px 14px}
+ .top .topright{display:contents}
+ .top .brand{grid-area:brand}.top .acct{grid-area:acct}.top nav{grid-area:nav;justify-content:flex-start;margin:0}.top .find{grid-area:find;width:100%;max-width:none;margin:0}
+ .top .find input{width:100%}
+ .top nav a{padding:4px 0;margin-right:18px}
+ .acct .btn{padding:8px 12px;font-size:12px}
+ .hero2 .fan{max-width:200px}.hero2{padding-top:20px}
+}
