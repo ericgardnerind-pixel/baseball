@@ -860,3 +860,7 @@ select::-ms-expand{display:none}
 
 .vt.pv td.mine,.vt.pv th.mine{width:44px;text-align:center}.vt.pv td.mine button.own{margin:0!important}
 .vt.pv td.mine,.vt.pv th.mine{width:auto;min-width:70px}
+/* RC tag sits on the middle of the name, not the baseline */
+.tag.rc,span.tag.rc,.vt th .tag.rc,.cardpop .bar .tag.rc,h1 .tag.rc,h3 .tag.rc,.pull b .tag.rc{vertical-align:middle!important;position:relative;top:-0.08em;line-height:1.2}
+.vt.ct tbody th[scope]>a{vertical-align:middle}
+.cardpop .bar .tag.rc{top:-0.3em!important}h1 .tag.rc{top:-0.35em!important}
