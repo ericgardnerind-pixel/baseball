@@ -857,3 +857,5 @@ select::-ms-expand{display:none}
 .viewbar button,html.pb .viewbar button{font-size:10px!important;letter-spacing:.06em!important;padding:3px 9px!important;border:1px solid var(--line2)!important;background:transparent!important;color:var(--mute)!important;line-height:1.4}
 .viewbar button+button{border-left:0!important}
 .viewbar button[aria-pressed=true],html.pb .viewbar button[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+
+.vt.pv td.mine,.vt.pv th.mine{width:44px;text-align:center}.vt.pv td.mine button.own{margin:0!important}

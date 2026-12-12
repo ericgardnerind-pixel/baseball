@@ -774,7 +774,7 @@ const ownedTile=r=>{const v={n:r.version==="STANDARD"?"":r.version,o:{}},c=r.c;
 
 // ---- "I have it" on every version, and a favorite button for players
 function ownButtons(){for(const row of document.querySelectorAll("tr[data-version]:not([data-own])")){row.dataset.own=1;const id=row.closest("section")?.id,v=row.dataset.version;if(!id)continue;
-  row.querySelector("th[scope]")?.insertAdjacentHTML("beforeend",ownBtn(id,v))}
+  (row.querySelector("td.mine")||row.querySelector("th[scope]"))?.insertAdjacentHTML("beforeend",ownBtn(id,v))}
  for(const t of document.querySelectorAll(".vtile:not([data-own])")){t.dataset.own=1;if(t.closest(".owned"))continue;const a=t.querySelector(".art[data-card]");if(!a)continue;
   t.insertAdjacentHTML("beforeend",ownBtn(a.dataset.card,a.dataset.ver||"STANDARD"))}}
 const ownTip=on=>on?"In my collection. Tap to remove":"Add to my collection";
@@ -911,13 +911,13 @@ const POPFMT=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Da
 function cardPop(id,ver){const c=byId.get(id);if(!c)return;const vs=versionsOf(c);
  const fm=[...POPFMT.filter(f=>vs.some(v=>v.o[f])),...[...new Set(vs.flatMap(v=>Object.keys(v.o)))].filter(f=>!POPFMT.includes(f))];
  const names=c.p.map(p=>p.name);
- const ncol=4+fm.length;
- const row=({v,name})=>{const k=vkey(v);return `<tr data-version="${esc(k)}"${ver&&ver===k?' class="hl"':""}><td class="pic">${verArt(c,v)}</td><th scope="row">${esc(arguments[0].base?"Base":vname(k))}</th><td class="n">${runBadge(c,v)}${some(c,v)}</td>${fm.map(f=>`<td class="o">${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}<td class="buy">${ebayLinks(c,v)}</td></tr>`};
+ const ncol=5+fm.length;
+ const row=({v,name})=>{const k=vkey(v);return `<tr data-version="${esc(k)}"${ver&&ver===k?' class="hl"':""}><td class="pic">${verArt(c,v)}</td><th scope="row">${esc(arguments[0].base?"Base":vname(k))}</th><td class="mine"></td><td class="n">${runBadge(c,v)}${some(c,v)}</td>${fm.map(f=>`<td class="o">${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}<td class="buy">${ebayLinks(c,v)}</td></tr>`};
  const rows=versionGroups(c).map(g=>(g.f?`<tr class="grp"><th colspan="${ncol}"><span class="gh">${groupHead(c,g)}</span></th></tr>`:"")+g.list.map(row).join("")).join("");
  const d=document.createElement("dialog");d.className="cardpop";
  d.innerHTML=`<div class="bar"><div class="popwho"><span class="heads">${names.map(n=>headshot(n,"big")).join("")}</span><span><small>${esc(c.num)} · ${esc(title(c.sub))}</small><b>${names.map(n=>`<a href="${playerUrl(n)}">${esc(n)}</a>`).join(" / ")}${rcTag(c)}</b><small>${esc(teamsOf(c))}</small></span></div><button type="button" data-x>Close</button></div>
  <section id="${cardId(c)}"><div class="popbody">
- <div class="popvars"><div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="popvars"><div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th class="mine" title="Add to your collection">Have</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="popmore"><a href="${cardUrl(c)}">Open ${esc(names[0])}'s page →</a></p></div></div></section>`;
  document.body.append(d);const close=()=>{d.close();d.remove()};d.querySelector("[data-x]").onclick=close;
  d.addEventListener("click",e=>{if(e.target===d)close()});d.addEventListener("close",()=>d.remove());d.showModal();
