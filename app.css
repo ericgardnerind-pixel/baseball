@@ -771,3 +771,17 @@ dialog.cardpop:not([open]){display:none}
 .vt.pv tr.grp th b{margin-right:8px}.vt.pv tr.grp th .n,.vt.pv tr.grp th .low{color:var(--mute);font-weight:500;margin-right:8px}
 
 .rb.vc{border:1px solid #0000001f}
+.cardpop .popvars{min-width:0}
+.cardpop .scroll{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media(max-width:700px){.cardpop .popbody{grid-template-columns:minmax(0,1fr)!important}.cardpop section,.cardpop .popbody{min-width:0;max-width:100%}}
+/* phones: the variation name stays put while the odds scroll sideways */
+@media(max-width:700px){
+ .vt.pv td.pic,.vt.pv thead th:first-child{display:none}
+ .vt.pv tbody th[scope],.vt.pv thead th:nth-child(2){position:sticky;left:0;z-index:1;background:var(--panel);min-width:120px;max-width:130px;box-shadow:inset -1px 0 0 var(--line)}
+ .vt.pv thead th:nth-child(2){z-index:3}
+ .vt.pv tr.hl th[scope]{background:var(--surf2)}
+ .vt.pv tr.grp th{position:sticky;left:0}
+}
+
+.vt.pv tr.grp th .gh{display:inline-block;position:sticky;left:8px}
+@media(max-width:700px){.vt.pv tr.grp th{position:static}}

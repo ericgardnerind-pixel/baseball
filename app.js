@@ -898,12 +898,11 @@ function cardPop(id,ver){const c=byId.get(id);if(!c)return;const vs=versionsOf(c
  const names=c.p.map(p=>p.name);
  const ncol=4+fm.length;
  const row=({v,name})=>{const k=vkey(v);return `<tr data-version="${esc(k)}"${ver&&ver===k?' class="hl"':""}><td class="pic">${verArt(c,v)}</td><th scope="row">${esc(arguments[0].base?"Base":vname(k))}</th><td class="n">${runBadge(c,v)}${some(c,v)}</td>${fm.map(f=>`<td class="o">${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}<td class="buy">${ebayLinks(c,v)}</td></tr>`};
- const rows=versionGroups(c).map(g=>(g.f?`<tr class="grp"><th colspan="${ncol}">${groupHead(c,g)}</th></tr>`:"")+g.list.map(row).join("")).join("");
+ const rows=versionGroups(c).map(g=>(g.f?`<tr class="grp"><th colspan="${ncol}"><span class="gh">${groupHead(c,g)}</span></th></tr>`:"")+g.list.map(row).join("")).join("");
  const d=document.createElement("dialog");d.className="cardpop";
  d.innerHTML=`<div class="bar"><span><small>${esc(c.num)} · ${esc(title(c.sub))}</small><b>${names.map(n=>`<a href="${playerUrl(n)}">${esc(n)}</a>`).join(" / ")}${rcTag(c)}</b><small>${esc(teamsOf(c))}</small></span><button type="button" data-x>Close</button></div>
  <section id="${cardId(c)}"><div class="popbody"><div class="popart">${art(c)}</div>
- <div class="popvars"><p class="popsum">${plural(vs.length,"variation")}${fm.length?` · pack odds by format`:""}</p>
- <div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="popvars"><div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="popmore"><a href="${cardUrl(c)}">Open ${esc(names[0])}'s page →</a></p></div></div></section>`;
  document.body.append(d);const close=()=>{d.close();d.remove()};d.querySelector("[data-x]").onclick=close;
  d.addEventListener("click",e=>{if(e.target===d)close()});d.addEventListener("close",()=>d.remove());d.showModal();
