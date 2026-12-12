@@ -800,7 +800,7 @@ async function homeFeed(){const el=$("feed");if(!el)return;
 async function whoHas(){if(document.body.dataset.page!=="player")return;const ids=[...new Set([...document.querySelectorAll(".cardsec[id],section[id]")].map(s=>s.id).filter(i=>byId.has(i)))];if(!ids.length)return;
  const inl=ids.map(i=>`"${i}"`).join(",");
  const [own,pulls]=await Promise.all([api(`/rest/v1/collection?card_id=in.(${inl})&select=card_id,version&limit=5000`),api(`/rest/v1/rip_cards?card_id=in.(${inl})&select=card_id,version,rip_id,rips!inner(hidden,profiles(handle))&rips.hidden=eq.false&limit=2000`)].map(x=>x.catch(()=>[])));
- const n=new Map(),by=new Map();for(const r of own){const k=ownKey(r.card_id,r.version);n.set(k,(n.get(k)||0)+1)}
+ const n=new Map(),by=new Map();if(!Array.isArray(own)||!Array.isArray(pulls))return;for(const r of own){const k=ownKey(r.card_id,r.version);n.set(k,(n.get(k)||0)+1)}
  for(const r of pulls){const k=ownKey(r.card_id,r.version),h=r.rips?.profiles?.handle;if(!h)continue;(by.get(k)??by.set(k,[]).get(k)).push([h,r.rip_id])}
  WHO={n,by};paintWho()}
 let WHO=null;
