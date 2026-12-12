@@ -330,9 +330,9 @@ function setInfoPage(){const box=$("setbody"),n=t=>cards.filter(c=>c.type===t).l
  const draw=()=>box.innerHTML=viewbar()+`<h2 id="boxes">Box types</h2>${infoList("boxes",["Box","Packs","Cards per pack","Cards per box","Autographs","Only or mainly here","Boxes made"],BOXES)}
  <p class="note">Box contents are from Topps' box guide. Retail autograph rates and boxes made are estimates from pack odds. A sixth format, First Day Issue, has no published configuration; it is where Molten Mercury is found.</p>
  <h2>In an average hobby box</h2>${infoList("hobby",["Cards","How many"],HOBBY)}
- <h2>Checklist</h2><p><a href="/checklist/">Open the full checklist →</a></p>${[["Inserts and variations","Inserts"],["Autographs","Autographs"],["Autograph relics","Autograph relics"]].map(([h,t])=>`<h3>${h}</h3>${subsetList(subsOf(t))}`).join("")}
+ <h2>Checklist</h2><p><a href="/sets/2026-topps-chrome-update-series/checklist/">Open the full checklist →</a></p>${[["Inserts and variations","Inserts"],["Autographs","Autographs"],["Autograph relics","Autograph relics"]].map(([h,t])=>`<h3>${h}</h3>${subsetList(subsOf(t))}`).join("")}
  <h2>Base card parallels</h2>${infoList("fin",["Finish","Where to find it","Numbered","Not numbered, copies of each card"],FINISH_INFO)}
- <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby. <a href="/checklist/#parallels">See every parallel →</a></p>
+ <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby. <a href="/sets/2026-topps-chrome-update-series/checklist/#parallels">See every parallel →</a></p>
  <h2>The big pulls</h2>${infoList("chase",["Card","Run","How often"],CHASE)}
  <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p>`;
  box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw()}});draw()}
