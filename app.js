@@ -205,7 +205,7 @@ function families(vs){const g=new Map();
  for(const[f,l] of [...g])if(l.length===1&&f!=="Base card"&&f!=="Short Prints"){g.delete(f);add("Short Prints",l[0].v,label(l[0].v.n))}
  return [...g].sort((a,b)=>ORDER.indexOf(a[0])-ORDER.indexOf(b[0]))}
 const ebayLinks=(c,v)=>{const url=`https://www.ebay.com/sch/i.html?_sacat=261328&_nkw=${encodeURIComponent(ebayWords(c,v,c.p.map(p=>p.name)))}`;
- return `<a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a><a target="_blank" rel="noopener sponsored" href="${url}&LH_Sold=1&LH_Complete=1${AFF}">Sold</a>`};
+ return `<a target="_blank" rel="noopener sponsored" href="${url}${AFF}">For sale</a>`};
 const verArt=(c,v)=>art(c).replace("data-card=",`data-ver="${esc(v.n||"STANDARD")}" data-card=`);
 const verName=(v,name)=>`${esc(name)}${v.n==="MOLTEN MERCURY"?" <small>First Day Issue</small>":""}`;
 function versionTile(c,{v,name}){
