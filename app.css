@@ -837,3 +837,12 @@ tr.zoomrow td{text-align:center!important}.cardpop .zoomimg img{max-height:55vh}
 select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-right:40px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important;background-size:12px 8px!important}
 html:not(.pb) select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ddd' stroke-width='1.6'/%3E%3C/svg%3E")!important}
 select::-ms-expand{display:none}
+
+/* several players on one card: their headshots overlap */
+.heads{display:inline-flex;align-items:center}
+.heads .head+.head{margin-left:-12px}
+.heads .head{box-shadow:0 0 0 2px var(--panel)}
+.heads .head.big+.head.big{margin-left:-18px}
+.vt.ct td.hs{width:auto;white-space:nowrap}
+.heads .head{border:2px solid var(--panel)!important}
+.cardpop .popwho>span.heads{flex-direction:row;gap:0}
