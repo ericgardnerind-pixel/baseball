@@ -317,3 +317,30 @@ th{color:var(--mute);border-bottom:1px solid var(--line)}td{border-bottom:1px so
 .fam:has(.thumb)>summary b::after{color:var(--brandtext)}
 .setcard a>b,.setcard a b{color:var(--ink)}.setcard a:hover b{color:var(--brandtext)}
 .art .addph,.cover .addph{background:#09090Bf0;border-color:var(--brand);color:var(--brand)}
+/* ===== dark mode: the CRM's Graphite surface with the lime accent ===== */
+:root{color-scheme:dark;--bg:#16171B;--panel:#1F2126;--card:#1F2126;--line:#2D3037;--line2:#3E414A;--ink:#F2F2F4;--ink2:#D4D4D8;--mute:#9A9BA3;--faint:#74757D;--surf1:#262930;--surf2:#2E3139;--hero:#2A2D35;--brand:#D9F200;--brandtext:#D9F200;--acc:#D9F200;--lime:#D9F200;--pink:#9A9BA3}
+a.card{box-shadow:none}a.card:hover{box-shadow:0 8px 24px #00000066}
+.top .brand{color:var(--ink)}.top a{color:var(--ink2)}.top nav a{color:var(--mute)}.top nav a:hover{background:var(--surf2);color:var(--ink)}
+.top nav a[aria-current],.side a[aria-current]{background:var(--hero);color:var(--brand)}
+.side a[aria-current] b{color:var(--brand)}.side a[aria-current] span{color:var(--mute)}
+input,select,textarea,button,.btn,.viewbar button{background:var(--surf1);color:var(--ink);border-color:var(--line2)}
+button:hover,.btn:hover{border-color:var(--brand)}
+.find input{background:var(--surf1)}.find input:focus{background:var(--surf1);border-color:var(--brand);box-shadow:0 0 0 3px #D9F20033}
+#sug{background:var(--card);border-color:var(--line2);box-shadow:0 12px 32px #00000080}
+nav button[aria-pressed=true],.save,.viewbar button[aria-pressed=true],.cta,.btn.primary{background:var(--brand);border-color:var(--brand);color:#18181B}
+.cta:hover,.btn.primary:hover{background:#E6FF4D;border-color:#E6FF4D;color:#18181B}
+.inbox{background:var(--brand);color:#18181B}.inbox:hover{background:#E6FF4D}
+.art:not(.has){background:var(--surf2);border-color:var(--line2)}a.card:hover .art:not(.has),a.card:focus-visible .art:not(.has){background:#383C45}
+.pill{background:var(--surf2);color:var(--ink)}.pill.k2,.pill.k3{background:#3B3F49;color:var(--ink)}.pill.var{background:var(--surf2);color:var(--ink2)}
+.tag{border-color:var(--line2)}.tag.rc{border-color:var(--brand);color:var(--brand)}
+.hero{background:var(--card);box-shadow:0 8px 24px #00000066}.hero>.art:not(.has){background:var(--surf2)}
+.hero2{background:radial-gradient(circle at 88% 8%,#D9F2003a,transparent 55%),var(--hero)}
+.hero2 .herofind input{background:#16171B;border-color:var(--line2)}.hero2 .btn{background:var(--surf1);border-color:var(--line2)}
+.hero2 .btn.primary{background:var(--brand);border-color:var(--brand);color:#18181B}
+.sethead{background:var(--hero)}.sethead .cta{background:var(--brand);color:#18181B}
+.found{background:var(--card)}.editor label.drop{background:var(--surf1);border-color:var(--line2)}
+.band h2{color:var(--ink)}.note2 a,a{color:var(--brand)}.note2 a{text-decoration:underline}
+dialog a{color:var(--brand)}.stats b{color:var(--ink)}.sethead .stats b{color:var(--brand)}
+.setcard a>b,.setcard a b{color:var(--ink)}.setcard a:hover b{color:var(--brand)}
+.fam:has(.thumb)>summary b::after{color:var(--brand)}
+.cardsec h3>span:not(.tag){color:var(--mute)}
