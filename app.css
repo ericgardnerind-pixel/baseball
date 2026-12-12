@@ -377,3 +377,25 @@ header{border-top:0;box-shadow:none}
 .vt.ct .some{display:block;font-size:12px;color:var(--mute);margin-top:4px}
 @media(max-width:640px){.vt.ct td.num{width:auto}.vt.ct.cl th:first-child,.vt.ct.par th:first-child{width:auto}.vt.ct thead th:first-child{font-size:11px}.vt.ct td,.vt.ct tbody th{padding:12px 8px}}
 .vt td.buy a{display:inline-block;margin:0 6px 0 0;padding:5px 12px;border-radius:999px;background:var(--surf2);border:1px solid var(--line2);color:var(--ink);font-size:12px;font-weight:600;text-decoration:none}.vt td.buy a:hover{border-color:var(--brand);color:var(--brand)}
+/* player page: card sections and the version table */
+.cardsec{padding:26px 28px;margin-bottom:18px}
+.cardsec h3{font-size:22px;letter-spacing:-.01em;margin:0 0 4px}
+.cardsec p.all{margin:0 0 14px;font-size:14px}.cardsec p{margin:6px 0}
+.cardsec dl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.cardsec dl>div{background:var(--surf1);border-radius:14px;padding:12px 18px;min-width:130px}
+.cardsec dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.cardsec dd{margin:0;font-size:17px;font-weight:650}
+.cardsec .scroll{background:var(--surf1);border:1px solid var(--line);border-radius:16px;overflow-x:auto;margin-top:10px}
+.cardsec .vt:not(.ct){width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;background:none;border-radius:0;margin:0}
+.cardsec .vt:not(.ct) thead th{background:var(--surf2);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:14px 16px;border-bottom:1px solid var(--line);text-align:left}
+.cardsec .vt:not(.ct) td,.cardsec .vt:not(.ct) tbody th[scope]{padding:12px 16px;vertical-align:middle;border-bottom:1px solid var(--line);border-top:0;text-align:left;font-size:15px}
+.cardsec .vt:not(.ct) tbody th[scope]{font-weight:650}
+.cardsec .vt:not(.ct) tr.grp th{background:var(--panel);padding:18px 16px 10px;font-size:15px;border-bottom:1px solid var(--line)}
+.cardsec .vt:not(.ct) tbody tr:hover:not(.grp){background:var(--surf2)}
+.cardsec .vt:not(.ct) td.pic{width:84px}.cardsec .vt:not(.ct) td.pic .art{width:52px;border-radius:5px}
+.cardsec .vt:not(.ct) th:nth-child(n){width:auto}.cardsec .vt:not(.ct) th:first-child{width:84px}
+.cardsec .vt .mini{margin-left:8px;vertical-align:middle}
+.cardsec .vt details.odds summary{cursor:pointer}
+.viewbar{margin:14px 0 6px}
+.cardsec .note,.cardsec .estnote{font-size:13px;color:var(--mute);margin:10px 0}
+@media(max-width:600px){.cardsec{padding:18px 14px}.cardsec .vt:not(.ct){min-width:520px}}
+.cardsec .vt:not(.ct) tbody th[scope]{color:var(--ink)}

@@ -213,7 +213,7 @@ function versionTile(c,{v,name}){
 function versionRow(c,{v,name}){
  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";
- return `<tr data-version="${esc(v.n||"STANDARD")}"><td class="pic">${verArt(c,v)}</td><th scope="row">${verName(v,name)}</th><td>${runText(c,v,"–")}${some(c,v)}</td><td>${all}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
+ return `<tr data-version="${esc(v.n||"STANDARD")}"><td class="pic">${verArt(c,v)}</td><th scope="row">${verName(v,name)}</th><td>${runBadge(c,v)}${some(c,v)}</td><td>${all}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
 // Short Prints is only for runs of 100 or less; anything else there goes in with the Refractors
 function shortPrints(c,groups){const sp=groups.find(g=>g.f==="Short Prints");if(!sp)return groups;
  const short=x=>run(c,x.v)&&run(c,x.v)<=100,out=sp.list.filter(x=>!short(x));if(!out.length)return groups;
