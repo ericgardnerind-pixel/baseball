@@ -109,7 +109,7 @@ function art(c){const t=[...new Set(c.p.map(p=>p.team))],[a,b]=t.length>1?[TEAM[
  return `<span class="art" data-card="${cardId(c)}" style="--a:${a||"#2f8cff"};--b:${b||"#2f8cff"}" aria-hidden="true"><i>${c.num}</i>${c.rc?"<em>RC</em>":""}<u>${esc(c.p.map(p=>p.name.split(" ").slice(1).join(" ")||p.name).join(" / "))}</u></span>`}
 const KIND={"Base":"Base","Inserts":"Insert","Autographs":"Auto","Autograph relics":"Auto relic"};
 function tile(c,ver){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join(" / "),vr=c.type==="Base"?(vars[c.set+c.num]||[]).length:0;
- return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${ver?(RUNS[`${c.sub}|${ver}`]?"/"+RUNS[`${c.sub}|${ver}`]:"&nbsp;"):plural(nv,"version")}</span></a>`}
+ return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${ver?(RUNS[`${c.sub}|${ver}`]?"/"+RUNS[`${c.sub}|${ver}`]:"&nbsp;"):plural(nv,"variation")}</span></a>`}
 
 // search finds insert and autograph sets by name as well as players
 const subUrl=sub=>`${SET_PATH}#subset=${slug(sub.toLowerCase())}`;
@@ -228,7 +228,7 @@ function versionGroups(c){const vs=versionsOf(c),std=vs.find(v=>!v.n||v.n==="BAS
 const groupHead=(c,{f,list:all})=>{const list=all.filter(x=>!x.base),runs=list.map(x=>run(c,x.v)).filter(Boolean);
  return `<b>${f}</b><span class="n">${list.length}</span><span class="low">${runs.length?"down to /"+Math.min(...runs):""}</span>`};
 function versions(c,view){const groups=versionGroups(c);
- if(view==="table")return `<div class="scroll"><table class="vt"><thead><tr><th>Photo</th><th>Version</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead>${groups.map(g=>`<tbody>${g.f?`<tr class="grp"><th colspan="5">${groupHead(c,g)}</th></tr>`:""}${g.list.map(x=>versionRow(c,x)).join("")}</tbody>`).join("")}</table></div>`;
+ if(view==="table")return `<div class="scroll"><table class="vt"><thead><tr><th>Photo</th><th>Variation</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead>${groups.map(g=>`<tbody>${g.f?`<tr class="grp"><th colspan="5">${groupHead(c,g)}</th></tr>`:""}${g.list.map(x=>versionRow(c,x)).join("")}</tbody>`).join("")}</table></div>`;
  return groups.map(g=>`<div class="vgroup">${g.f?`<h4>${groupHead(c,g)}</h4>`:""}<ul class="vgrid">${g.list.map(x=>versionTile(c,x)).join("")}</ul></div>`).join("")}
 const VIEWS=[["cards","Cards"],["table","Table"]];
 let viewNow;
@@ -247,9 +247,9 @@ function cardFacts(c){const vs=versionsOf(c),pars=vs.filter(v=>v.n&&v.n!=="BASE"
   easy=pars.filter(v=>Object.keys(v.o).length).sort((a,b)=>a.best-b.best)[0],top=easy&&Object.entries(easy.o).sort((a,b)=>odd(a[1])-odd(b[1]))[0];
  return{n:vs.length,low:runs.length?Math.min(...runs):0,easy:top?`${esc(top[1])} <small>${esc(top[0])} · ${esc(label(easy.n))}</small>`:"–"}}
 function cardRow(c,ver){const names=c.p.map(p=>p.name).join(" / "),v={n:ver,o:{}},who=`<th scope="row"><a href="${cardUrl(c)}">${esc(names)}</a>${rcTag(c)}<small class="tm">${esc(teamsOf(c))}</small></th>`;
- if(!ver){const f=cardFacts(c);return `<tr class="cardrow"><td class="num">${c.num}</td>${who}<td class="n"><span class="rb plain">${f.n}</span></td><td class="n">${f.low?`<span class="rb ${scar(f.low)}">/${f.low}</span>`:"–"}</td><td class="odds1">${f.easy}</td></tr>`}
- return `<tr class="cardrow"><td class="num">${c.num}</td><td class="pic">${art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`)}</td>${who}<td class="n">${runBadge(c,v)}${some(c,v)}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
-const cardList=(list,ver)=>savedView()==="table"?`<div class="tcount"><b>${plural(list.length,"card")}</b></div>`+table(ver?"par":"cl",ver?["#","","Player","Print run","eBay"]:["#","Player","Versions","Rarest run","Easiest parallel"],list.map(c=>cardRow(c,ver)).join("")):`<div class="grid">${list.map(c=>tile(c,ver)).join("")}</div>`;
+ if(!ver){const f=cardFacts(c);return `<tr class="cardrow" data-pop="${cardId(c)}"><td class="num">${c.num}</td>${who}<td class="n"><span class="rb plain">${f.n}</span></td><td class="odds1">${f.easy}</td></tr>`}
+ return `<tr class="cardrow" data-pop="${cardId(c)}" data-popver="${esc(ver)}"><td class="num">${c.num}</td><td class="pic">${art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`)}</td>${who}<td class="n">${runBadge(c,v)}${some(c,v)}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
+const cardList=(list,ver)=>savedView()==="table"?`<div class="tcount"><b>${plural(list.length,"card")}</b></div>`+table(ver?"par":"cl",ver?["#","","Player","Print run","eBay"]:["#","Player","Variations","Easiest parallel"],list.map(c=>cardRow(c,ver)).join("")):`<div class="grid">${list.map(c=>tile(c,ver)).join("")}</div>`;
 function subsetList(subs){// [sub, number of cards]
  return savedView()==="table"?table("ls",["Subset","Cards"],subs.map(([x,n])=>`<tr><th scope="row"><a href="${subUrl(x)}">${esc(title(x))}</a></th><td>${n}</td></tr>`).join("")):`<div class="subs">${subs.map(([x,n])=>`<a href="${subUrl(x)}">${esc(title(x))}<small>${plural(n,"card")}</small></a>`).join("")}</div>`}
 
@@ -274,14 +274,14 @@ function setsPage(){const grid=document.querySelector(".setindex"),tbl=document.
 function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v));
  const others=c.p.filter(p=>fold(p.name)!==me);
  const photo=c.sub==="BASE CARDS"?cards.filter(o=>o!==c&&o.set===c.set&&VAR[o.sub]&&o.num===c.num):[];
- const facts=[["Card number",c.num],["Team",teamsOf(c)],["Versions",vs.length],["Numbered versions",numbered.length||"None listed"]];
+ const facts=[["Card number",c.num],["Team",teamsOf(c)],["Variations",vs.length],["Numbered variations",numbered.length||"None listed"]];
  return `<section class="cardsec" id="${cardId(c)}"><div>
  <h3>${subHead(c.sub)} <span>${c.num}</span>${c.rc?' <span class="tag rc">RC</span>':""}</h3>
  <p class="all"><a href="${subUrl(c.sub)}">See all ${cards.filter(o=>o.sub===c.sub).length} cards in this set →</a></p>
  ${others.length?`<p>Shared with ${others.map(p=>`<a href="${playerUrl(p.name)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}
  <dl>${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>
  ${photo.length?`<p class="also">Photo variations: ${photo.map(o=>`<a href="#${cardId(o)}">${esc(title(o.sub))}</a>`).join(", ")}</p>`:""}
- </div><div class="versions"><div class="viewbar" role="group" aria-label="Show versions as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}">${n}</button>`).join("")}</div>
+ </div><div class="versions"><div class="viewbar" role="group" aria-label="Show variations as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}">${n}</button>`).join("")}</div>
  ${vs.some(v=>est(c,v))?'<p class="estnote">≈ is an estimated number of copies worked out from pack odds. Those cards are not serial numbered.</p>':""}
  ${vs.some(v=>some(c,v))?'<p class="estnote">"About 30 of 70 signers" means the pack odds suggest only that many have that color. Which players is not known.</p>':""}
  <div class="vbody"></div></div></section>`}
@@ -294,8 +294,8 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const mates=[...players].filter(([k,y])=>k!==me&&teams.some(t=>y.teams.has(t))).map(([k,y])=>y.name).sort();
  const set=mine[0].set;
  box.innerHTML=`<div class="hero">${art(mine.find(c=>c.sub==="BASE CARDS")||mine[0])}<div class="who"><h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p><p>${esc(set)}</p></div>
- <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Versions to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>
- <div class="split"><aside class="side" aria-label="Checklist"><h2>Checklist</h2>${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<h3>${t} <span>${l.length}</span></h3><ul>${l.map(c=>`<li><a href="#${cardId(c)}"><b>${esc(title(c.sub))}</b><span>${c.num} · ${plural(versionsOf(c).length,"version")}</span></a></li>`).join("")}</ul>`:""}).join("")}</aside>
+ <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Variations to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>
+ <div class="split"><aside class="side" aria-label="Checklist"><h2>Checklist</h2>${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<h3>${t} <span>${l.length}</span></h3><ul>${l.map(c=>`<li><a href="#${cardId(c)}"><b>${esc(title(c.sub))}</b><span>${c.num} · ${plural(versionsOf(c).length,"variation")}</span></a></li>`).join("")}</ul>`:""}).join("")}</aside>
  <div class="main">${TABS.flatMap(t=>mine.filter(c=>c.type===t)).map(c=>cardSection(c,me)).join("")}</div></div>
  ${at>-1?`<div class="pager">${nb(-1)}${nb(1)}</div>`:""}
  <h2>${teams.length===1?"More "+esc(teams[0]):"Teammates"} in this set</h2><ul class="mates">${mates.map(n=>`<li><a href="${playerUrl(n)}">${esc(n)}</a></li>`).join("")}</ul>`;
@@ -317,8 +317,8 @@ function subsetPage(sub){viewDefault="table";const all=cards.filter(c=>c.sub===s
  const teams=[...new Set(all.flatMap(c=>c.p.map(p=>p.team)))].sort(),vs=versionsOf(all[0]);
  const kinds=vs.map(v=>({v,r:run(all[0],v)}));
  box.innerHTML=switcher("checklist",set.replace(/ Baseball$/,""))+`<p class="back"><a href="${SET_PATH}#checklist">← All ${esc(all[0].type.toLowerCase())}</a></p><header class="shead"><p class="eyebrow">${esc(all[0].type)} · ${esc(set)}</p><h1>${esc(name)}</h1>
- <div class="stats">${[["Cards",all.length],["Rookies",all.filter(c=>c.rc).length],["Versions of each",vs.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
- <h3 class="vhead">Versions and print runs</h3><div class="vchips">${kinds.map(({v,r})=>`<span>${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}<b>${r?"/"+r:est(all[0],v)?"≈"+est(all[0],v):""}</b></span>`).join("")}</div>${vs.some(v=>est(all[0],v))?'<p class="estnote">≈ is an estimated number of copies of each card, worked out from pack odds.</p>':""}</header>
+ <div class="stats">${[["Cards",all.length],["Rookies",all.filter(c=>c.rc).length],["Variations of each",vs.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
+ <h3 class="vhead">Variations and print runs</h3><div class="vchips">${kinds.map(({v,r})=>`<span>${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}<b>${r?"/"+r:est(all[0],v)?"≈"+est(all[0],v):""}</b></span>`).join("")}</div>${vs.some(v=>est(all[0],v))?'<p class="estnote">≈ is an estimated number of copies of each card, worked out from pack odds.</p>':""}</header>
  <div class="tools"><input type="search" id="q" placeholder="Find a player, team or card number" aria-label="Search cards">
  <select id="team" aria-label="Team"><option value="">All teams</option>${teams.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
  <label><input type="checkbox" id="rc"> Rookies only</label></div><div id="count"></div><div id="out"></div>`;
@@ -350,7 +350,7 @@ function setInfoPage(){viewDefault="table";
  const big=v=>esc(v).replace(/^≈/,'<i>≈</i>');
  const FEAT=[["MLB DEBUT PATCH AUTOGRAPHS","Patch autographs where every card is a 1 of 1."],["CHROME UPDATE SERIES AUTOGRAPHS","The set's main autographs, with color parallels down to 1 of 1."],["TOPPS CHROME EXPOSE","The scarcest insert in the set, with Refractors numbered to /10."],["ROOKIE DEBUT AUTOGRAPHS","Rookie autographs with a deep rainbow of parallels."],["1991 TOPPS CHROME AUTOGRAPHS","Autographs on the 1991 Topps design."],["SIGNATURE STYLE","Autographs with parallels including Blue /25 and down to 1 of 1."],["CHROMEOGRAPHY","Autographs with parallels down to 1 of 1."],["SHADOW ETCH","An insert with color parallels down to 1 of 1."]].filter(([sb])=>cards.some(c=>c.sub===sb));
  const feat=FEAT.map(([sb,line])=>{const cs=cards.filter(c=>c.sub===sb),c=cs[0],vs=versionsOf(c),rs=vs.map(v=>run(c,v)).filter(Boolean),lo=rs.length?Math.min(...rs):0;
-  return `<li class="slide"><a href="${subUrl(sb)}"><div class="slot" data-slot="c-slot-chase-${slug(sb.toLowerCase())}" data-name="${esc(title(sb))}">${art(c)}</div><span class="kind">${esc(c.type==="Inserts"?"Insert":c.type==="Autograph relics"?"Autograph relic":"Autograph")}</span><b>${esc(title(sb))}</b><p>${esc(line)}</p><small>${cs.length} card${cs.length>1?"s":""} · ${vs.length} version${vs.length>1?"s":""}${lo?` · down to ${lo===1?"1 of 1":"/"+lo}`:""}</small></a></li>`}).join("");
+  return `<li class="slide"><a href="${subUrl(sb)}"><div class="slot" data-slot="c-slot-chase-${slug(sb.toLowerCase())}" data-name="${esc(title(sb))}">${art(c)}</div><span class="kind">${esc(c.type==="Inserts"?"Insert":c.type==="Autograph relics"?"Autograph relic":"Autograph")}</span><b>${esc(title(sb))}</b><p>${esc(line)}</p><small>${cs.length} card${cs.length>1?"s":""} · ${vs.length} variation${vs.length>1?"s":""}${lo?` · down to ${lo===1?"1 of 1":"/"+lo}`:""}</small></a></li>`}).join("");
  const overview=`<section class="info" id="boxes"><h2>Which box?</h2>${table("boxes",["Box","Packs × cards","Cards","Autographs","Exclusive parallels","Boxes made"],BOXES.map(([nm,packs,per,cardsN,autos,only,made])=>`<tr><th scope="row">${esc(nm)}</th><td>${packs} × ${per}</td><td class="n"><b>${esc(cardsN)}</b></td><td class="n">${esc(autos)}</td><td>${esc(only)}</td><td class="n">${esc(made)}</td></tr>`).join(""))}</section>
  <section class="info" id="inserts"><div class="h2row"><h2>Top Chases</h2><span class="carnav"><button type="button" data-car="-1" aria-label="Previous">←</button><button type="button" data-car="1" aria-label="Next">→</button></span></div><ul class="carousel">${feat}</ul></section>`;
  // base card odds by box, straight from the version list
@@ -362,7 +362,7 @@ function setInfoPage(){viewDefault="table";
    <div class="num">${num==="None"?'<span class="mute">Not numbered</span>':esc(num)}</div><div class="cp">${copies==="None"?"":`<b>${big(copies)}</b><span>copies each</span>`}</div></li>`).join("")}</ul>
   <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby.</p></section>
  <section class="info" id="baseodds"><div class="h2row"><h2>Base card pack odds</h2><a class="btn primary" href="#parallels">Every parallel in the set</a></div>
-  <p class="lede">One in this many packs, by box. Inserts and autographs list their own versions on each subset page.</p>${oddsTable}</section>`;
+  <p class="lede">One in this many packs, by box. Inserts and autographs list their own variations in the Checklist tab.</p>${oddsTable}</section>`;
  const pulls=`<section class="info" id="chase"><h2>The big pulls</h2>
   <div class="chase">${CHASE.map(([c,r,how])=>`<article><h3>${esc(c)}</h3><p>${esc(r)}</p><b>${big(how)}</b></article>`).join("")}</div>
   <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p></section>`;
@@ -529,9 +529,9 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
  const setCard=nid=>{id=nid;cover=nid?document.querySelector(`.cover[data-set="${nid}"],[data-slot="${nid}"]`):null;c=nid?byId.get(nid):null;vs=!nid?[]:cover?["COVER"]:versionsOf(c).map(vkey)};setCard(id);
  const headingOf=()=>!id?"Add a photo":cover?`${cover.dataset.name} · ${cover.dataset.slot?"Photo":"Cover"}`:`${c.num} · ${title(c.sub)} · ${c.p.map(p=>p.name).join(" / ")}`;
  const d=document.createElement("dialog");d.className="editor";
- const optionsOf=()=>(vs.length>1?'<option value="">Choose a version</option>':"")+vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${c&&RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
+ const optionsOf=()=>(vs.length>1?'<option value="">Choose a variation</option>':"")+vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${c&&RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
  d.innerHTML=`<div class="bar"><b data-head>${esc(headingOf())}</b><button type="button" data-x>Close</button></div>
- <label data-verlabel${cover||inbox?" hidden":""}>Which version is this? <select>${optionsOf()}</select></label>
+ <label data-verlabel${cover||inbox?" hidden":""}>Which variation is this? <select>${optionsOf()}</select></label>
  <label class="drop">Drag a photo here, or choose a file<input type="file" accept="image/*"></label>
  ${cover?`<div class="pick"><label>Or use a photo already on the site<input type="search" class="pickq" placeholder="Player, card number or insert" autocomplete="off"></label><div class="picks"></div></div>`:""}
  ${inbox?'<div class="finder" hidden><label class="findlabel">Which card is it? <input type="search" class="findbox" placeholder="Player, card number or insert" autocomplete="off"></label><ul class="found"></ul><p class="chosen" hidden><b></b> <button type="button" data-change>Change card</button></p></div>':""}
@@ -547,7 +547,7 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
  const saved=()=>photos.get(id)?.get(sel.value);
  const ready=()=>q("[data-save]").disabled=!(src.width&&!stage.hidden&&sel.value);
  // photos already on this card, with a way to move one that landed on the wrong version
- const list=()=>{const m=cover?[]:[...(photos.get(id)||[])];q(".saved").innerHTML=m.length?`<p class="hint">Saved on this card. Change the menu to move a photo.</p>`+m.map(([v,path])=>`<span class="have"><img src="${photoUrl(path)}" alt=""><select data-from="${esc(v)}" aria-label="Version for this saved photo">${optionsOf()}</select></span>`).join(""):"";
+ const list=()=>{const m=cover?[]:[...(photos.get(id)||[])];q(".saved").innerHTML=m.length?`<p class="hint">Saved on this card. Change the menu to move a photo.</p>`+m.map(([v,path])=>`<span class="have"><img src="${photoUrl(path)}" alt=""><select data-from="${esc(v)}" aria-label="Variation for this saved photo">${optionsOf()}</select></span>`).join(""):"";
   for(const s of d.querySelectorAll("[data-from]"))s.value=s.dataset.from};
  const refresh=()=>{q("[data-del]").hidden=!saved();list();ready()};sel.onchange=refresh;refresh();
  if(inbox){const box=q(".finder"),inp=q(".findbox"),ul=q(".found"),chosen=q(".chosen"),fl=q(".findlabel"),vl=q("[data-verlabel]");box.append(vl);q(".work").insertBefore(box,q(".work > .bar"));
@@ -603,7 +603,7 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
    await api("/rest/v1/photos?on_conflict=card_id,version",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({card_id:id,version:v,path})});
    if(old)await removeFile(old);await loadPhotos();redraw();const done=headingOf();close();if(inbox)editor(null,null,null,"Saved to "+done+". Add another photo?")}
   catch(e){msg("Not saved: "+e.message);q("[data-save]").disabled=false}};
- q("[data-del]").onclick=async()=>{if(!confirm("Remove the saved photo for this version?"))return;const v=sel.value,old=saved();
+ q("[data-del]").onclick=async()=>{if(!confirm("Remove the saved photo for this variation?"))return;const v=sel.value,old=saved();
   try{await api(`/rest/v1/photos?card_id=eq.${id}&version=eq.${encodeURIComponent(v)}`,{method:"DELETE"});await removeFile(old);await loadPhotos();redraw();refresh();msg("Removed.")}
   catch(e){msg("Not removed: "+e.message)}}
  // a cover or photo spot can reuse a card photo that is already uploaded
@@ -739,7 +739,7 @@ async function memberPage(){const box=$("member");const h=decodeURIComponent(loc
   ${top.length?`<section class="band"><h2>Top cards</h2><ul class="vgrid owned">${top.map(ownedTile).join("")}</ul></section>`:""}
   ${favP.length?`<section class="band"><h2>Favorite players</h2><p class="btns chips">${favP.map(x=>`<a class="btn" href="${playerUrl(x.name)}">${esc(x.name)}</a>`).join("")}</p></section>`:""}
   ${rips.length?`<section class="band"><h2>Pulls</h2><div class="ripgrid">${rips.map(ripCard).join("")}</div></section>`:""}
-  <section class="band"><h2>Collection</h2>${own.length?`<ul class="vgrid owned">${own.map(ownedTile).join("")}</ul>`:`<p class="mute">${itsMe?"Nothing here yet. Open any player and tap the <b>+</b> on the versions you own.":"No cards added yet."}</p>`}</section>`;
+  <section class="band"><h2>Collection</h2>${own.length?`<ul class="vgrid owned">${own.map(ownedTile).join("")}</ul>`:`<p class="mute">${itsMe?"Nothing here yet. Open any player and tap the <b>+</b> on the variations you own.":"No cards added yet."}</p>`}</section>`;
  decorate()}
 const ownedTile=r=>{const v={n:r.version==="STANDARD"?"":r.version,o:{}},c=r.c;
  return `<li class="vtile">${art(c).replace("data-card=",`data-ver="${esc(r.version)}" data-card=`)}<b><a href="${cardUrl(c)}">${esc(c.p.map(p=>p.name).join(" / "))}</a></b><span>${esc(vname(r.version))} ${runBadge(c,v)}</span><small>${esc(title(c.sub))} · ${c.num}</small></li>`};
@@ -808,7 +808,7 @@ async function composer(){const box=$("rip");if(!me){box.innerHTML=`<h1>Post you
   ul.innerHTML=hits.length?hits.slice(0,30).map(([k,x])=>`<li><button type="button" data-k="${k}"><b>${esc(x.num)}</b> ${esc(x.p.map(p=>p.name).join(" / "))}<small>${esc(title(x.sub))}</small></button></li>`).join(""):'<li class="none">No card matches.</li>'};
  const draw=()=>{list.innerHTML=picked.map((p,i)=>{const c=byId.get(p.k),vs=versionsOf(c);
   return `<li data-i="${i}"><div class="thumb">${p.url?`<img src="${p.url}" alt="">`:`<span>No photo</span>`}</div><div class="what"><b>${esc(c.num)} ${esc(c.p.map(x=>x.name).join(" / "))}</b><small>${esc(title(c.sub))}</small>
-   <select data-ver aria-label="Version">${vs.map(v=>{const k=vkey(v),r=run(c,v);return `<option value="${esc(k)}"${k===p.v?" selected":""}>${esc(vname(k))}${r?" /"+r:""}</option>`}).join("")}</select>
+   <select data-ver aria-label="Variation">${vs.map(v=>{const k=vkey(v),r=run(c,v);return `<option value="${esc(k)}"${k===p.v?" selected":""}>${esc(vname(k))}${r?" /"+r:""}</option>`}).join("")}</select>
    <span class="row"><label class="chk"><input type="checkbox" data-hit${p.hit?" checked":""}> A hit</label><label class="btn mini">${p.url?"Change photo":"+ Photo"}<input type="file" accept="image/*" data-pic hidden></label><button type="button" class="btn mini" data-rm>Remove</button></span></div></li>`}).join("")};
  ul.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const c=byId.get(b.dataset.k);picked.unshift({k:b.dataset.k,v:vkey(versionsOf(c)[0]),hit:true});inp.value="";ul.hidden=true;draw();inp.focus()};
  list.onchange=async e=>{const li=e.target.closest("li[data-i]");if(!li)return;const p=picked[+li.dataset.i];
@@ -877,3 +877,21 @@ async function adminQueue(){if(!$("admin"))return;await check();if(!admin)return
 (async()=>{const back=takeReturn();await Promise.all([loadMe(),check()]);if(back&&me?.pending&&!$("me")){location.href="/me/";return}
  accountButton();ownButtons();favButton();if($("me"))mePage();if($("member"))memberPage();
  if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue()})();
+
+// ---- a card at a glance: tap a row in any checklist table
+const POPFMT=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Day Issue"];
+function cardPop(id,ver){const c=byId.get(id);if(!c)return;const vs=versionsOf(c);
+ const fm=[...POPFMT.filter(f=>vs.some(v=>v.o[f])),...[...new Set(vs.flatMap(v=>Object.keys(v.o)))].filter(f=>!POPFMT.includes(f))];
+ const names=c.p.map(p=>p.name);
+ const rows=vs.map(v=>{const k=vkey(v);return `<tr data-version="${esc(k)}"${ver&&ver===k?' class="hl"':""}><td class="pic">${verArt(c,v)}</td><th scope="row">${esc(vname(k))}</th><td class="n">${runBadge(c,v)}${some(c,v)}</td>${fm.map(f=>`<td class="o">${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}<td class="buy">${ebayLinks(c,v)}</td></tr>`}).join("");
+ const d=document.createElement("dialog");d.className="cardpop";
+ d.innerHTML=`<div class="bar"><span><small>${esc(c.num)} · ${esc(title(c.sub))}</small><b>${names.map(n=>`<a href="${playerUrl(n)}">${esc(n)}</a>`).join(" / ")}${rcTag(c)}</b><small>${esc(teamsOf(c))}</small></span><button type="button" data-x>Close</button></div>
+ <section id="${cardId(c)}"><div class="popbody"><div class="popart">${art(c)}</div>
+ <div class="popvars"><p class="popsum">${plural(vs.length,"variation")}${fm.length?` · pack odds by format`:""}</p>
+ <div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="popmore"><a href="${cardUrl(c)}">Open ${esc(names[0])}'s page →</a></p></div></div></section>`;
+ document.body.append(d);const close=()=>{d.close();d.remove()};d.querySelector("[data-x]").onclick=close;
+ d.addEventListener("click",e=>{if(e.target===d)close()});d.addEventListener("close",()=>d.remove());d.showModal();
+ const hl=d.querySelector("tr.hl");if(hl)hl.scrollIntoView({block:"center"})}
+document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-pop]");if(!tr||e.target.closest(".buy,button,.addph,input,select"))return;
+ if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();cardPop(tr.dataset.pop,tr.dataset.popver||null)});

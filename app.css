@@ -718,3 +718,37 @@ html.pb .vtile button.own{background:#fff}html.pb .vtile button.own.on,.vtile bu
 
 /* checklist: the subset menu leads the tools row */
 #p-checklist .tools #sub{order:-1;flex:0 1 340px;font-weight:600;border-color:var(--ink)}
+
+/* card pop-up */
+tr[data-pop]{cursor:pointer}
+dialog.cardpop{width:min(1040px,96vw);max-height:92vh;padding:0;border:1px solid var(--ink);overflow:auto}
+dialog.cardpop::backdrop{background:#0008}
+.cardpop .bar{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+.cardpop .bar span{display:flex;flex-direction:column;gap:3px}.cardpop .bar b{font-size:22px;letter-spacing:-.02em}.cardpop .bar b a{color:var(--ink);text-decoration:none}.cardpop .bar b a:hover{text-decoration:underline}
+.cardpop .bar small{color:var(--mute);font-size:13px}
+.popbody{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;padding:20px 22px}
+.popart .art{width:100%;position:sticky;top:90px}
+.popsum{margin:0 0 10px;color:var(--mute);font-size:13px}
+.vt.pv{width:100%;border-collapse:collapse}.vt.pv th,.vt.pv td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:14px}
+.vt.pv thead th{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.vt.pv td.pic{width:44px}.vt.pv td.pic .art{width:36px}.vt.pv td.o{white-space:nowrap;font-variant-numeric:tabular-nums}
+.vt.pv tbody th{font-weight:600}.vt.pv tr.hl{background:var(--surf2)}
+.vt.pv button.own{margin-top:4px}
+.popmore{margin:14px 0 0;font-size:14px}.popmore a{color:var(--ink)}
+@media(max-width:700px){dialog.cardpop{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0}.popbody{grid-template-columns:1fr;padding:14px}.popart .art{width:150px;margin:0 auto;position:static}.cardpop .bar{padding:14px}}
+
+.cardpop .bar>span{display:flex;flex-direction:column;gap:3px}.cardpop .bar span.tag{display:inline-block;vertical-align:middle;margin-left:8px;font-size:11px}
+.cardpop .bar>span>b{display:block}
+.vt.pv{table-layout:auto!important;min-width:0}.vt.pv th,.vt.pv td{width:auto!important}
+.vt.pv thead th{padding:10px 8px}.vt.pv td,.vt.pv tbody th{padding:10px 8px}
+.vt.pv tbody th button.own{display:inline-flex;margin:0 0 0 8px;vertical-align:middle}
+.vt.pv .rb{white-space:nowrap}
+.cardpop .scroll{overflow-x:auto}
+@media(max-width:700px){.vt.pv{min-width:640px!important}.popart .art{width:120px}}
+.popbody{grid-template-columns:160px minmax(0,1fr);gap:18px}
+.popart .art{top:80px}
+.vt.pv td.buy a{padding:5px 9px!important;font-size:10px!important}
+@media(max-width:700px){.popart .art{position:relative!important;width:120px}.popbody{grid-template-columns:1fr}}
+.vt.pv td,.vt.pv tbody th,.vt.pv thead th{padding:9px 6px;font-size:13px}.vt.pv thead th{font-size:10px;letter-spacing:.08em}
+.vt.pv td.o{text-align:center}.vt.pv thead th[title]{text-align:center}
+@media(max-width:700px){.popart{display:none}}
