@@ -349,16 +349,14 @@ function setInfoPage(){viewDefault="table";
  ($("setstats")||{}).innerHTML=[["Base cards",base.length],["Base rookies",base.filter(c=>c.rc).length],["Players",players.size],["Inserts",n("Inserts")],["Autographs",n("Autographs")+n("Autograph relics")],["Box types",BOXES.length]].map(([l,v])=>`<div><span>${l}</span><b>${v.toLocaleString("en-US")}</b></div>`).join("");
  const subsOf=type=>[...new Set(cards.filter(c=>c.type===type).map(c=>c.sub))].sort((a,b)=>title(a).localeCompare(title(b))).map(s=>[s,cards.filter(c=>c.sub===s).length]);
  const big=v=>esc(v).replace(/^≈/,'<i>≈</i>');
+ const FEAT=[["MLB DEBUT PATCH AUTOGRAPHS","Patch autographs where every card is a 1 of 1."],["CHROME UPDATE SERIES AUTOGRAPHS","The set's main autographs, with color parallels down to 1 of 1."],["TOPPS CHROME EXPOSE","The scarcest insert in the set, with Refractors numbered to /10."],["ROOKIE DEBUT AUTOGRAPHS","Rookie autographs with a deep rainbow of parallels."],["1991 TOPPS CHROME AUTOGRAPHS","Autographs on the 1991 Topps design."],["SIGNATURE STYLE","Autographs with parallels including Blue /25 and down to 1 of 1."],["CHROMEOGRAPHY","Autographs with parallels down to 1 of 1."],["SHADOW ETCH","An insert with color parallels down to 1 of 1."]].filter(([sb])=>cards.some(c=>c.sub===sb));
+ const feat=FEAT.map(([sb,line])=>{const cs=cards.filter(c=>c.sub===sb),c=cs[0],vs=versionsOf(c),rs=vs.map(v=>run(c,v)).filter(Boolean),lo=rs.length?Math.min(...rs):0;
+  return `<li class="slide"><a href="/sets/${slug(sb.toLowerCase())}/">${art(c)}<span class="kind">${esc(c.type==="Inserts"?"Insert":c.type==="Autograph relics"?"Autograph relic":"Autograph")}</span><b>${esc(title(sb))}</b><p>${esc(line)}</p><small>${cs.length} card${cs.length>1?"s":""} · ${vs.length} version${vs.length>1?"s":""}${lo?` · down to ${lo===1?"1 of 1":"/"+lo}`:""}</small></a></li>`}).join("");
  const overview=`<section class="info" id="boxes"><h2>Which box?</h2><p class="lede">Five ways to open this set. Each has its own exclusive parallels.</p>
-  <div class="boxrow">${BOXES.map(([nm,packs,per,cardsN,autos,only,made])=>`<article class="boxcard"><h3>${esc(nm)}</h3>
-   <div class="kpis"><div><b>${big(cardsN)}</b><span>cards</span></div><div><b>${big(autos.replace(/ in (\d+) boxes/,":$1"))}</b><span>${/in/.test(autos)?"odds of an auto":autos==="1"?"autograph":"autographs"}</span></div></div>
-   <p class="meta">${packs} pack${packs==="1"?"":"s"} × ${per} cards</p>
-   <p class="excl"><span>Exclusive</span>${esc(only)}</p><p class="made">${big(made)} boxes made</p></article>`).join("")}</div>
+  ${table("boxes",["Box","Packs × cards","Cards","Autographs","Exclusive parallels","Boxes made"],BOXES.map(([nm,packs,per,cardsN,autos,only,made])=>`<tr><th scope="row">${esc(nm)}</th><td>${packs} × ${per}</td><td class="n"><b>${esc(cardsN)}</b></td><td class="n">${esc(autos)}</td><td>${esc(only)}</td><td class="n">${esc(made)}</td></tr>`).join(""))}
   <p class="note">From Topps' box guide. Retail autograph rates and boxes made are estimates from pack odds. A sixth format, First Day Issue, has no published configuration; it is where Molten Mercury is found.</p></section>
- <section class="info" id="hobbybox"><h2>What's in an average hobby box</h2>
-  <div class="tally">${HOBBY.map(([what,howMany])=>`<div><b>${big(howMany.replace(/ boxes$/," boxes"))}</b><span>${esc(what)}</span></div>`).join("")}</div></section>
- <section class="info" id="inserts"><div class="h2row"><h2>Inserts and autographs</h2><a class="btn primary" href="#checklist">Open the checklist</a></div>
-  ${[["Inserts and variations","Inserts"],["Autographs","Autographs"],["Autograph relics","Autograph relics"]].map(([h,t])=>{const subs=subsOf(t);return `<h3>${h} <span class="mute">${subs.length}</span></h3><p class="subchips">${subs.map(([sb,k])=>`<a href="/sets/${slug(sb.toLowerCase())}/">${esc(title(sb))}<span>${k}</span></a>`).join("")}</p>`}).join("")}</section>`;
+ <section class="info" id="inserts"><div class="h2row"><h2>Inserts and autographs to chase</h2><span class="carnav"><button type="button" data-car="-1" aria-label="Previous">←</button><button type="button" data-car="1" aria-label="Next">→</button></span></div>
+  <p class="lede">The standouts. Every insert and autograph is in the Checklist tab.</p><ul class="carousel">${feat}</ul></section>`;
  // base card odds by box, straight from the version list
  const FM=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Day Issue"],bl=(SETS[0].versions["BASE CARDS"]||[]).map(([nm,o])=>({n:nm,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
  const fmts=FM.filter(f=>bl.some(v=>v.o[f])),runOf=nm=>{const r=RUNS[`BASE CARDS|${nm}`],e=EST[`BASE CARDS|${nm}`];return r?`<span class="rb ${scar(r)}">/${r}</span>`:e?`<span class="est">≈${esc(e)}</span>`:"–"};
@@ -384,6 +382,7 @@ function setInfoPage(){viewDefault="table";
    const bar=$("switch");if(now&&window.scrollY>bar.offsetTop)window.scrollTo(0,bar.offsetTop-8);now=k}
   // old links like #boxes or #hobbybox still land on their section
   const t=h.length>1&&k==="overview"&&document.getElementById(h.slice(1));if(t)t.scrollIntoView()}
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-car]");if(!b)return;const c=box.querySelector(".carousel");c.scrollBy({left:+b.dataset.car*c.clientWidth*.8,behavior:"smooth"})});
  addEventListener("hashchange",show);addEventListener("popstate",show);show();
  setPage(()=>now==="checklist")}
 

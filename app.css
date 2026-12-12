@@ -676,3 +676,16 @@ html.pb .vtile button.own{background:#fff}html.pb .vtile button.own.on,.vtile bu
  .cardsec .vt:not(.ct) tr[data-version] td.buy{grid-column:4;grid-row:1/span 2;margin:0;display:flex !important;flex-direction:column;gap:4px}
  .cardsec .vt:not(.ct) td.buy a,html.pb .cardsec .vt:not(.ct) td.buy a{display:block;margin:0;padding:5px 6px;font-size:11px;text-align:center}
 }
+
+/* set page: box table and the chase carousel */
+.vt.ct.boxes td{vertical-align:middle}.vt.ct.boxes td:nth-child(6){white-space:normal;min-width:220px}
+.carnav{display:flex;gap:6px}.carnav button{width:40px;height:40px;padding:0;font-size:16px}
+.carousel{list-style:none;margin:0;padding:0 0 8px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.slide{scroll-snap-align:start;min-width:0}
+.slide a{display:flex;flex-direction:column;gap:6px;height:100%;padding:14px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);text-decoration:none}
+.slide a:hover{background:var(--surf1)}
+.slide .art{width:100%;margin:0 0 6px}
+.slide .kind{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.slide b{font-size:17px;line-height:1.2}.slide p{margin:0;font-size:14px;color:var(--ink2)}.slide small{margin-top:auto;padding-top:6px;font-size:12px;color:var(--mute)}
+@media(max-width:980px){.carousel{grid-auto-columns:calc((100% - 32px)/3)}}
+@media(max-width:640px){.carousel{grid-auto-columns:72%}.carnav{display:none}}
