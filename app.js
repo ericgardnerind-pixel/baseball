@@ -917,7 +917,7 @@ function cardPop(id,ver){const c=byId.get(id);if(!c)return;const vs=versionsOf(c
  const d=document.createElement("dialog");d.className="cardpop";
  d.innerHTML=`<div class="bar"><div class="popwho"><span class="heads">${names.map(n=>headshot(n,"big")).join("")}</span><span><small>${esc(c.num)} · ${esc(title(c.sub))}</small><b>${names.map(n=>`<a href="${playerUrl(n)}">${esc(n)}</a>`).join(" / ")}${rcTag(c)}</b><small>${esc(teamsOf(c))}</small></span></div><button type="button" data-x>Close</button></div>
  <section id="${cardId(c)}"><div class="popbody">
- <div class="popvars"><div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th class="mine" title="Add to your collection">Have</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="popvars"><div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th class="mine" title="Add to your collection">Collection</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="popmore"><a href="${cardUrl(c)}">Open ${esc(names[0])}'s page →</a></p></div></div></section>`;
  document.body.append(d);const close=()=>{d.close();d.remove()};d.querySelector("[data-x]").onclick=close;
  d.addEventListener("click",e=>{if(e.target===d)close()});d.addEventListener("close",()=>d.remove());d.showModal();

@@ -859,3 +859,4 @@ select::-ms-expand{display:none}
 .viewbar button[aria-pressed=true],html.pb .viewbar button[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
 
 .vt.pv td.mine,.vt.pv th.mine{width:44px;text-align:center}.vt.pv td.mine button.own{margin:0!important}
+.vt.pv td.mine,.vt.pv th.mine{width:auto;min-width:70px}
