@@ -612,7 +612,7 @@ async function loadMe(){me=null;mine=new Set();favs=new Set();const s=await sess
 
 function accountButton(){const bar=document.querySelector(".topright");if(!bar)return;bar.querySelector(".acct")?.remove();
  const el=document.createElement("div");el.className="acct";
- el.innerHTML=!me?`<button type="button" class="btn primary" data-signin>Sign in</button>`:me.pending?`<a class="btn primary" href="/me/">Finish sign-up</a>`:`<a class="me" href="${profileUrl(me.handle)}">${avatar(me)}<span>@${esc(me.handle)}</span></a>`;
+ el.innerHTML=!me?`<button type="button" class="btn primary" data-signin>Sign in</button>`:me.pending?`<a class="btn primary" href="/me/">Finish sign-up</a>`:`<a class="btn primary post" href="/rip/new/">+ Post a pull</a><a class="me" href="${profileUrl(me.handle)}">${avatar(me)}<span>@${esc(me.handle)}</span></a>`;
  bar.append(el)}
 
 function authDialog(start="in",why=""){const d=document.createElement("dialog");d.className="auth";let mode=start;
@@ -672,7 +672,7 @@ async function memberPage(){const box=$("member");const h=decodeURIComponent(loc
  if(!p){box.innerHTML=`<h1>No member called @${esc(h)}</h1><p><a href="/">Back to the home page</a></p>`;return}
  document.title=`${nameOf(p)} | The Rainbow Index`;
  const [col,fav,rips]=await Promise.all([api(`/rest/v1/collection?user_id=eq.${p.id}&select=card_id,version,created_at&order=created_at.desc&limit=2000`),api(`/rest/v1/favorites?user_id=eq.${p.id}&select=kind,ref`),
-  api(`/rest/v1/rips?user_id=eq.${p.id}&select=id&limit=1000`)].map(x=>x.catch(()=>[])));
+  api(`/rest/v1/rips?user_id=eq.${p.id}&select=${RIPSEL}&order=created_at.desc&limit=60`)].map(x=>x.catch(()=>[])));
  const own=col.map(r=>({...r,c:byId.get(r.card_id)})).filter(r=>r.c),score=r=>run(r.c,{n:r.version==="STANDARD"?"":r.version})||1e6;
  const top=[...own].sort((a,b)=>score(a)-score(b)).slice(0,6),favP=fav.filter(f=>f.kind==="player").map(f=>players.get(f.ref)).filter(Boolean);
  const itsMe=me&&me.id===p.id;
@@ -681,6 +681,7 @@ async function memberPage(){const box=$("member");const h=decodeURIComponent(loc
   <div class="stats"><div><span>Cards owned</span><b>${own.length}</b></div><div><span>Rips posted</span><b>${rips.length}</b></div><div><span>Favorite players</span><b>${favP.length}</b></div></div></header>
   ${top.length?`<section class="band"><h2>Top cards</h2><ul class="vgrid owned">${top.map(ownedTile).join("")}</ul></section>`:""}
   ${favP.length?`<section class="band"><h2>Favorite players</h2><p class="btns chips">${favP.map(x=>`<a class="btn" href="${playerUrl(x.name)}">${esc(x.name)}</a>`).join("")}</p></section>`:""}
+  ${rips.length?`<section class="band"><h2>Pulls</h2><div class="ripgrid">${rips.map(ripCard).join("")}</div></section>`:""}
   <section class="band"><h2>Collection</h2>${own.length?`<ul class="vgrid owned">${own.map(ownedTile).join("")}</ul>`:`<p class="mute">${itsMe?"Nothing here yet. Open any player and tap <b>I have it</b> on the versions you own.":"No cards added yet."}</p>`}</section>`;
  decorate()}
 const ownedTile=r=>{const v={n:r.version==="STANDARD"?"":r.version,o:{}},c=r.c;
@@ -710,5 +711,111 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button.own
 const alertLine=t=>{let el=document.querySelector(".toast");if(!el){el=document.createElement("p");el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=t;clearTimeout(el.t);el.t=setTimeout(()=>el.remove(),4000)};
 new MutationObserver(()=>ownButtons()).observe(document.body,{childList:true,subtree:true});
 
-(async()=>{const back=takeReturn();await loadMe();if(back&&me?.pending&&!$("me")){location.href="/me/";return}
- accountButton();ownButtons();favButton();if($("me"))mePage();if($("member"))memberPage()})();
+
+
+// ---- rips: "I opened this box and got these"
+const SET_NAME=SETS[0].set;
+const SETSLUG="2026-topps-chrome-update-series";
+const BOXTYPES=["Hobby box","Jumbo box","Breaker's Delight","Mega box","Value box","Blaster / retail","Single pack","Break spot","Other"];
+const ripUrl=id=>`/r/${id}`;
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?"just now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":s<604800?Math.floor(s/86400)+"d ago":new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+const RIPSEL="id,created_at,box_type,message,hidden,flagged,user_id,profiles(handle,display_name,avatar_path),rip_cards(card_id,version,is_hit,photo_path,position)";
+const verOf=r=>({n:r.version==="STANDARD"?"":r.version,o:{}});
+const rank=r=>{const c=byId.get(r.card_id);return c?run(c,verOf(r))||(c.type.startsWith("Auto")?5e5:1e6):1e7};
+const sortCards=list=>[...list].sort((a,b)=>(b.is_hit-a.is_hit)||rank(a)-rank(b)||a.position-b.position);
+// one pulled card: the member's photo, else the catalog photo
+function pullTile(r,big){const c=byId.get(r.card_id);if(!c)return"";const v=verOf(r);
+ const pic=r.photo_path?`<div class="art has mine"><img src="${memberUrl(r.photo_path)}" alt="${esc(c.p.map(p=>p.name).join(" / ")+" "+vname(r.version))}" loading="lazy"></div>`:art(c).replace("data-card=",`data-ver="${esc(r.version)}" data-card=`);
+ return `<li class="pull${big?" big":""}">${pic}<b><a href="${cardUrl(c)}">${esc(c.p.map(p=>p.name).join(" / "))}</a>${c.rc?' <span class="tag rc">RC</span>':""}</b><span>${esc(vname(r.version))} ${runBadge(c,v)}</span><small>${esc(title(c.sub))} · ${c.num}</small></li>`}
+function ripCard(x){const cards=sortCards(x.rip_cards||[]),hits=cards.filter(r=>r.is_hit),p=x.profiles||{},top=hits[0]||cards[0];
+ return `<a class="ripcard" href="${ripUrl(x.id)}"><div class="rtop">${avatar(p)}<span><b>${esc(nameOf(p))}</b><small>${esc(x.box_type||"Box")} · ${ago(x.created_at)}</small></span></div>
+ <div class="rhit">${top?pullTile(top).replace(/<a [^>]*>|<\/a>/g,""):`<div class="empty">No hits this time</div>`}</div>
+ <p class="rsum">${hits.length?`${hits.length} hit${hits.length>1?"s":""}`:"No hits"}${cards.length>hits.length?` · ${cards.length-hits.length} more card${cards.length-hits.length>1?"s":""}`:""}${x.message?` · “${esc(x.message.slice(0,70))}${x.message.length>70?"…":""}”`:""}</p></a>`}
+
+// ---- /rip/new/
+async function composer(){const box=$("rip");if(!me){box.innerHTML=`<h1>Post your pull</h1><p>Opened a box? Show off what you got. Sign in to post.</p><p class="btns"><button class="btn primary" data-signin>Sign in</button><button class="btn" data-signup>Create an account</button></p>`;return}
+ if(me.pending){location.href="/me/";return}
+ const picked=[];
+ box.innerHTML=`<h1>Post your pull</h1><p class="lead">What did you open, and what did you get? Big hits go up top. Duds count too.</p>
+ <form class="pform rform">
+  <label>Set<select name="set"><option value="${SETSLUG}">${esc(SET_NAME)}</option></select></label>
+  <label>What you opened<select name="box">${BOXTYPES.map(b=>`<option>${b}</option>`).join("")}</select></label>
+  <div class="adder"><label>Add a card you pulled<input type="search" class="findbox" placeholder="Player, card number or insert" autocomplete="off"></label><ul class="found" hidden></ul></div>
+  <ul class="picked"></ul>
+  <label>Say something (optional)<textarea name="message" maxlength="1000" rows="3" placeholder="Third box of the night and finally…"></textarea></label>
+  <p class="btns"><button class="btn primary">Post it</button><a class="btn" href="${profileUrl(me.handle)}">Cancel</a></p><p class="msg" role="status"></p></form>`;
+ const f=box.querySelector("form"),inp=f.querySelector(".findbox"),ul=f.querySelector(".found"),list=f.querySelector(".picked"),msg=f.querySelector(".msg");
+ const idx=[...byId].map(([k,x])=>[k,x,fold(`${x.num} ${x.p.map(p=>p.name).join(" ")} ${title(x.sub)} ${teamsOf(x)}`)]);
+ inp.oninput=()=>{const t=fold(inp.value).split(/\s+/).filter(Boolean);ul.hidden=!t.length;if(!t.length)return;const hits=idx.filter(r=>t.every(w=>r[2].includes(w)));
+  ul.innerHTML=hits.length?hits.slice(0,30).map(([k,x])=>`<li><button type="button" data-k="${k}"><b>${esc(x.num)}</b> ${esc(x.p.map(p=>p.name).join(" / "))}<small>${esc(title(x.sub))}</small></button></li>`).join(""):'<li class="none">No card matches.</li>'};
+ const draw=()=>{list.innerHTML=picked.map((p,i)=>{const c=byId.get(p.k),vs=versionsOf(c);
+  return `<li data-i="${i}"><div class="thumb">${p.url?`<img src="${p.url}" alt="">`:`<span>No photo</span>`}</div><div class="what"><b>${esc(c.num)} ${esc(c.p.map(x=>x.name).join(" / "))}</b><small>${esc(title(c.sub))}</small>
+   <select data-ver aria-label="Version">${vs.map(v=>{const k=vkey(v),r=run(c,v);return `<option value="${esc(k)}"${k===p.v?" selected":""}>${esc(vname(k))}${r?" /"+r:""}</option>`}).join("")}</select>
+   <span class="row"><label class="chk"><input type="checkbox" data-hit${p.hit?" checked":""}> A hit</label><label class="btn mini">${p.url?"Change photo":"+ Photo"}<input type="file" accept="image/*" data-pic hidden></label><button type="button" class="btn mini" data-rm>Remove</button></span></div></li>`}).join("")};
+ ul.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const c=byId.get(b.dataset.k);picked.unshift({k:b.dataset.k,v:vkey(versionsOf(c)[0]),hit:true});inp.value="";ul.hidden=true;draw();inp.focus()};
+ list.onchange=async e=>{const li=e.target.closest("li[data-i]");if(!li)return;const p=picked[+li.dataset.i];
+  if(e.target.matches("[data-ver]"))p.v=e.target.value;if(e.target.matches("[data-hit]"))p.hit=e.target.checked;
+  if(e.target.matches("[data-pic]")){const file=e.target.files[0];if(!file)return;p.blob=await shrink(file);p.url=URL.createObjectURL(p.blob);draw()}};
+ list.onclick=e=>{const li=e.target.closest("li[data-i]");if(li&&e.target.matches("[data-rm]")){picked.splice(+li.dataset.i,1);draw()}};
+ f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button.primary");btn.disabled=true;msg.textContent="Posting…";
+  try{const [rip]=await api("/rest/v1/rips",json("POST",{user_id:me.id,set_slug:f.set.value,box_type:f.box.value,message:f.message.value.trim()||null},{Prefer:"return=representation"}));
+   const rows=[];for(const [i,p] of picked.entries()){let path=null;
+    if(p.blob){path=`${me.id}/rip-${rip.id}-${i}.jpg`;await api("/storage/v1/object/members/"+path,{method:"POST",headers:{"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:p.blob})}
+    rows.push({rip_id:rip.id,card_id:p.k,version:p.v,is_hit:p.hit,photo_path:path,position:i})}
+   if(rows.length)await api("/rest/v1/rip_cards",json("POST",rows,{Prefer:"return=minimal"}));
+   location.href=ripUrl(rip.id)}catch(x){msg.textContent="Not posted: "+x.message;btn.disabled=false}}}
+// photos are shrunk in the browser to keep uploads quick
+async function shrink(file,max=1400){const img=await createImageBitmap(file),k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+ c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.88))}
+
+// ---- /r/<id>
+async function ripPage(){const box=$("ripview"),id=(location.pathname.split("/")[2]||new URLSearchParams(location.search).get("id")||"").replace(/[^0-9a-f-]/gi,"");
+ const x=id&&(await api(`/rest/v1/rips?id=eq.${id}&select=${RIPSEL}`).catch(()=>[]))[0];
+ if(!x){box.innerHTML=`<h1>Post not found</h1><p>It may have been removed. <a href="/">Back home</a></p>`;return}
+ const p=x.profiles||{},cards=sortCards(x.rip_cards||[]),hits=cards.filter(r=>r.is_hit),rest=cards.filter(r=>!r.is_hit),mineRip=me&&me.id===x.user_id;
+ document.title=`${nameOf(p)}'s ${x.box_type||"box"} | The Rainbow Index`;
+ box.innerHTML=`<header class="riphead"><a class="who" href="${profileUrl(p.handle)}">${avatar(p,"av mid")}<span><b>${esc(nameOf(p))}</b><small>@${esc(p.handle)} · ${ago(x.created_at)}</small></span></a>
+  <h1>${esc(x.box_type||"Box")}: ${hits.length?`${hits.length} hit${hits.length>1?"s":""}`:"no hits this time"}</h1><p class="mute">${esc(SET_NAME)}</p>
+  ${x.message?`<p class="said">${esc(x.message)}</p>`:""}${x.hidden?`<p class="flagline">Hidden from everyone but you and the admin.</p>`:x.flagged&&(mineRip||admin)?`<p class="flagline">Flagged for language. It's still visible.</p>`:""}</header>
+  ${hits.length?`<section class="band"><h2>The hits</h2><ul class="pulls">${hits.map(r=>pullTile(r,true)).join("")}</ul></section>`:""}
+  ${rest.length?`<section class="band"><h2>The rest of the box</h2><ul class="pulls small">${rest.map(r=>pullTile(r)).join("")}</ul></section>`:""}
+  ${!cards.length?`<p class="mute">No cards listed.</p>`:""}
+  <p class="btns rip-actions">${mineRip?`<button type="button" class="btn" data-del>Delete this post</button>`:me?`<button type="button" class="btn" data-report>Report</button>`:""}${admin?`<button type="button" class="btn" data-hide>${x.hidden?"Show again":"Hide post"}</button>`:""}<a class="btn primary" href="/rip/new/">Post your own pull</a></p><p class="msg" role="status"></p>`;
+ decorate();const msg=box.querySelector(".msg");
+ box.querySelector("[data-del]")?.addEventListener("click",async()=>{if(!confirmInline(box.querySelector("[data-del]")))return;await api(`/rest/v1/rips?id=eq.${x.id}`,{method:"DELETE"});location.href=profileUrl(p.handle)});
+ box.querySelector("[data-report]")?.addEventListener("click",async e=>{try{await api("/rest/v1/reports",json("POST",{rip_id:x.id,user_id:me.id},{Prefer:"return=minimal"}))}catch{}e.target.disabled=true;msg.textContent="Thanks. The admin will take a look."});
+ box.querySelector("[data-hide]")?.addEventListener("click",async()=>{await api(`/rest/v1/rips?id=eq.${x.id}`,json("PATCH",{hidden:!x.hidden},{Prefer:"return=minimal"}));location.reload()})}
+// a second tap confirms, so nothing is deleted by one slip
+const confirmInline=b=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Tap again to delete";setTimeout(()=>{delete b.dataset.sure;b.textContent="Delete this post"},4000);return false};
+
+// ---- the home feed
+async function homeFeed(){const el=$("feed");if(!el)return;
+ const [rips,people]=await Promise.all([api(`/rest/v1/rips?select=${RIPSEL}&hidden=eq.false&order=created_at.desc&limit=12`),api("/rest/v1/profiles?select=handle,display_name,avatar_path,created_at&order=created_at.desc&limit=8")].map(x=>x.catch(()=>[])));
+ el.innerHTML=`<div class="feedhead"><h2>Latest pulls</h2><a class="btn primary" href="/rip/new/">Post your pull</a></div>
+  ${rips.length?`<div class="ripgrid">${rips.map(ripCard).join("")}</div>`:`<p class="mute">No pulls posted yet. Be the first: open a box and show what you got.</p>`}
+  ${people.length?`<h2 class="sub">New collectors</h2><p class="people">${people.map(p=>`<a href="${profileUrl(p.handle)}">${avatar(p)}<span>${esc(nameOf(p))}</span></a>`).join("")}</p>`:""}`;
+ decorate()}
+
+// ---- on player pages: who owns and who pulled each version
+async function whoHas(){if(document.body.dataset.page!=="player")return;const ids=[...new Set([...document.querySelectorAll(".cardsec[id],section[id]")].map(s=>s.id).filter(i=>byId.has(i)))];if(!ids.length)return;
+ const inl=ids.map(i=>`"${i}"`).join(",");
+ const [own,pulls]=await Promise.all([api(`/rest/v1/collection?card_id=in.(${inl})&select=card_id,version&limit=5000`),api(`/rest/v1/rip_cards?card_id=in.(${inl})&select=card_id,version,rip_id,rips!inner(hidden,profiles(handle))&rips.hidden=eq.false&limit=2000`)].map(x=>x.catch(()=>[])));
+ const n=new Map(),by=new Map();for(const r of own){const k=ownKey(r.card_id,r.version);n.set(k,(n.get(k)||0)+1)}
+ for(const r of pulls){const k=ownKey(r.card_id,r.version),h=r.rips?.profiles?.handle;if(!h)continue;(by.get(k)??by.set(k,[]).get(k)).push([h,r.rip_id])}
+ WHO={n,by};paintWho()}
+let WHO=null;
+function paintWho(){if(!WHO)return;for(const b of document.querySelectorAll("button.own:not([data-who])")){b.dataset.who=1;const k=ownKey(b.dataset.own,b.dataset.v),c=WHO.n.get(k)||0,pl=WHO.by.get(k)||[];if(!c&&!pl.length)continue;
+  b.insertAdjacentHTML("afterend",`<small class="who">${c?`${c} own${c===1?"s":""} it`:""}${c&&pl.length?" · ":""}${pl.length?`pulled by ${pl.slice(0,3).map(([h,id])=>`<a href="${ripUrl(id)}">@${esc(h)}</a>`).join(", ")}${pl.length>3?` +${pl.length-3}`:""}`:""}</small>`)}}
+new MutationObserver(()=>paintWho()).observe(document.body,{childList:true,subtree:true});
+
+// ---- admin: posts to look at
+async function adminQueue(){if(!$("admin"))return;await check();if(!admin)return;const box=document.createElement("div");box.className="prose queue";$("admin").after(box);
+ const [flag,reps]=await Promise.all([api(`/rest/v1/rips?flagged=eq.true&select=id,created_at,box_type,message,hidden,profiles(handle)&order=created_at.desc&limit=50`),api("/rest/v1/reports?select=rip_id,reason,created_at&order=created_at.desc&limit=100")].map(x=>x.catch(()=>[])));
+ const ids=[...new Set(reps.map(r=>r.rip_id))];
+ box.insertAdjacentHTML("beforeend",`<h2>Posts to review</h2>${!flag.length&&!ids.length?`<p class="mute">Nothing flagged or reported.</p>`:""}
+  ${flag.length?`<p><b>Flagged for language</b></p><ul>${flag.map(x=>`<li><a href="${ripUrl(x.id)}">@${esc(x.profiles?.handle||"?")} · ${esc(x.box_type||"")}</a>${x.hidden?" (hidden)":""} · ${esc((x.message||"").slice(0,80))}</li>`).join("")}</ul>`:""}
+  ${ids.length?`<p><b>Reported by members</b></p><ul>${ids.map(i=>`<li><a href="${ripUrl(i)}">Post ${i.slice(0,8)}</a> · ${reps.filter(r=>r.rip_id===i).length} report(s)</li>`).join("")}</ul>`:""}`)}
+
+(async()=>{const back=takeReturn();await Promise.all([loadMe(),check()]);if(back&&me?.pending&&!$("me")){location.href="/me/";return}
+ accountButton();ownButtons();favButton();if($("me"))mePage();if($("member"))memberPage();
+ if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue()})();
