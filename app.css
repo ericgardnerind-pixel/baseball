@@ -622,3 +622,15 @@ html.pb .chase article{background:#000;color:#fff}html.pb .chase h3{color:#fff}
 section.info h2,section.info h3{text-transform:none;letter-spacing:-.02em}
 html.pb .chase h3,.chase h3{color:#fff !important}
 #checklist h3{color:var(--ink)}
+
+/* one page per set: header strip, tab switcher, panels */
+.boxstrip{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0}
+.boxstrip li{display:flex;flex-direction:column;gap:1px;padding:8px 12px;border:1px solid rgba(255,255,255,.28);border-radius:12px;font-size:12px;line-height:1.3}
+.boxstrip b{font-size:13px}.boxstrip span{opacity:.75}
+.setnav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.setnav a.setname{border:0;font-weight:800;padding-left:0;margin-right:6px;font-size:14px}
+html.pb .setnav a[aria-current]{background:#000;color:#fff}
+.panel[hidden]{display:none}.panel>.lede{color:var(--mute);margin:14px 0 6px}
+.back{margin:14px 0 0;font-size:13px}
+.vt.ct.cl td.odds1{font-size:13px}.vt.ct.cl td.odds1 small{display:block;color:var(--mute);font-size:11px}
+@media(max-width:640px){.setnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.setnav a{flex:none}.boxstrip li{flex:1 1 40%}}

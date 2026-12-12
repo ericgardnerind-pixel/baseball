@@ -145,7 +145,7 @@ function parallelPicker(){const fams=new Map();
  return [...fams].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([f,l])=>`<h2>${f}</h2><div class="subs">${l.sort((a,b)=>size(b)-size(a)||a[0].localeCompare(b[0])).map(([n,cs])=>{const r=runsOf(n,cs);
   return `<a href="#parallel=${pslug(n)}">${esc(label(n))}<small>${plural(cs.length,"card")}${r.length?" · "+(r.length>2?`/${r[0]} to /${r[r.length-1]}`:r.map(x=>"/"+x).join(" or ")):""}</small></a>`}).join("")}</div>`).join("")}
 
-function setPage(){let tab="Base",par=null;
+function setPage(active){let tab="Base",par=null;
  const names=[...TABS,"Parallels"];
  const filtered=(list,q,s,tm,rc)=>list.filter(c=>(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
  $("stats").innerHTML=[["Base cards",cards.filter(c=>c.type==="Base").length],["Players",players.size],["Checklist entries",cards.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("");
@@ -174,13 +174,13 @@ function setPage(){let tab="Base",par=null;
   $("sub").hidden=subs.length<2;draw()}
  // the parallel being viewed lives in the address, so back works and links can be shared
  let shown=null;
- function route(){const h=location.hash;if(h===shown)return;shown=h;
+ function route(){const h=location.hash;if(active&&!active())return;if(h===shown)return;shown=h;
   if(h.startsWith("#parallel")){par=[...parallels().keys()].find(n=>h==="#parallel="+pslug(n))||null;setTab("Parallels");$("tabs").scrollIntoView()}
   else if(h.startsWith("#subset=")){location.replace(`/sets/${h.slice(8)}/`)}
   else{par=null;setTab(names.includes(tab)&&tab!=="Parallels"?tab:"Base")}}
  $("tabs").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const t=e.target.textContent;
   if(t==="Parallels"){if(location.hash==="#parallels"){return}location.hash="parallels";return}
-  history.pushState(null,"",location.pathname);shown="";par=null;setTab(t)};
+  history.pushState(null,"",location.pathname+"#checklist");shown="#checklist";par=null;setTab(t)};
  addEventListener("hashchange",route);addEventListener("popstate",route);
  $("out").onclick=e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw();return}const s=e.target.closest("[data-sub]");if(s){$("sub").value=s.dataset.sub;draw();$("tabs").scrollIntoView()}};
  for(const id of ["q","sub","team","rc"])$(id).addEventListener("input",draw);
@@ -233,7 +233,8 @@ function versions(c,view){const groups=versionGroups(c);
  return groups.map(g=>`<div class="vgroup">${g.f?`<h4>${groupHead(c,g)}</h4>`:""}<ul class="vgrid">${g.list.map(x=>versionTile(c,x)).join("")}</ul></div>`).join("")}
 const VIEWS=[["cards","Cards"],["table","Table"]];
 let viewNow;
-const savedView=()=>{if(!viewNow)try{viewNow=localStorage.getItem("ri-view")}catch{}return viewNow==="table"?"table":"cards"};
+let viewDefault="cards";
+const savedView=()=>{if(!viewNow)try{viewNow=localStorage.getItem("ri-view")}catch{}return viewNow==="table"||viewNow==="cards"?viewNow:viewDefault};
 const saveView=v=>{viewNow=v;try{localStorage.setItem("ri-view",v)}catch{}};
 
 // every list on the site can be a grid or a table, and the choice is remembered
@@ -242,9 +243,14 @@ const table=(cls,heads,body)=>`<div class="scroll"><table class="vt ct ${cls}"><
 const scar=n=>n<=5?"hot":n<=25?"warm":n<=99?"cool":"plain";
 const runBadge=(c,v)=>{const r=run(c,v),t=runText(c,v,"–");return r?`<span class="rb ${scar(r)}">${t}</span>`:t==="–"?"–":`<span class="rb est">${t}</span>`};
 const rcTag=c=>c.rc?' <span class="tag rc">RC</span>':"";
-function cardRow(c,ver){const names=c.p.map(p=>p.name).join(" / "),v={n:ver,o:{}};
- return `<tr class="cardrow"><td class="num">${c.num}</td><td class="pic">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}</td><th scope="row"><a href="${cardUrl(c)}">${esc(names)}</a>${rcTag(c)}<small class="tm">${esc(teamsOf(c))}</small></th>${ver?`<td class="n">${runBadge(c,v)}${some(c,v)}</td><td class="buy">${ebayLinks(c,v)}</td>`:`<td class="n"><span class="rb plain">${versionsOf(c).length}</span></td>`}</tr>`}
-const cardList=(list,ver)=>savedView()==="table"?`<div class="tcount"><b>${plural(list.length,"card")}</b></div>`+table(ver?"par":"cl",["#","","Player",...ver?["Print run","eBay"]:["Versions"]],list.map(c=>cardRow(c,ver)).join("")):`<div class="grid">${list.map(c=>tile(c,ver)).join("")}</div>`;
+// what a card comes in: how many versions, the scarcest run, and the easiest parallel to pull
+function cardFacts(c){const vs=versionsOf(c),pars=vs.filter(v=>v.n&&v.n!=="BASE"),runs=pars.map(v=>run(c,v)).filter(Boolean),
+  easy=pars.filter(v=>Object.keys(v.o).length).sort((a,b)=>a.best-b.best)[0],top=easy&&Object.entries(easy.o).sort((a,b)=>odd(a[1])-odd(b[1]))[0];
+ return{n:vs.length,low:runs.length?Math.min(...runs):0,easy:top?`${esc(top[1])} <small>${esc(top[0])} · ${esc(label(easy.n))}</small>`:"–"}}
+function cardRow(c,ver){const names=c.p.map(p=>p.name).join(" / "),v={n:ver,o:{}},who=`<th scope="row"><a href="${cardUrl(c)}">${esc(names)}</a>${rcTag(c)}<small class="tm">${esc(teamsOf(c))}</small></th>`;
+ if(!ver){const f=cardFacts(c);return `<tr class="cardrow"><td class="num">${c.num}</td>${who}<td class="n"><span class="rb plain">${f.n}</span></td><td class="n">${f.low?`<span class="rb ${scar(f.low)}">/${f.low}</span>`:"–"}</td><td class="odds1">${f.easy}</td></tr>`}
+ return `<tr class="cardrow"><td class="num">${c.num}</td><td class="pic">${art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`)}</td>${who}<td class="n">${runBadge(c,v)}${some(c,v)}</td><td class="buy">${ebayLinks(c,v)}</td></tr>`}
+const cardList=(list,ver)=>savedView()==="table"?`<div class="tcount"><b>${plural(list.length,"card")}</b></div>`+table(ver?"par":"cl",ver?["#","","Player","Print run","eBay"]:["#","Player","Versions","Rarest run","Easiest parallel"],list.map(c=>cardRow(c,ver)).join("")):`<div class="grid">${list.map(c=>tile(c,ver)).join("")}</div>`;
 function subsetList(subs){// [sub, number of cards]
  return savedView()==="table"?table("ls",["Subset","Cards"],subs.map(([x,n])=>`<tr><th scope="row"><a href="${subUrl(x)}">${esc(title(x))}</a></th><td>${n}</td></tr>`).join("")):`<div class="subs">${subs.map(([x,n])=>`<a href="${subUrl(x)}">${esc(title(x))}<small>${plural(n,"card")}</small></a>`).join("")}</div>`}
 
@@ -308,10 +314,10 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const top=()=>{const m=box.querySelector(".split .main");if(m.getBoundingClientRect().top<box.querySelector(".hero").getBoundingClientRect().bottom||innerWidth<=760)m.scrollIntoView()};
  addEventListener("hashchange",()=>{pick();top()});pick();if(location.hash)top()}
 
-function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$("page"),name=title(sub),set=all[0].set;
+function subsetPage(sub){viewDefault="table";const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$("page"),name=title(sub),set=all[0].set;
  const teams=[...new Set(all.flatMap(c=>c.p.map(p=>p.team)))].sort(),vs=versionsOf(all[0]);
  const kinds=vs.map(v=>({v,r:run(all[0],v)}));
- box.innerHTML=`<header class="shead"><p class="eyebrow">${esc(all[0].type)} · ${esc(set)}</p><h1>${esc(name)}</h1>
+ box.innerHTML=switcher("checklist",set.replace(/ Baseball$/,""))+`<p class="back"><a href="${SET_PATH}#checklist">← All ${esc(all[0].type.toLowerCase())}</a></p><header class="shead"><p class="eyebrow">${esc(all[0].type)} · ${esc(set)}</p><h1>${esc(name)}</h1>
  <div class="stats">${[["Cards",all.length],["Rookies",all.filter(c=>c.rc).length],["Versions of each",vs.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
  <h3 class="vhead">Versions and print runs</h3><div class="vchips">${kinds.map(({v,r})=>`<span>${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}<b>${r?"/"+r:est(all[0],v)?"≈"+est(all[0],v):""}</b></span>`).join("")}</div>${vs.some(v=>est(all[0],v))?'<p class="estnote">≈ is an estimated number of copies of each card, worked out from pack odds.</p>':""}</header>
  <div class="tools"><input type="search" id="q" placeholder="Find a player, team or card number" aria-label="Search cards">
@@ -333,13 +339,20 @@ const FINISH_INFO=[["Refractor","All formats","Yellow /275 down to Red /5, Froze
 const CHASE=[["MLB Debut Patch Autographs","197 cards, each 1 of 1","≈1 in 1,370 hobby boxes"],["Base SuperFractors","200 cards, each 1 of 1","≈1 in 1,310 hobby boxes"],["Tie-Dye Geometric Autographs","Numbered to 2","Breaker Delight only"],["Topps Chrome Expose","30 cards, Refractor /10","The scarcest insert"]];
 // the same rows as boxes or as a table, following the site-wide choice
 const infoList=(cls,heads,rows)=>savedView()==="table"?table("info "+cls,heads,rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")):`<ul class="facts">${rows.map(r=>`<li><b>${r[0]}</b><dl>${r.slice(1).map((x,i)=>`<div><dt>${heads[i+1]}</dt><dd>${x}</dd></div>`).join("")}</dl></li>`).join("")}</ul>`;
-function setInfoPage(){const box=$("setbody"),n=t=>cards.filter(c=>c.type===t).length,base=cards.filter(c=>c.sub==="BASE CARDS");
+// one page per set: a standing header, then a switcher between Overview, Checklist, Parallels and odds, Big pulls
+const SET_PATH="/sets/2026-topps-chrome-update-series/";
+const PANELS=[["overview","Overview"],["checklist","Checklist"],["odds","Parallels and odds"],["pulls","Big pulls"]];
+const panelOf=h=>/^#(checklist|parallels$|parallel=|subset=)/.test(h)?"checklist":/^#odds/.test(h)?"odds":/^#(pulls|chase)/.test(h)?"pulls":"overview";
+const switcher=(on,here)=>`<nav class="jump setnav" aria-label="This set">${here?`<a class="setname" href="${SET_PATH}">${esc(here)}</a>`:""}${PANELS.map(([k,n])=>`<a href="${here?SET_PATH:""}#${k}"${k===on?' aria-current="page"':""}>${n}</a>`).join("")}</nav>`;
+function setInfoPage(){viewDefault="table";
+ const box=$("setbody"),n=t=>cards.filter(c=>c.type===t).length,base=cards.filter(c=>c.sub==="BASE CARDS");
  $("setstats").innerHTML=[["Base cards",base.length],["Base rookies",base.filter(c=>c.rc).length],["Players",players.size],["Inserts",n("Inserts")],["Autographs",n("Autographs")+n("Autograph relics")]].map(([l,v])=>`<div><span>${l}</span><b>${v.toLocaleString("en-US")}</b></div>`).join("");
  const subsOf=type=>[...new Set(cards.filter(c=>c.type===type).map(c=>c.sub))].sort((a,b)=>title(a).localeCompare(title(b))).map(s=>[s,cards.filter(c=>c.sub===s).length]);
- const CL="/sets/2026-topps-chrome-update-series/checklist/",big=v=>esc(v).replace(/^≈/,'<i>≈</i>');
- const jump=[["boxes","Box types"],["hobbybox","Hobby box"],["parallels","Parallels"],["chase","Big pulls"],["checklist","Checklist"]];
- box.innerHTML=`<nav class="jump" aria-label="On this page">${jump.map(([id,t])=>`<a href="#${id}">${t}</a>`).join("")}</nav>
- <section class="info" id="boxes"><h2>Which box?</h2><p class="lede">Five ways to open this set. Each has its own exclusive parallels.</p>
+ const big=v=>esc(v).replace(/^≈/,'<i>≈</i>');
+ // the header carries the standing info: a one-line read on each way to buy the set
+ const head=document.querySelector(".sethead > div");head.querySelector(".cta")?.closest("p")?.remove();
+ head.insertAdjacentHTML("beforeend",`<ul class="boxstrip" aria-label="Box types">${BOXES.map(([nm,packs,per,cardsN,autos])=>`<li><b>${esc(nm)}</b><span>${cardsN} cards · ${/in/.test(autos)?"auto "+autos.replace(/^≈/,"≈"):autos+(autos==="1"?" auto":" autos")}</span></li>`).join("")}</ul>`);
+ const overview=`<section class="info" id="boxes"><h2>Which box?</h2><p class="lede">Five ways to open this set. Each has its own exclusive parallels.</p>
   <div class="boxrow">${BOXES.map(([nm,packs,per,cardsN,autos,only,made])=>`<article class="boxcard"><h3>${esc(nm)}</h3>
    <div class="kpis"><div><b>${big(cardsN)}</b><span>cards</span></div><div><b>${big(autos.replace(/ in (\d+) boxes/,":$1"))}</b><span>${/in/.test(autos)?"odds of an auto":autos==="1"?"autograph":"autographs"}</span></div></div>
    <p class="meta">${packs} pack${packs==="1"?"":"s"} × ${per} cards</p>
@@ -347,15 +360,35 @@ function setInfoPage(){const box=$("setbody"),n=t=>cards.filter(c=>c.type===t).l
   <p class="note">From Topps' box guide. Retail autograph rates and boxes made are estimates from pack odds. A sixth format, First Day Issue, has no published configuration; it is where Molten Mercury is found.</p></section>
  <section class="info" id="hobbybox"><h2>What's in an average hobby box</h2>
   <div class="tally">${HOBBY.map(([what,howMany])=>`<div><b>${big(howMany.replace(/ boxes$/," boxes"))}</b><span>${esc(what)}</span></div>`).join("")}</div></section>
- <section class="info" id="parallels"><h2>Base card parallels</h2><p class="lede">Every base card comes in these finishes. Numbered colors run from the most common down to 1 of 1.</p>
+ <section class="info" id="inserts"><div class="h2row"><h2>Inserts and autographs</h2><a class="btn primary" href="#checklist">Open the checklist</a></div>
+  ${[["Inserts and variations","Inserts"],["Autographs","Autographs"],["Autograph relics","Autograph relics"]].map(([h,t])=>{const subs=subsOf(t);return `<h3>${h} <span class="mute">${subs.length}</span></h3><p class="subchips">${subs.map(([sb,k])=>`<a href="/sets/${slug(sb.toLowerCase())}/">${esc(title(sb))}<span>${k}</span></a>`).join("")}</p>`}).join("")}</section>`;
+ // base card odds by box, straight from the version list
+ const FM=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Day Issue"],bl=(SETS[0].versions["BASE CARDS"]||[]).map(([nm,o])=>({n:nm,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
+ const fmts=FM.filter(f=>bl.some(v=>v.o[f])),runOf=nm=>{const r=RUNS[`BASE CARDS|${nm}`],e=EST[`BASE CARDS|${nm}`];return r?`<span class="rb ${scar(r)}">/${r}</span>`:e?`<span class="est">≈${esc(e)}</span>`:"–"};
+ const oddsTable=table("odds",["Parallel","Print run",...fmts],bl.map(v=>`<tr><th scope="row">${esc(label(v.n))}</th><td class="n">${runOf(v.n)}</td>${fmts.map(f=>`<td>${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}</tr>`).join(""));
+ const odds=`<section class="info" id="ladder"><h2>Base card parallels</h2><p class="lede">Every base card comes in these finishes. Numbered colors run from the most common down to 1 of 1.</p>
   <ul class="ladder">${FINISH_INFO.map(([fin,where,num,copies])=>`<li><div class="fin"><b>${esc(fin)}</b><span class="where">${where.split(/ and |, /).map(w=>`<em>${esc(w)}</em>`).join("")}</span></div>
    <div class="num">${num==="None"?'<span class="mute">Not numbered</span>':esc(num)}</div><div class="cp">${copies==="None"?"":`<b>${big(copies)}</b><span>copies each</span>`}</div></li>`).join("")}</ul>
-  <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby. <a href="${CL}#parallels">See every parallel →</a></p></section>
- <section class="info" id="chase"><h2>The big pulls</h2>
+  <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby.</p></section>
+ <section class="info" id="baseodds"><div class="h2row"><h2>Base card pack odds</h2><a class="btn primary" href="#parallels">Every parallel in the set</a></div>
+  <p class="lede">One in this many packs, by box. Inserts and autographs list their own versions on each subset page.</p>${oddsTable}</section>`;
+ const pulls=`<section class="info" id="chase"><h2>The big pulls</h2>
   <div class="chase">${CHASE.map(([c,r,how])=>`<article><h3>${esc(c)}</h3><p>${esc(r)}</p><b>${big(how)}</b></article>`).join("")}</div>
-  <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p></section>
- <section class="info" id="checklist"><div class="h2row"><h2>Checklist</h2><a class="btn primary" href="${CL}">Open the full checklist</a></div>
-  ${[["Inserts and variations","Inserts"],["Autographs","Autographs"],["Autograph relics","Autograph relics"]].map(([h,t])=>{const subs=subsOf(t);return `<h3>${h} <span class="mute">${subs.length}</span></h3><p class="subchips">${subs.map(([sb,k])=>`<a href="/sets/${slug(sb.toLowerCase())}/">${esc(title(sb))}<span>${k}</span></a>`).join("")}</p>`}).join("")}</section>`}
+  <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p></section>`;
+ const checklist=`<p class="lede">Every card in card number order, with the scarcest run and the easiest parallel to pull. Photos are still being added; switch to Cards to see the grid.</p>
+  <div class="stats" id="stats" hidden></div><nav id="tabs"></nav>
+  <div class="tools"><input type="search" id="q" placeholder="Find a player, team, insert or card number" aria-label="Search cards"><select id="sub" aria-label="Subset"></select><select id="team" aria-label="Team"></select><label><input type="checkbox" id="rc"> Rookies only</label></div>
+  <div id="count"></div><main id="out"></main>`;
+ box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds],["pulls",pulls]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
+ let now="";
+ function show(){const h=location.hash,k=panelOf(h);
+  $("switch").innerHTML=switcher(k);
+  if(k!==now){for(const[id]of PANELS)$("p-"+id).hidden=id!==k;
+   const bar=$("switch");if(now&&window.scrollY>bar.offsetTop)window.scrollTo(0,bar.offsetTop-8);now=k}
+  // old links like #boxes or #hobbybox still land on their section
+  const t=h.length>1&&k==="overview"&&document.getElementById(h.slice(1));if(t)t.scrollIntoView()}
+ addEventListener("hashchange",show);addEventListener("popstate",show);show();
+ setPage(()=>now==="checklist")}
 
 if(document.body.dataset.page==="setinfo")setInfoPage();
 if(document.body.dataset.page==="set")setPage();
