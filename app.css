@@ -785,3 +785,22 @@ dialog.cardpop:not([open]){display:none}
 
 .vt.pv tr.grp th .gh{display:inline-block;position:sticky;left:8px}
 @media(max-width:700px){.vt.pv tr.grp th{position:static}}
+
+/* headshots: a round spot for the player's photo */
+.head{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%!important;overflow:hidden;background:var(--surf2);border:1px solid var(--line);flex:none;vertical-align:middle}
+.head i{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.head.has{background:#ddd}.head .slotimg{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.head.big{width:64px;height:64px;margin-bottom:10px}.head.big i{font-size:20px}
+.head>.addph{font-size:0!important;width:18px;height:18px;padding:0!important;right:-2px!important;bottom:-2px!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center}
+.head>.addph::before{content:"+";font-size:13px;line-height:1}
+.head{position:relative;overflow:visible}.head .slotimg{position:absolute;inset:0}
+.vt.ct td.hs{width:46px;padding-right:0!important}
+/* checklist table: smaller and tighter */
+#p-checklist .vt.ct td,#p-checklist .vt.ct tbody th{padding:8px 12px!important}
+#p-checklist .vt.ct tbody th a{font-size:14px!important}
+#p-checklist .vt.ct th small.tm{font-size:12px!important;margin-top:1px!important}
+#p-checklist .vt.ct td.num{font-size:12px!important;width:90px}
+#p-checklist .vt.ct thead th{padding:11px 12px!important}
+#p-checklist .vt.ct .rb{font-size:12px;padding:2px 8px}
+#p-checklist .tcount b{font-size:16px}
+html.pb span.head.slot,html.pb span.head.slot .slotimg,html.pb span.head.slot>.addph{border-radius:50%!important}
