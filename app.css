@@ -399,3 +399,35 @@ header{border-top:0;box-shadow:none}
 .cardsec .note,.cardsec .estnote{font-size:13px;color:var(--mute);margin:10px 0}
 @media(max-width:600px){.cardsec{padding:18px 14px}.cardsec .vt:not(.ct){min-width:520px}}
 .cardsec .vt:not(.ct) tbody th[scope]{color:var(--ink)}
+/* ===== members ===== */
+.topright{display:flex;align-items:center;gap:10px}
+.acct .btn{padding:8px 16px;font-size:14px}
+.acct .me{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:var(--surf1);border:1px solid var(--line2);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}.acct .me:hover{border-color:var(--brand)}
+.av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}.av.none{display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:#18181B;font-weight:800;font-size:14px}
+.av.big{width:96px;height:96px;font-size:40px}
+dialog.auth{width:min(420px,94vw);padding:22px}
+dialog.auth .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}dialog.auth .bar b{font-size:20px}
+dialog.auth form{display:flex;flex-direction:column;gap:12px}dialog.auth label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+dialog.auth input{padding:12px 14px;border-radius:12px;font-size:15px}
+dialog.auth .btn{width:100%;text-align:center;padding:12px}
+.btn.google{background:#fff;color:#18181B;border-color:#fff}.btn.google:hover{background:#ececec}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px;margin:14px 0}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line2)}
+.swap{font-size:13px;color:var(--mute);margin-top:12px}.link{background:none;border:0;padding:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit}
+.msg{font-size:13px;color:var(--mute);min-height:1em}
+.prose.wide{max-width:640px}
+.pform{display:flex;flex-direction:column;gap:16px;background:var(--panel);border-radius:20px;padding:24px;margin-top:16px}
+.pform label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
+.pform input:not([type=file]),.pform textarea{padding:12px 14px;border-radius:12px;font-size:15px;font-family:inherit}
+.pform small{font-weight:400}
+.pre{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--ink)}.pre input{flex:1}
+.avrow{display:flex;align-items:center;gap:16px}.avrow .btn{cursor:pointer}
+.mhead{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:22px;align-items:start;padding:28px}
+.mhead h1{font-size:30px;margin:0}.mhead .handle{color:var(--mute);margin:4px 0}.mhead .bio{margin:10px 0 0;max-width:560px}.mhead .btns{margin-top:14px}
+.mhead .stats{display:flex;gap:10px}.mhead .stats div{background:var(--surf1);border-radius:14px;padding:12px 16px;min-width:96px}.mhead .stats span{display:block;font-size:12px;color:var(--mute)}.mhead .stats b{font-size:22px;color:var(--ink)}
+.owned .vtile b a{color:var(--ink);text-decoration:none}.owned .vtile b a:hover{color:var(--brand)}.owned .vtile small{color:var(--mute);display:block;margin-top:2px}.owned .vtile span .rb{margin-left:4px;font-size:11px;padding:1px 7px}
+button.own{display:inline-block;margin:6px 0 0;padding:4px 12px;font-size:12px;font-weight:600;border-radius:999px;background:transparent;border:1px solid var(--line2);color:var(--mute);cursor:pointer}
+button.own:hover{border-color:var(--brand);color:var(--ink)}button.own.on{background:var(--brand);border-color:var(--brand);color:#18181B}
+.vt th[scope] button.own{display:block;margin-top:6px}.vtile button.own{display:block}
+button.fav{margin-top:10px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;background:transparent;border:1px solid var(--line2);color:var(--ink)}button.fav.on{background:var(--brand);border-color:var(--brand);color:#18181B}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surf2);color:var(--ink);padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px #0008;z-index:50}
+@media(max-width:760px){.mhead{grid-template-columns:64px minmax(0,1fr);padding:20px}.mhead .av.big{width:64px;height:64px;font-size:28px}.mhead .stats{grid-column:1/-1}.acct .me span{display:none}.acct .me{padding:4px}}

@@ -590,3 +590,125 @@ async function check(){admin=false;if(!await session())return;try{admin=await ap
 (async()=>{await Promise.all([check(),loadPhotos().catch(()=>{})]);decorate();if($("admin"))adminPage();
  // a button on every page for the admin: photo first, card second
  if(admin&&!$("admin"))document.body.insertAdjacentHTML("beforeend",'<button type="button" class="inbox" data-inbox>+ Add photo</button>')})();
+
+// ---- members: accounts, profiles, collections, favorites
+const memberUrl=p=>`${SB}/storage/v1/object/public/members/${p}`;
+const uid=s=>{try{return JSON.parse(atob(s.access.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub}catch{return null}};
+const json=(method,body,extra={})=>({method,headers:{"Content-Type":"application/json",...extra},body:JSON.stringify(body)});
+let me=null,mine=new Set(),favs=new Set();   // my profile, my collection keys, my favorites
+const ownKey=(id,v)=>id+"|"+v;
+const profileUrl=h=>`/u/${encodeURIComponent(h)}`;
+const avatar=(p,cls="av")=>p?.avatar_path?`<img class="${cls}" src="${memberUrl(p.avatar_path)}" alt="">`:`<span class="${cls} none" aria-hidden="true">${esc((p?.display_name||p?.handle||"?")[0].toUpperCase())}</span>`;
+const nameOf=p=>p.display_name||"@"+p.handle;
+
+// links from email confirmation and Google sign-in come back with the session in the address
+function takeReturn(){const h=new URLSearchParams(location.hash.slice(1));if(!h.get("access_token"))return false;
+ store.set({access:h.get("access_token"),refresh:h.get("refresh_token"),until:Date.now()+(+h.get("expires_in")||3600)*1000});
+ history.replaceState(null,"",location.pathname+location.search);return true}
+
+async function loadMe(){me=null;mine=new Set();favs=new Set();const s=await session();if(!s)return;const id=uid(s);if(!id)return;
+ const [p,c,f]=await Promise.all([api(`/rest/v1/profiles?id=eq.${id}&select=*`),api(`/rest/v1/collection?user_id=eq.${id}&select=card_id,version`),api(`/rest/v1/favorites?user_id=eq.${id}&select=kind,ref`)].map(x=>x.catch(()=>[])));
+ me=p[0]||{id,pending:true};for(const r of c)mine.add(ownKey(r.card_id,r.version));for(const r of f)favs.add(r.kind+"|"+r.ref)}
+
+function accountButton(){const bar=document.querySelector(".topright");if(!bar)return;bar.querySelector(".acct")?.remove();
+ const el=document.createElement("div");el.className="acct";
+ el.innerHTML=!me?`<button type="button" class="btn primary" data-signin>Sign in</button>`:me.pending?`<a class="btn primary" href="/me/">Finish sign-up</a>`:`<a class="me" href="${profileUrl(me.handle)}">${avatar(me)}<span>@${esc(me.handle)}</span></a>`;
+ bar.append(el)}
+
+function authDialog(start="in",why=""){const d=document.createElement("dialog");d.className="auth";let mode=start;
+ const draw=()=>{d.innerHTML=`<div class="bar"><b>${mode==="in"?"Sign in":mode==="up"?"Create your account":"Reset your password"}</b><button type="button" data-x>Close</button></div>
+  ${why?`<p class="hint">${esc(why)}</p>`:""}
+  ${mode!=="reset"?`<button type="button" class="btn google" data-google>Continue with Google</button><p class="or"><span>or</span></p>`:""}
+  <form><label>Email<input type="email" name="email" autocomplete="email" required></label>
+  ${mode!=="reset"?`<label>Password<input type="password" name="password" minlength="8" autocomplete="${mode==="up"?"new-password":"current-password"}" required></label>`:""}
+  <button class="btn primary">${mode==="in"?"Sign in":mode==="up"?"Create account":"Send reset link"}</button><p class="msg" role="status"></p></form>
+  ${mode==="up"?`<p class="hint">By creating an account you agree to the <a href="/terms/" target="_blank">terms of use</a>.</p>`:""}<p class="swap">${mode==="in"?`New here? <button type="button" class="link" data-mode="up">Create an account</button> · <button type="button" class="link" data-mode="reset">Forgot password?</button>`:`<button type="button" class="link" data-mode="in">I already have an account</button>`}</p>`;
+  d.querySelector("[data-x]").onclick=()=>d.close();
+  d.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;draw()});
+  d.querySelector("[data-google]")?.addEventListener("click",()=>{location.href=`${SB}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin+"/me/")}`});
+  const f=d.querySelector("form"),msg=f.querySelector(".msg");
+  f.onsubmit=async e=>{e.preventDefault();msg.textContent="One moment…";const back=encodeURIComponent(location.origin+"/me/");
+   try{if(mode==="in"){await signIn({email:f.email.value,password:f.password.value},"password");await loadMe();await check();d.close();if(me?.pending)location.href="/me/";else{accountButton();refreshOwn()}}
+    else if(mode==="up"){const r=await fetch(`${SB}/auth/v1/signup?redirect_to=${back}`,json("POST",{email:f.email.value,password:f.password.value},{apikey:KEY}));const j=await r.json().catch(()=>({}));
+     if(!r.ok)throw new Error(j.msg||j.error_description||"Couldn't create the account");
+     if(j.access_token){store.set({access:j.access_token,refresh:j.refresh_token,until:Date.now()+j.expires_in*1000});location.href="/me/"}
+     else msg.textContent="Check your email for a link to finish signing up."}
+    else{await fetch(`${SB}/auth/v1/recover?redirect_to=${back}`,json("POST",{email:f.email.value},{apikey:KEY}));msg.textContent="If that email has an account, a reset link is on its way."}}
+   catch(x){msg.textContent=x.message}}};
+ draw();document.body.append(d);d.addEventListener("close",()=>d.remove());d.showModal()}
+const needAccount=why=>{authDialog("in",why);return false};
+
+// a square avatar, shrunk in the browser before upload
+async function squareJpeg(file,size=400){const img=await createImageBitmap(file),s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=size;
+ c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);return new Promise(r=>c.toBlob(r,"image/jpeg",.88))}
+
+// ---- /me/: pick a handle, edit the profile
+async function mePage(){const box=$("me");const s=await session();
+ if(!s){box.innerHTML=`<h1>Your profile</h1><p>Sign in to set up your profile, build your collection and post your pulls.</p><p class="btns"><button class="btn primary" data-signin>Sign in</button><button class="btn" data-signup>Create an account</button></p>`;return}
+ const p=me&&!me.pending?me:{};
+ box.innerHTML=`<h1>${p.handle?"Edit your profile":"Pick your name on The Rainbow Index"}</h1>
+ <form class="pform">
+  <div class="avrow">${avatar(p,"av big")}<label class="btn">Change photo<input type="file" accept="image/*" name="avatar" hidden></label></div>
+  <label>Username<span class="pre">@<input name="handle" required pattern="[a-z0-9_]{3,20}" maxlength="20" value="${esc(p.handle||"")}" autocomplete="username" ${p.handle?"":"autofocus"}></span><small>3 to 20 lowercase letters, numbers or _. This is your profile address.</small></label>
+  <label>Display name<input name="display_name" maxlength="40" value="${esc(p.display_name||"")}"></label>
+  <label>About you<textarea name="bio" maxlength="300" rows="3" placeholder="Who you collect, what you chase">${esc(p.bio||"")}</textarea></label>
+  <label>eBay username<input name="ebay_user" maxlength="64" pattern="[A-Za-z0-9._\\-]{1,64}" value="${esc(p.ebay_user||"")}"><small>Optional. Adds a link to your eBay listings on your profile.</small></label>
+  <p class="btns"><button class="btn primary">${p.handle?"Save":"Create profile"}</button>${p.handle?`<a class="btn" href="${profileUrl(p.handle)}">View profile</a>`:""}<button type="button" class="btn" data-signout>Sign out</button></p>
+  <p class="msg" role="status"></p></form>`;
+ const f=box.querySelector("form"),msg=f.querySelector(".msg");let pic=null;
+ f.avatar.onchange=async()=>{const file=f.avatar.files[0];if(!file)return;pic=await squareJpeg(file);box.querySelector(".avrow .av").outerHTML=`<img class="av big" src="${URL.createObjectURL(pic)}" alt="">`};
+ f.handle.oninput=()=>{f.handle.value=f.handle.value.toLowerCase().replace(/[^a-z0-9_]/g,"")};
+ f.onsubmit=async e=>{e.preventDefault();msg.textContent="Saving…";const id=uid(await session());
+  const row={id,handle:f.handle.value,display_name:f.display_name.value.trim()||null,bio:f.bio.value.trim()||null,ebay_user:f.ebay_user.value.trim()||null};
+  try{if(pic){const path=`${id}/avatar-${Date.now()}.jpg`;await api("/storage/v1/object/members/"+path,{method:"POST",headers:{"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:pic});row.avatar_path=path}
+   await api("/rest/v1/profiles?on_conflict=id",json("POST",row,{Prefer:"resolution=merge-duplicates,return=representation"}));
+   await loadMe();accountButton();location.href=profileUrl(me.handle)}
+  catch(x){msg.textContent=/duplicate|unique/i.test(x.message)?"That username is taken. Try another.":x.message}}}
+
+// ---- /u/<handle>: a member's public page
+async function memberPage(){const box=$("member");const h=decodeURIComponent(location.pathname.split("/")[2]||new URLSearchParams(location.search).get("h")||"").toLowerCase();
+ if(!h){box.innerHTML="<h1>Member not found</h1>";return}
+ const p=(await api(`/rest/v1/profiles?handle=eq.${encodeURIComponent(h)}&select=*`).catch(()=>[]))[0];
+ if(!p){box.innerHTML=`<h1>No member called @${esc(h)}</h1><p><a href="/">Back to the home page</a></p>`;return}
+ document.title=`${nameOf(p)} | The Rainbow Index`;
+ const [col,fav,rips]=await Promise.all([api(`/rest/v1/collection?user_id=eq.${p.id}&select=card_id,version,created_at&order=created_at.desc&limit=2000`),api(`/rest/v1/favorites?user_id=eq.${p.id}&select=kind,ref`),
+  api(`/rest/v1/rips?user_id=eq.${p.id}&select=id&limit=1000`)].map(x=>x.catch(()=>[])));
+ const own=col.map(r=>({...r,c:byId.get(r.card_id)})).filter(r=>r.c),score=r=>run(r.c,{n:r.version==="STANDARD"?"":r.version})||1e6;
+ const top=[...own].sort((a,b)=>score(a)-score(b)).slice(0,6),favP=fav.filter(f=>f.kind==="player").map(f=>players.get(f.ref)).filter(Boolean);
+ const itsMe=me&&me.id===p.id;
+ box.innerHTML=`<header class="mhead">${avatar(p,"av big")}<div><h1>${esc(nameOf(p))}</h1><p class="handle">@${esc(p.handle)} · joined ${new Date(p.created_at).toLocaleDateString(undefined,{month:"long",year:"numeric"})}</p>${p.bio?`<p class="bio">${esc(p.bio)}</p>`:""}
+  <p class="btns">${p.ebay_user?`<a class="btn" href="https://www.ebay.com/usr/${encodeURIComponent(p.ebay_user)}" target="_blank" rel="noopener nofollow">eBay: ${esc(p.ebay_user)}</a>`:""}${itsMe?`<a class="btn" href="/me/">Edit profile</a>`:""}</p></div>
+  <div class="stats"><div><span>Cards owned</span><b>${own.length}</b></div><div><span>Rips posted</span><b>${rips.length}</b></div><div><span>Favorite players</span><b>${favP.length}</b></div></div></header>
+  ${top.length?`<section class="band"><h2>Top cards</h2><ul class="vgrid owned">${top.map(ownedTile).join("")}</ul></section>`:""}
+  ${favP.length?`<section class="band"><h2>Favorite players</h2><p class="btns chips">${favP.map(x=>`<a class="btn" href="${playerUrl(x.name)}">${esc(x.name)}</a>`).join("")}</p></section>`:""}
+  <section class="band"><h2>Collection</h2>${own.length?`<ul class="vgrid owned">${own.map(ownedTile).join("")}</ul>`:`<p class="mute">${itsMe?"Nothing here yet. Open any player and tap <b>I have it</b> on the versions you own.":"No cards added yet."}</p>`}</section>`;
+ decorate()}
+const ownedTile=r=>{const v={n:r.version==="STANDARD"?"":r.version,o:{}},c=r.c;
+ return `<li class="vtile">${art(c).replace("data-card=",`data-ver="${esc(r.version)}" data-card=`)}<b><a href="${cardUrl(c)}">${esc(c.p.map(p=>p.name).join(" / "))}</a></b><span>${esc(vname(r.version))} ${runBadge(c,v)}</span><small>${esc(title(c.sub))} · ${c.num}</small></li>`};
+
+// ---- "I have it" on every version, and a favorite button for players
+function ownButtons(){for(const row of document.querySelectorAll("tr[data-version]:not([data-own])")){row.dataset.own=1;const id=row.closest("section")?.id,v=row.dataset.version;if(!id)continue;
+  row.querySelector("th[scope]")?.insertAdjacentHTML("beforeend",ownBtn(id,v))}
+ for(const t of document.querySelectorAll(".vtile:not([data-own])")){t.dataset.own=1;if(t.closest(".owned"))continue;const a=t.querySelector(".art[data-card]");if(!a)continue;
+  t.insertAdjacentHTML("beforeend",ownBtn(a.dataset.card,a.dataset.ver||"STANDARD"))}}
+const ownBtn=(id,v)=>{const on=mine.has(ownKey(id,v));return `<button type="button" class="own${on?" on":""}" data-own="${esc(id)}" data-v="${esc(v)}" aria-pressed="${on}">${on?"✓ In my collection":"I have it"}</button>`};
+function refreshOwn(){document.querySelectorAll("button.own").forEach(b=>{const on=mine.has(ownKey(b.dataset.own,b.dataset.v));b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ In my collection":"I have it"});favButton()}
+function favButton(){const box=document.querySelector('body[data-page="player"] .hero .who');if(!box)return;
+ box.querySelector(".fav")?.remove();const on=favs.has("player|"+document.body.dataset.player);
+ box.insertAdjacentHTML("beforeend",`<button type="button" class="fav${on?" on":""}" data-fav="${esc(document.body.dataset.player)}" aria-pressed="${on}">${on?"★ Favorite":"☆ Favorite"}</button>`)}
+document.addEventListener("click",async e=>{const b=e.target.closest("button.own,button.fav,[data-signin],[data-signup],[data-signout]");if(!b)return;
+ if(b.matches("[data-signin]"))return authDialog("in");
+ if(b.matches("[data-signup]"))return authDialog("up");
+ if(b.matches("[data-signout]")){store.set(null);me=null;admin=false;location.href="/";return}
+ if(!me)return needAccount(b.matches(".fav")?"Sign in to save your favorite players.":"Sign in to build your collection.");
+ if(me.pending){location.href="/me/";return}
+ try{if(b.matches(".own")){const k=ownKey(b.dataset.own,b.dataset.v),q=`user_id=eq.${me.id}&card_id=eq.${encodeURIComponent(b.dataset.own)}&version=eq.${encodeURIComponent(b.dataset.v)}`;
+   if(mine.has(k)){await api("/rest/v1/collection?"+q,{method:"DELETE"});mine.delete(k)}else{await api("/rest/v1/collection",json("POST",{user_id:me.id,card_id:b.dataset.own,version:b.dataset.v},{Prefer:"return=minimal"}));mine.add(k)}}
+  else{const k="player|"+b.dataset.fav,q=`user_id=eq.${me.id}&kind=eq.player&ref=eq.${encodeURIComponent(b.dataset.fav)}`;
+   if(favs.has(k)){await api("/rest/v1/favorites?"+q,{method:"DELETE"});favs.delete(k)}else{await api("/rest/v1/favorites",json("POST",{user_id:me.id,kind:"player",ref:b.dataset.fav},{Prefer:"return=minimal"}));favs.add(k)}}
+  refreshOwn()}catch(x){alertLine(x.message)}});
+const alertLine=t=>{let el=document.querySelector(".toast");if(!el){el=document.createElement("p");el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=t;clearTimeout(el.t);el.t=setTimeout(()=>el.remove(),4000)};
+new MutationObserver(()=>ownButtons()).observe(document.body,{childList:true,subtree:true});
+
+(async()=>{const back=takeReturn();await loadMe();if(back&&me?.pending&&!$("me")){location.href="/me/";return}
+ accountButton();ownButtons();favButton();if($("me"))mePage();if($("member"))memberPage()})();
