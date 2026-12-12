@@ -766,3 +766,6 @@ dialog.cardpop:not([open]){display:none}
 .vt.pv button.own,html.pb .vt.pv button.own{width:20px!important;height:20px!important;min-width:0!important;padding:0!important;font-size:13px!important;line-height:1!important;border-width:1px!important;display:inline-flex!important;align-items:center;justify-content:center;margin:0 0 0 6px!important;vertical-align:middle;position:static!important}
 @media(max-width:700px){.cardpop .scroll{max-height:calc(100vh - 150px)}}
 .vt.pv{overflow:visible!important;border-collapse:separate!important;border-spacing:0}
+
+.vt.pv tr.grp th{background:var(--surf1);padding:12px 8px 8px;font-size:13px;text-align:left;position:static}
+.vt.pv tr.grp th b{margin-right:8px}.vt.pv tr.grp th .n,.vt.pv tr.grp th .low{color:var(--mute);font-weight:500;margin-right:8px}

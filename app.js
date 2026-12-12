@@ -223,8 +223,15 @@ function shortPrints(c,groups){const sp=groups.find(g=>g.f==="Short Prints");if(
 // the base card leads the first section (Refractor, where there is one); big checklists are split by finish
 function versionGroups(c){const vs=versionsOf(c),std=vs.find(v=>!v.n||v.n==="BASE"),rest=vs.filter(v=>v!==std);
  const groups=!rest.length?[]:vs.length<=GROUP_OVER?[{list:rest.map(v=>({v,name:label(v.n)}))}]:shortPrints(c,families(rest).map(([f,list])=>({f,list})));
+ for(const g of groups)g.list=sortByRun(c,g.list);
+ // styles run from the most common to the scarcest; short prints and plates stay last
+ const tail=f=>f==="Short Prints"||f==="Printing plates"?1:0,top=g=>Math.max(...g.list.map(x=>runSize(c,x.v)));
+ groups.sort((a,b)=>tail(a.f)-tail(b.f)||(tail(a.f)?ORDER.indexOf(a.f)-ORDER.indexOf(b.f):top(b)-top(a)));
  if(std){const g=groups.find(g=>g.f==="Refractor")||groups[0],item={v:std,name:"Base",base:true};g?g.list=[item,...g.list]:groups.push({list:[item]})}
  return groups}
+// unnumbered first (most copies first), then numbered from the biggest run down to 1 of 1
+const runSize=(c,v)=>{const r=run(c,v);if(r)return r;const e=parseFloat(String(est(c,v)).replace(/[^0-9.]/g,""));return 1e9+(e||0)};
+const sortByRun=(c,list)=>list.map((x,i)=>({x,i,k:runSize(c,x.v)})).sort((a,b)=>b.k-a.k||a.i-b.i).map(o=>o.x);
 const groupHead=(c,{f,list:all})=>{const list=all.filter(x=>!x.base),runs=list.map(x=>run(c,x.v)).filter(Boolean);
  return `<b>${f}</b><span class="n">${list.length}</span><span class="low">${runs.length?"down to /"+Math.min(...runs):""}</span>`};
 function versions(c,view){const groups=versionGroups(c);
@@ -883,7 +890,9 @@ const POPFMT=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Da
 function cardPop(id,ver){const c=byId.get(id);if(!c)return;const vs=versionsOf(c);
  const fm=[...POPFMT.filter(f=>vs.some(v=>v.o[f])),...[...new Set(vs.flatMap(v=>Object.keys(v.o)))].filter(f=>!POPFMT.includes(f))];
  const names=c.p.map(p=>p.name);
- const rows=vs.map(v=>{const k=vkey(v);return `<tr data-version="${esc(k)}"${ver&&ver===k?' class="hl"':""}><td class="pic">${verArt(c,v)}</td><th scope="row">${esc(vname(k))}</th><td class="n">${runBadge(c,v)}${some(c,v)}</td>${fm.map(f=>`<td class="o">${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}<td class="buy">${ebayLinks(c,v)}</td></tr>`}).join("");
+ const ncol=4+fm.length;
+ const row=({v,name})=>{const k=vkey(v);return `<tr data-version="${esc(k)}"${ver&&ver===k?' class="hl"':""}><td class="pic">${verArt(c,v)}</td><th scope="row">${esc(arguments[0].base?"Base":vname(k))}</th><td class="n">${runBadge(c,v)}${some(c,v)}</td>${fm.map(f=>`<td class="o">${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}<td class="buy">${ebayLinks(c,v)}</td></tr>`};
+ const rows=versionGroups(c).map(g=>(g.f?`<tr class="grp"><th colspan="${ncol}">${groupHead(c,g)}</th></tr>`:"")+g.list.map(row).join("")).join("");
  const d=document.createElement("dialog");d.className="cardpop";
  d.innerHTML=`<div class="bar"><span><small>${esc(c.num)} · ${esc(title(c.sub))}</small><b>${names.map(n=>`<a href="${playerUrl(n)}">${esc(n)}</a>`).join(" / ")}${rcTag(c)}</b><small>${esc(teamsOf(c))}</small></span><button type="button" data-x>Close</button></div>
  <section id="${cardId(c)}"><div class="popbody"><div class="popart">${art(c)}</div>
