@@ -409,14 +409,16 @@ async function grab(dt){if(dt.files[0])return dt.files[0];
  if(!url)return null;
  try{const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"}),b=await r.blob();return r.ok&&b.type.startsWith("image/")?b:null}catch{return null}}
 
-function editor(id,ver,dropped){const cover=document.querySelector(`.cover[data-set="${id}"]`);
- const c=byId.get(id),vs=cover?["COVER"]:versionsOf(c).map(vkey),names=cover?"":c.p.map(p=>p.name).join(" / ");
- const heading=cover?`${cover.dataset.name} · Cover`:`${c.num} · ${title(c.sub)} · ${names}`;
+// with no card given, the photo comes first and the card is found by search afterwards
+function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
+ const setCard=nid=>{id=nid;cover=nid?document.querySelector(`.cover[data-set="${nid}"]`):null;c=nid?byId.get(nid):null;vs=!nid?[]:cover?["COVER"]:versionsOf(c).map(vkey)};setCard(id);
+ const headingOf=()=>!id?"Add a photo":cover?`${cover.dataset.name} · Cover`:`${c.num} · ${title(c.sub)} · ${c.p.map(p=>p.name).join(" / ")}`;
  const d=document.createElement("dialog");d.className="editor";
- const options=vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${c&&RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
- d.innerHTML=`<div class="bar"><b>${esc(heading)}</b><button type="button" data-x>Close</button></div>
- <label${cover?" hidden":""}>Which version is this? <select>${vs.length>1?'<option value="">Choose a version</option>':""}${options}</select></label>
+ const optionsOf=()=>(vs.length>1?'<option value="">Choose a version</option>':"")+vs.map(v=>`<option value="${esc(v)}">${esc(vname(v))}${c&&RUNS[`${c.sub}|${v}`]?" /"+RUNS[`${c.sub}|${v}`]:""}</option>`).join("");
+ d.innerHTML=`<div class="bar"><b data-head>${esc(headingOf())}</b><button type="button" data-x>Close</button></div>
+ <label data-verlabel${cover||inbox?" hidden":""}>Which version is this? <select>${optionsOf()}</select></label>
  <label class="drop">Drag a photo here, or choose a file<input type="file" accept="image/*"></label>
+ ${inbox?'<div class="finder" hidden><label class="findlabel">Which card is it? <input type="search" class="findbox" placeholder="Player, card number or insert" autocomplete="off"></label><ul class="found"></ul><p class="chosen" hidden><b></b> <button type="button" data-change>Change card</button></p></div>':""}
  <div class="saved"></div>
  <p class="hint" hidden></p>
  <div class="work"><div class="stage nocrop" hidden><canvas></canvas><svg><polygon></polygon></svg>${["top left","top right","bottom right","bottom left"].map((n,i)=>`<button type="button" class="dot" data-i="${i}" aria-label="${n} corner"></button>`).join("")}</div><div class="result" hidden></div></div>
@@ -432,13 +434,22 @@ function editor(id,ver,dropped){const cover=document.querySelector(`.cover[data-
  const list=()=>{const m=cover?[]:[...(photos.get(id)||[])];q(".saved").innerHTML=m.length?`<p class="hint">Saved on this card. Change the menu to move a photo.</p>`+m.map(([v,path])=>`<span class="have"><img src="${photoUrl(path)}" alt=""><select data-from="${esc(v)}" aria-label="Version for this saved photo">${options}</select></span>`).join(""):"";
   for(const s of d.querySelectorAll("[data-from]"))s.value=s.dataset.from};
  const refresh=()=>{q("[data-del]").hidden=!saved();list();ready()};sel.onchange=refresh;refresh();
+ if(inbox){const box=q(".finder"),inp=q(".findbox"),ul=q(".found"),chosen=q(".chosen"),fl=q(".findlabel"),vl=q("[data-verlabel]");box.append(vl);q(".work").insertBefore(box,q(".work > .bar"));
+  const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const idx=[...byId].map(([k,x])=>[k,x,fold(`${x.num} ${x.p.map(p=>p.name).join(" ")} ${title(x.sub)} ${teamsOf(x)}`)]);
+  const find=()=>{const t=fold(inp.value).split(/\s+/).filter(Boolean);if(!t.length){ul.innerHTML='<li class="none">Type a player, card number or insert.</li>';return}
+   const hits=idx.filter(r=>t.every(w=>r[2].includes(w)));
+   ul.innerHTML=hits.length?hits.slice(0,40).map(([k,x])=>`<li><button type="button" data-k="${k}"><b>${esc(x.num)}</b> ${esc(x.p.map(p=>p.name).join(" / "))}<small>${esc(title(x.sub))} · ${photos.get(k)?.size||0} of ${versionsOf(x).length} photos</small></button></li>`).join("")+(hits.length>40?`<li class="none">${hits.length-40} more. Type more to narrow it.</li>`:""):'<li class="none">No card matches.</li>'};
+  const choose=k=>{setCard(k);q("[data-head]").textContent=headingOf();sel.innerHTML=optionsOf();if(vs.length===1)sel.value=vs[0];vl.hidden=false;fl.hidden=true;ul.hidden=true;chosen.hidden=false;chosen.querySelector("b").textContent=headingOf();msg("");refresh()};
+  const unchoose=()=>{setCard(null);q("[data-head]").textContent=headingOf();sel.innerHTML="";vl.hidden=true;fl.hidden=false;ul.hidden=false;chosen.hidden=true;refresh();inp.focus();find()};
+  inp.oninput=find;ul.onclick=e=>{const b=e.target.closest("[data-k]");if(b)choose(b.dataset.k)};q("[data-change]").onclick=unchoose;find()}
  q(".saved").onchange=async e=>{const from=e.target.dataset.from,to=e.target.value;if(!from||from===to)return;
   if(photos.get(id)?.has(to)){e.target.value=from;msg(vname(to)+" already has a photo. Remove that one first.");return}
   try{await api(`/rest/v1/photos?card_id=eq.${id}&version=eq.${encodeURIComponent(from)}`,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({version:to})});await loadPhotos();redraw();refresh();msg("Moved to "+vname(to)+".")}
   catch(x){e.target.value=from;msg("Not moved: "+x.message)}};
  const place=()=>{const k=cv.clientWidth/cv.width;pts.forEach(([x,y],i)=>{const h=d.querySelector(`.dot[data-i="${i}"]`);h.style.left=x*k+"px";h.style.top=y*k+"px"});q("polygon").setAttribute("points",pts.map(([x,y])=>x*k+","+y*k).join(" "))};
  const preview=()=>{if(crop){result=warp(src,pts);q(".result").replaceChildren(result);q(".result").hidden=false}else{result=src;q(".result").hidden=true}ready()};
- function show(){cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0);stage.hidden=false;q("[data-rot]").hidden=false;q("[data-crop]").hidden=!!cover;
+ function show(){cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0);stage.hidden=false;if(inbox)q(".finder").hidden=false;q("[data-rot]").hidden=false;q("[data-crop]").hidden=!!cover;
   const w=src.width,h=src.height;pts=[[w*.15,h*.12],[w*.85,h*.12],[w*.85,h*.88],[w*.15,h*.88]];place();preview()}
  q("[data-crop]").onclick=()=>{crop=!crop;stage.classList.toggle("nocrop",!crop);q("[data-crop]").setAttribute("aria-pressed",crop);q("[data-crop]").textContent=crop?"Use the whole photo":"Crop and straighten";
   q(".hint:not(.saved .hint)").hidden=!crop;q(".hint:not(.saved .hint)").textContent="Drag the four dots onto the corners of the card.";place();preview()};
@@ -453,6 +464,7 @@ function editor(id,ver,dropped){const cover=document.querySelector(`.cover[data-
  d.ondragleave=e=>{if(!d.contains(e.relatedTarget))q(".drop").classList.remove("over")};
  d.ondrop=e=>{e.preventDefault();e.stopPropagation();q(".drop").classList.remove("over");take(grab(e.dataTransfer))};
  d.onpaste=e=>{const f=e.clipboardData.files[0];if(f){e.preventDefault();load(f)}};
+ if(note)msg(note);
  if(dropped)take(dropped);
  q("[data-rot]").onclick=()=>{const t=document.createElement("canvas");t.width=src.height;t.height=src.width;const x=t.getContext("2d");x.translate(t.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);
   src.width=t.width;src.height=t.height;src.getContext("2d").drawImage(t,0,0);show()};
@@ -470,7 +482,7 @@ function editor(id,ver,dropped){const cover=document.querySelector(`.cover[data-
    const path=`${id}/${slug(v.toLowerCase())}-${Date.now()}.jpg`;
    await api("/storage/v1/object/cards/"+path,{method:"POST",headers:{"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:blob});
    await api("/rest/v1/photos?on_conflict=card_id,version",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({card_id:id,version:v,path})});
-   if(old)await removeFile(old);await loadPhotos();redraw();close()}
+   if(old)await removeFile(old);await loadPhotos();redraw();const done=headingOf();close();if(inbox)editor(null,null,null,"Saved to "+done+". Add another photo?")}
   catch(e){msg("Not saved: "+e.message);q("[data-save]").disabled=false}};
  q("[data-del]").onclick=async()=>{if(!confirm("Remove the saved photo for this version?"))return;const v=sel.value,old=saved();
   try{await api(`/rest/v1/photos?card_id=eq.${id}&version=eq.${encodeURIComponent(v)}`,{method:"DELETE"});await removeFile(old);await loadPhotos();redraw();refresh();msg("Removed.")}
@@ -478,6 +490,7 @@ function editor(id,ver,dropped){const cover=document.querySelector(`.cover[data-
 
 // a version's photo opens full size
 document.addEventListener("click",e=>{const a=e.target.closest(".vtile .art.has,.vt .art.has");if(a&&!e.target.closest("button"))window.open(a.querySelector("img").src,"_blank","noopener")});
+document.addEventListener("click",e=>{if(e.target.closest("[data-inbox]")){e.preventDefault();editor(null)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;e.preventDefault();e.stopPropagation();editor(b.dataset.add,b.dataset.ver)},true);
 
 // the admin can drop a photo straight onto a card or a version row
@@ -491,15 +504,17 @@ const dropSpot=e=>{const el=e.target.closest?.("a.card,.cardsec>.art,tr[data-ver
  const art=el.matches(".art")?el:el.querySelector(".art");return{el:art,id:art.dataset.card,ver:art.dataset.ver}};
 let over=null;
 const mark=el=>{over?.classList.remove("over");over=el;el?.classList.add("over")};
-document.addEventListener("dragover",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(t?.el||null);e.dataTransfer.dropEffect=t?"copy":"none"});
+document.addEventListener("dragover",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(t?.el||null);e.dataTransfer.dropEffect="copy"});
 document.addEventListener("dragleave",e=>{if(!e.relatedTarget)mark(null)});
-document.addEventListener("drop",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(null);if(t)editor(t.id,t.ver,grab(e.dataTransfer))});
+document.addEventListener("drop",e=>{if(!admin||!hasFile(e)||e.target.closest?.(".editor"))return;e.preventDefault();const t=dropSpot(e);mark(null);editor(t?.id||null,t?.ver,grab(e.dataTransfer))});
 
 function adminPage(){const box=$("admin"),draw=async()=>{const s=await session();
   if(!s){box.innerHTML=`<h1>Admin sign in</h1><form><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="save">Sign in</button><p class="msg" role="status"></p></form>`;
    box.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target;try{await signIn({email:f.email.value,password:f.password.value},"password");await check();draw()}catch(x){f.querySelector(".msg").textContent=x.message}};return}
-  box.innerHTML=`<h1>Admin</h1><p>Signed in as ${esc(s.email||"")}.</p><p>${admin?`Photo uploads are on. Open <a href="/">the set</a> or any player and select <b>+ Add photo</b>.`:"This account isn't set up as an admin, so uploads are off."}</p><button type="button">Sign out</button>`;
-  box.querySelector("button").onclick=()=>{store.set(null);admin=false;draw()}};draw()}
+  box.innerHTML=`<h1>Admin</h1><p>Signed in as ${esc(s.email||"")}.</p><p>${admin?`Photo uploads are on.</p><p><button type="button" class="save" data-inbox>Add a photo</button></p><p>Choose a photo, crop and straighten it, then search for the card it belongs to. You can also drop a photo anywhere on a page, or select <b>+ Add photo</b> on a card.`:"This account isn't set up as an admin, so uploads are off."}</p><p><button type="button" data-signout>Sign out</button></p>`;
+  box.querySelector("[data-signout]").onclick=()=>{store.set(null);admin=false;document.querySelector(".inbox")?.remove();draw()}};draw()}
 
 async function check(){admin=false;if(!await session())return;try{admin=await api("/rest/v1/rpc/am_i_admin",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})===true}catch{}}
-(async()=>{await Promise.all([check(),loadPhotos().catch(()=>{})]);decorate();if($("admin"))adminPage()})();
+(async()=>{await Promise.all([check(),loadPhotos().catch(()=>{})]);decorate();if($("admin"))adminPage();
+ // a button on every page for the admin: photo first, card second
+ if(admin&&!$("admin"))document.body.insertAdjacentHTML("beforeend",'<button type="button" class="inbox" data-inbox>+ Add photo</button>')})();
