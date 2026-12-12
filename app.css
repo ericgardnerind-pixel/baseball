@@ -566,3 +566,12 @@ header,.shead,.mhead,.riphead,.sethead{padding:28px 30px}
  .acct .btn{padding:8px 12px;font-size:12px}
  .hero2 .fan{max-width:200px}.hero2{padding-top:20px}
 }
+/* sets: straight links to checklist and odds */
+a.go{display:inline-block;padding:5px 12px;border:1px solid var(--line2);font-size:12px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+a.go:hover{background:var(--ink);color:var(--bg)}html.pb a.go{text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.soon{color:var(--faint);font-size:12px}
+.golinks{display:flex;gap:6px;margin:8px 0 0}.golinks .soon{display:none}
+.vt.st td{white-space:nowrap}
+.vt.st .ph{display:none}.vt.st th[scope]{white-space:normal}
+@media(max-width:640px){.vt.st{min-width:0;width:100%}.vt.st .c-sport,.vt.st .c-date,.vt.st td.pic,.vt.st thead th:first-child{display:none}.vt.st .ph{display:inline}.vt.st td,.vt.st th{padding:12px 8px}}
+.vt.st small .ph{border:0 !important;padding:0 !important;background:none !important;font:inherit;color:inherit;margin:0}
