@@ -700,3 +700,10 @@ html.pb .vtile button.own{background:#fff}html.pb .vtile button.own.on,.vtile bu
 .addph,.art .addph,.art.has .addph,.cover .addph,.slot>.addph{position:absolute!important;left:auto!important;right:6px!important;top:auto!important;bottom:6px!important;transform:none!important;font-size:10px!important;font-weight:600!important;letter-spacing:.02em;padding:3px 7px!important;line-height:1.3;background:#000000b3!important;color:#fff!important;border:0!important;border-radius:2px!important;opacity:0;transition:opacity .15s;z-index:3;text-transform:none!important}
 .art:hover .addph,.cover:hover .addph,.slot:hover .addph,.slide:hover .addph,a.card:hover .addph,.vtile:hover .addph,.addph:focus-visible{opacity:1}
 @media(hover:none){.addph,.art .addph,.cover .addph,.slot>.addph{opacity:.6}}
+
+/* editor: reuse a photo already on the site */
+.pick{margin:10px 0 4px}.pick label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.pick input{padding:10px 12px;font-size:14px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px;max-height:300px;overflow:auto}
+.picks button{display:flex;flex-direction:column;gap:3px;padding:6px;text-align:left;background:var(--surf1);border:1px solid var(--line);text-transform:none!important;font-size:12px!important;letter-spacing:0!important;color:var(--ink)}
+.picks button:hover{border-color:var(--ink)}.picks img{width:100%;aspect-ratio:5/7;object-fit:contain;background:#fff}
+.picks span{font-weight:600;line-height:1.2}.picks small{color:var(--mute);font-size:11px}.picks .hint{grid-column:1/-1}

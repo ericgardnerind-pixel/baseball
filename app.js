@@ -535,6 +535,7 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
  d.innerHTML=`<div class="bar"><b data-head>${esc(headingOf())}</b><button type="button" data-x>Close</button></div>
  <label data-verlabel${cover||inbox?" hidden":""}>Which version is this? <select>${optionsOf()}</select></label>
  <label class="drop">Drag a photo here, or choose a file<input type="file" accept="image/*"></label>
+ ${cover?`<div class="pick"><label>Or use a photo already on the site<input type="search" class="pickq" placeholder="Player, card number or insert" autocomplete="off"></label><div class="picks"></div></div>`:""}
  ${inbox?'<div class="finder" hidden><label class="findlabel">Which card is it? <input type="search" class="findbox" placeholder="Player, card number or insert" autocomplete="off"></label><ul class="found"></ul><p class="chosen" hidden><b></b> <button type="button" data-change>Change card</button></p></div>':""}
  <div class="saved"></div>
  <p class="hint" hidden></p>
@@ -596,7 +597,7 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
   h.onpointerup=h.onpointercancel=()=>{if(drag===i){drag=null;preview()}};
   h.onkeydown=e=>{const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!step)return;e.preventDefault();const n=e.shiftKey?12:3;move(i,pts[i][0]+step[0]*n,pts[i][1]+step[1]*n);preview()}}
  const close=()=>{d.close();d.remove()};q("[data-x]").onclick=close;d.oncancel=e=>{e.preventDefault();close()};
- const removeFile=p=>api("/storage/v1/object/cards/"+p,{method:"DELETE"}).catch(()=>{});
+ const removeFile=p=>{if(!p||!p.startsWith(id+"/"))return Promise.resolve();let uses=0;for(const m of photos.values())for(const x of m.values())if(x===p)uses++;return uses>1?Promise.resolve():api("/storage/v1/object/cards/"+p,{method:"DELETE"}).catch(()=>{})};
  q("[data-save]").onclick=async()=>{const v=sel.value,old=saved();q("[data-save]").disabled=true;msg("Saving…");
   try{const blob=await new Promise(r=>result.toBlob(r,"image/jpeg",.88));
    const path=`${id}/${slug(v.toLowerCase())}-${Date.now()}.jpg`;
@@ -606,7 +607,17 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
   catch(e){msg("Not saved: "+e.message);q("[data-save]").disabled=false}};
  q("[data-del]").onclick=async()=>{if(!confirm("Remove the saved photo for this version?"))return;const v=sel.value,old=saved();
   try{await api(`/rest/v1/photos?card_id=eq.${id}&version=eq.${encodeURIComponent(v)}`,{method:"DELETE"});await removeFile(old);await loadPhotos();redraw();refresh();msg("Removed.")}
-  catch(e){msg("Not removed: "+e.message)}}}
+  catch(e){msg("Not removed: "+e.message)}}
+ // a cover or photo spot can reuse a card photo that is already uploaded
+ if(cover){const pq=q(".pickq"),box=q(".picks"),all=[];
+  for(const [cid,m] of photos)if(byId.has(cid))for(const [v,path] of m){const x=byId.get(cid);all.push({cid,v,path,x,t:fold(`${x.num} ${x.p.map(p=>p.name).join(" ")} ${title(x.sub)} ${vname(v)}`)})}
+  const show=()=>{const w=fold(pq.value).split(/\s+/).filter(Boolean),hits=all.filter(r=>w.every(k=>r.t.includes(k)));
+   box.innerHTML=!all.length?'<p class="hint">No card photos uploaded yet.</p>':hits.length?hits.slice(0,24).map((r,i)=>`<button type="button" data-pick="${all.indexOf(r)}"><img src="${photoUrl(r.path)}" alt="" loading="lazy"><span>${esc(r.x.p.map(p=>p.name).join(" / "))}</span><small>${esc(r.x.num)} · ${esc(vname(r.v))}</small></button>`).join("")+(hits.length>24?`<p class="hint">${hits.length-24} more. Type more to narrow it.</p>`:""):'<p class="hint">No photo matches.</p>'};
+  pq.value=cover.dataset.slot&&cover.dataset.name?cover.dataset.name:"";show();if(!box.querySelector("[data-pick]")){pq.value="";show()}
+  pq.oninput=show;
+  box.onclick=async e=>{const b=e.target.closest("[data-pick]");if(!b)return;const r=all[+b.dataset.pick],old=photos.get(id)?.get("COVER");msg("Saving…");
+   try{await api("/rest/v1/photos?on_conflict=card_id,version",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({card_id:id,version:"COVER",path:r.path})});
+    if(old&&old!==r.path)await removeFile(old);await loadPhotos();redraw();close()}catch(x){msg("Not saved: "+x.message)}}}}
 
 // a version's photo opens full size
 document.addEventListener("click",e=>{const a=e.target.closest(".vtile .art.has,.vt .art.has");if(a&&!e.target.closest("button"))window.open(a.querySelector("img").src,"_blank","noopener")});
