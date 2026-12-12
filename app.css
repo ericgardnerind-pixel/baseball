@@ -811,3 +811,15 @@ html.pb span.head.slot,html.pb span.head.slot .slotimg,html.pb span.head.slot>.a
 .cardpop .popwho>span{display:flex;flex-direction:column;gap:3px}
 .cardpop .popbody{display:block!important;padding:16px 22px}
 @media(max-width:700px){.cardpop .popbody{padding:10px 12px}.cardpop .popwho .head.big{width:44px;height:44px}.cardpop .popwho .head.big i{font-size:15px}}
+/* pop-up table: condensed rows */
+.vt.pv td,.vt.pv tbody th{padding:5px 8px!important;font-size:13px;line-height:1.25}
+.vt.pv thead th{padding:8px 8px!important}
+.vt.pv td.pic{width:26px;padding-right:0!important}.vt.pv td.pic .art{width:22px;border-radius:2px}
+.vt.pv td.pic .art i,.vt.pv td.pic .art u,.vt.pv td.pic .art .which,.vt.pv td.pic .art em{display:none}
+.vt.pv tbody th[scope]{white-space:nowrap}
+.vt.pv .rb{font-size:11px;padding:1px 7px}
+.vt.pv td.buy a{padding:3px 8px!important;font-size:10px!important}
+.vt.pv tr.grp th{padding:8px 8px 6px!important;font-size:12px}
+.vt.pv .some{display:inline;margin-left:6px;font-size:11px}
+@media(max-width:700px){.vt.pv tbody th[scope]{white-space:normal}}
+.vt.pv td.pic .art{width:18px}.vt.pv td,.vt.pv tbody th{padding-top:4px!important;padding-bottom:4px!important}
