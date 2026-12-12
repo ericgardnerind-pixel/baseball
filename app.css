@@ -804,3 +804,10 @@ dialog.cardpop:not([open]){display:none}
 #p-checklist .vt.ct .rb{font-size:12px;padding:2px 8px}
 #p-checklist .tcount b{font-size:16px}
 html.pb span.head.slot,html.pb span.head.slot .slotimg,html.pb span.head.slot>.addph{border-radius:50%!important}
+
+/* pop-up: headshot beside the name, table full width */
+.cardpop .popwho{display:flex;align-items:center;gap:14px}
+.cardpop .popwho .head.big{width:56px;height:56px;margin:0}
+.cardpop .popwho>span{display:flex;flex-direction:column;gap:3px}
+.cardpop .popbody{display:block!important;padding:16px 22px}
+@media(max-width:700px){.cardpop .popbody{padding:10px 12px}.cardpop .popwho .head.big{width:44px;height:44px}.cardpop .popwho .head.big i{font-size:15px}}
