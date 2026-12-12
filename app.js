@@ -341,8 +341,8 @@ const CHASE=[["MLB Debut Patch Autographs","197 cards, each 1 of 1","≈1 in 1,3
 const infoList=(cls,heads,rows)=>savedView()==="table"?table("info "+cls,heads,rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")):`<ul class="facts">${rows.map(r=>`<li><b>${r[0]}</b><dl>${r.slice(1).map((x,i)=>`<div><dt>${heads[i+1]}</dt><dd>${x}</dd></div>`).join("")}</dl></li>`).join("")}</ul>`;
 // one page per set: a standing header, then a switcher between Overview, Checklist, Parallels and odds, Big pulls
 const SET_PATH="/sets/2026-topps-chrome-update-series/";
-const PANELS=[["overview","Overview"],["checklist","Checklist"],["odds","Parallels and odds"],["pulls","Big pulls"]];
-const panelOf=h=>/^#(checklist|parallels$|parallel=|subset=)/.test(h)?"checklist":/^#odds/.test(h)?"odds":/^#(pulls|chase)/.test(h)?"pulls":"overview";
+const PANELS=[["overview","Overview"],["checklist","Checklist"],["odds","Parallels and odds"]];
+const panelOf=h=>/^#(checklist|parallels$|parallel=|subset=)/.test(h)?"checklist":/^#odds/.test(h)?"odds":"overview";
 const switcher=(on,here)=>`<nav class="jump setnav" aria-label="This set">${here?`<a class="setname" href="${SET_PATH}">${esc(here)}</a>`:""}${PANELS.map(([k,n])=>`<a href="${here?SET_PATH:""}#${k}"${k===on?' aria-current="page"':""}>${n}</a>`).join("")}</nav>`;
 function setInfoPage(){viewDefault="table";
  const box=$("setbody"),n=t=>cards.filter(c=>c.type===t).length,base=cards.filter(c=>c.sub==="BASE CARDS");
@@ -371,7 +371,7 @@ function setInfoPage(){viewDefault="table";
   <div class="stats" id="stats" hidden></div><nav id="tabs"></nav>
   <div class="tools"><input type="search" id="q" placeholder="Find a player, team, insert or card number" aria-label="Search cards"><select id="sub" aria-label="Subset"></select><select id="team" aria-label="Team"></select><label><input type="checkbox" id="rc"> Rookies only</label></div>
   <div id="count"></div><main id="out"></main>`;
- box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds],["pulls",pulls]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
+ box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
  let now="";
  function show(){const h=location.hash,k=panelOf(h);
   $("switch").innerHTML=switcher(k);
