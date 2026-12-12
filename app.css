@@ -894,3 +894,11 @@ select::-ms-expand{display:none}
 #switch.menubar{margin-top:-20px;margin-bottom:26px}
 @media(max-width:760px){#switch.menubar{margin-top:-20px;margin-bottom:18px}#switch.menubar .setnav{padding:0;gap:0}#switch.menubar .setnav a{flex:1 1 auto;text-align:center;padding:12px 6px 10px;font-size:11px;letter-spacing:.03em}}
 @media(max-width:760px){html #switch.menubar .setnav a,html.pb #switch.menubar .setnav a{flex:1 1 auto;text-align:center;padding:12px 4px 10px;font-size:11px;letter-spacing:.02em}}
+/* phones: overview and odds tables scroll sideways instead of squeezing */
+@media (max-width:640px){
+ #p-overview .scroll,#p-odds .scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+ #p-overview .scroll>table,#p-odds .scroll>table{min-width:640px}
+ #p-overview .scroll thead th,#p-odds .scroll thead th{white-space:nowrap;word-break:normal;letter-spacing:.04em}
+ #p-overview .scroll td,#p-overview .scroll tbody th{word-break:normal;overflow-wrap:normal}
+}
+@media (max-width:640px){#p-overview table.boxes tbody td:first-child,#p-overview table.boxes tbody th:first-child{white-space:nowrap}#p-odds .scroll tbody th,#p-odds .scroll tbody td:first-child{min-width:130px}}
