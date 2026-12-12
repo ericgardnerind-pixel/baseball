@@ -109,7 +109,7 @@ function art(c){const t=[...new Set(c.p.map(p=>p.team))],[a,b]=t.length>1?[TEAM[
  return `<span class="art" data-card="${cardId(c)}" style="--a:${a||"#2f8cff"};--b:${b||"#2f8cff"}" aria-hidden="true"><i>${c.num}</i>${c.rc?"<em>RC</em>":""}<u>${esc(c.p.map(p=>p.name.split(" ").slice(1).join(" ")||p.name).join(" / "))}</u></span>`}
 const KIND={"Base":"Base","Inserts":"Insert","Autographs":"Auto","Autograph relics":"Auto relic"};
 function tile(c,ver){const nv=versionsOf(c).length,names=c.p.map(p=>p.name).join(" / "),vr=c.type==="Base"?(vars[c.set+c.num]||[]).length:0;
- return `<a class="card" href="${cardUrl(c)}" title="${esc(names)}">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${ver?(RUNS[`${c.sub}|${ver}`]?"/"+RUNS[`${c.sub}|${ver}`]:"&nbsp;"):plural(nv,"variation")}</span></a>`}
+ return `<a class="card" data-pop="${cardId(c)}"${ver?` data-popver="${esc(ver)}"`:""} href="${cardUrl(c)}" title="${esc(names)}">${ver?art(c).replace("data-card=",`data-ver="${esc(ver)}" data-card=`):art(c)}<span class="row"><span class="name">${esc(names)}</span></span><span class="pills"><span class="pill k${TABS.indexOf(c.type)}">${KIND[c.type]}</span>${c.rc?'<span class="pill rc">Rookie</span>':""}${vr?`<span class="pill var">+${vr} photo</span>`:""}</span><span class="team">${esc(teamsOf(c))}</span><span class="nv">${ver?(RUNS[`${c.sub}|${ver}`]?"/"+RUNS[`${c.sub}|${ver}`]:"&nbsp;"):plural(nv,"variation")}</span></a>`}
 
 // search finds insert and autograph sets by name as well as players
 const subUrl=sub=>`${SET_PATH}#subset=${slug(sub.toLowerCase())}`;
@@ -337,7 +337,7 @@ function subsetPage(sub){viewDefault="table";const all=cards.filter(c=>c.sub===s
  <h3 class="vhead">Variations and print runs</h3><div class="vchips">${kinds.map(({v,r})=>`<span>${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}<b>${r?"/"+r:est(all[0],v)?"≈"+est(all[0],v):""}</b></span>`).join("")}</div>${vs.some(v=>est(all[0],v))?'<p class="estnote">≈ is an estimated number of copies of each card, worked out from pack odds.</p>':""}</header>
  <div class="tools"><input type="search" id="q" placeholder="Find a player, team or card number" aria-label="Search cards">
  <select id="team" aria-label="Team"><option value="">All teams</option>${teams.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
- <label><input type="checkbox" id="rc"> Rookies only</label></div><div id="count"></div><div id="out"></div>`;
+ <label><input type="checkbox" id="rc"> RC Only</label></div><div id="count"></div><div id="out"></div>`;
  function draw(){const q=fold($("q").value.trim()),tm=$("team").value,rc=$("rc").checked;
   const list=all.filter(c=>(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
   $("count").textContent=plural(list.length,"card")+", in card number order";
@@ -383,7 +383,7 @@ function setInfoPage(){viewDefault="table";
   <div class="chase">${CHASE.map(([c,r,how])=>`<article><h3>${esc(c)}</h3><p>${esc(r)}</p><b>${big(how)}</b></article>`).join("")}</div>
   <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p></section>`;
  const checklist=`<div class="stats" id="stats" hidden></div><nav id="tabs"></nav>
-  <div class="tools"><input type="search" id="q" placeholder="Find a player, team, insert or card number" aria-label="Search cards"><select id="sub" aria-label="Subset"></select><select id="team" aria-label="Team"></select><label><input type="checkbox" id="rc"> Rookies only</label></div>
+  <div class="tools"><input type="search" id="q" placeholder="Find a player, team, insert or card number" aria-label="Search cards"><select id="sub" aria-label="Subset"></select><select id="team" aria-label="Team"></select><label><input type="checkbox" id="rc"> RC Only</label></div>
   <div id="count"></div><main id="out"></main>`;
  box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
  let now="";
@@ -917,5 +917,5 @@ function cardPop(id,ver){const c=byId.get(id);if(!c)return;const vs=versionsOf(c
  document.body.append(d);const close=()=>{d.close();d.remove()};d.querySelector("[data-x]").onclick=close;
  d.addEventListener("click",e=>{if(e.target===d)close()});d.addEventListener("close",()=>d.remove());d.showModal();
  const hl=d.querySelector("tr.hl");if(hl)hl.scrollIntoView({block:"center"})}
-document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-pop]");if(!tr||e.target.closest(".buy,button,.addph,input,select"))return;
+document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-pop],a.card[data-pop]");if(!tr||e.target.closest(".buy,button,.addph,input,select"))return;
  if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();cardPop(tr.dataset.pop,tr.dataset.popver||null)});
