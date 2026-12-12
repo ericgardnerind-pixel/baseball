@@ -346,7 +346,7 @@ const panelOf=h=>/^#(checklist|parallels$|parallel=|subset=)/.test(h)?"checklist
 const switcher=(on,here)=>`<nav class="jump setnav" aria-label="This set">${here?`<a class="setname" href="${SET_PATH}">${esc(here)}</a>`:""}${PANELS.map(([k,n])=>`<a href="${here?SET_PATH:""}#${k}"${k===on?' aria-current="page"':""}>${n}</a>`).join("")}</nav>`;
 function setInfoPage(){viewDefault="table";
  const box=$("setbody"),n=t=>cards.filter(c=>c.type===t).length,base=cards.filter(c=>c.sub==="BASE CARDS");
- $("setstats").innerHTML=[["Base cards",base.length],["Base rookies",base.filter(c=>c.rc).length],["Players",players.size],["Inserts",n("Inserts")],["Autographs",n("Autographs")+n("Autograph relics")],["Box types",BOXES.length]].map(([l,v])=>`<div><span>${l}</span><b>${v.toLocaleString("en-US")}</b></div>`).join("");
+ ($("setstats")||{}).innerHTML=[["Base cards",base.length],["Base rookies",base.filter(c=>c.rc).length],["Players",players.size],["Inserts",n("Inserts")],["Autographs",n("Autographs")+n("Autograph relics")],["Box types",BOXES.length]].map(([l,v])=>`<div><span>${l}</span><b>${v.toLocaleString("en-US")}</b></div>`).join("");
  const subsOf=type=>[...new Set(cards.filter(c=>c.type===type).map(c=>c.sub))].sort((a,b)=>title(a).localeCompare(title(b))).map(s=>[s,cards.filter(c=>c.sub===s).length]);
  const big=v=>esc(v).replace(/^≈/,'<i>≈</i>');
  const overview=`<section class="info" id="boxes"><h2>Which box?</h2><p class="lede">Five ways to open this set. Each has its own exclusive parallels.</p>
