@@ -634,7 +634,14 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
     if(old&&old!==r.path)await removeFile(old);await loadPhotos();redraw();close()}catch(x){msg("Not saved: "+x.message)}}}}
 
 // a version's photo opens full size
-document.addEventListener("click",e=>{const a=e.target.closest(".vtile .art.has,.vt .art.has");if(a&&!e.target.closest("button"))window.open(a.querySelector("img").src,"_blank","noopener")});
+// tap a photo in a table or grid to see it bigger right there; tap again to close
+document.addEventListener("click",e=>{const a=e.target.closest(".vtile .art.has,.vt .art.has");if(!a||e.target.closest("button"))return;
+ e.preventDefault();e.stopPropagation();const img=a.querySelector("img");if(!img)return;
+ const tile=a.closest(".vtile");if(tile){tile.classList.toggle("zoom");return}
+ const tr=a.closest("tr"),next=tr.nextElementSibling;if(next&&next.classList.contains("zoomrow")){next.remove();tr.classList.remove("zoomed");return}
+ const n=[...tr.children].reduce((k,c)=>k+(c.colSpan||1),0),z=document.createElement("tr");z.className="zoomrow";
+ z.innerHTML=`<td colspan="${n}"><button type="button" class="zoomimg" aria-label="Close the larger photo"><img src="${img.src}" alt="${esc(img.alt||"")}"></button></td>`;
+ tr.after(z);tr.classList.add("zoomed");z.querySelector("button").onclick=ev=>{ev.stopPropagation();z.remove();tr.classList.remove("zoomed")}},true);
 document.addEventListener("click",e=>{if(e.target.closest("[data-inbox]")){e.preventDefault();editor(null)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;e.preventDefault();e.stopPropagation();editor(b.dataset.add,b.dataset.ver)},true);
 

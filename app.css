@@ -823,3 +823,12 @@ html.pb span.head.slot,html.pb span.head.slot .slotimg,html.pb span.head.slot>.a
 .vt.pv .some{display:inline;margin-left:6px;font-size:11px}
 @media(max-width:700px){.vt.pv tbody th[scope]{white-space:normal}}
 .vt.pv td.pic .art{width:18px}.vt.pv td,.vt.pv tbody th{padding-top:4px!important;padding-bottom:4px!important}
+
+/* photo zoom inside tables and grids */
+.vt .art.has{cursor:zoom-in}
+tr.zoomrow td{padding:10px!important;background:var(--surf1);text-align:center}
+.zoomimg{all:unset;cursor:zoom-out;display:inline-block}
+.zoomimg img{display:block;max-width:min(100%,420px);max-height:70vh;width:auto;height:auto;margin:0 auto;box-shadow:0 8px 24px #0003}
+.vtile.zoom{grid-column:1/-1}.vtile.zoom .art{width:min(100%,360px);margin:0 auto;cursor:zoom-out}
+.cardpop tr.zoomrow td{position:static}
+tr.zoomrow td{text-align:center!important}.cardpop .zoomimg img{max-height:55vh}
