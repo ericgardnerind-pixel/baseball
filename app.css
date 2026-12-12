@@ -634,3 +634,24 @@ html.pb .setnav a[aria-current]{background:#000;color:#fff}
 .back{margin:14px 0 0;font-size:13px}
 .vt.ct.cl td.odds1{font-size:13px}.vt.ct.cl td.odds1 small{display:block;color:var(--mute);font-size:11px}
 @media(max-width:640px){.setnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.setnav a{flex:none}.boxstrip li{flex:1 1 40%}}
+
+/* set page header: a light hero, then the numbers as their own band */
+.sethero{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:40px;align-items:center;margin:26px 0 8px;padding:0;background:none;color:var(--ink);border-radius:0}
+.sethero .stage{position:relative;border-radius:24px;padding:26px;background:radial-gradient(110% 80% at 0% 0%,rgba(142,31,47,.2),transparent 58%),radial-gradient(90% 80% at 100% 8%,rgba(30,107,69,.17),transparent 60%),radial-gradient(110% 90% at 100% 100%,rgba(31,74,138,.22),transparent 58%),radial-gradient(80% 70% at 0% 100%,rgba(76,42,115,.18),transparent 60%),var(--surf1)}
+.sethero .cover{margin:0;border-radius:12px;background:var(--surf2);box-shadow:0 22px 40px -20px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.14)}
+.sethero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0}
+.sethero h1{font-size:clamp(28px,4.4vw,48px);line-height:1.04;letter-spacing:-.03em;margin:8px 0 10px;color:var(--ink)}
+.sethero .rel{color:var(--mute);margin:0 0 16px}
+.spectrum{display:block;height:5px;width:132px;border-radius:3px;background:linear-gradient(90deg,#8e1f2f 0 20%,#a8541c 20% 40%,#1e6b45 40% 60%,#1f4a8a 60% 80%,#4c2a73 80%)}
+.sethero .blurb{font-size:17px;line-height:1.45;max-width:30em;margin:16px 0 0;color:var(--ink2)}
+.sethero .more{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 0}
+.sethero .more a{padding:9px 18px;border:1px solid var(--line2);border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink)}
+.sethero .more a:first-child{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html.pb .sethero .more a{text-transform:uppercase;font-size:11px;letter-spacing:.05em}html.pb .sethero .more a:first-child{background:#000;color:#fff}
+.glance{margin:22px 0 4px}.glance h2{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.glance .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:0;border:1px solid var(--line2);border-radius:18px;overflow:hidden}
+.glance .stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:16px 18px;border-left:1px solid var(--line)}
+.glance .stats div:first-child{border-left:0}
+.glance .stats b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+.glance .stats span{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+@media(max-width:760px){.sethero{grid-template-columns:1fr;gap:22px}.sethero .stage{max-width:240px;padding:20px}.glance .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.glance .stats div{border-left:0;border-top:1px solid var(--line)}.glance .stats div:nth-child(even){border-left:1px solid var(--line)}.glance .stats div:nth-child(-n+2){border-top:0}}
