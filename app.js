@@ -376,12 +376,7 @@ function setInfoPage(){viewDefault="table";
  const FM=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Day Issue"],bl=(SETS[0].versions["BASE CARDS"]||[]).map(([nm,o])=>({n:nm,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
  const fmts=FM.filter(f=>bl.some(v=>v.o[f])),runOf=nm=>{const r=RUNS[`BASE CARDS|${nm}`],e=EST[`BASE CARDS|${nm}`];return r?(bg=>bg?`<span class="rb vc" style="background:${bg};color:${inkOn(bg)}">/${r}</span>`:`<span class="rb plain">/${r}</span>`)(badgeColor(nm)):e?`<span class="est">≈${esc(e)}</span>`:"–"};
  const oddsTable=table("odds",["Parallel","Print run",...fmts],bl.map(v=>`<tr><th scope="row">${esc(label(v.n))}</th><td class="n">${runOf(v.n)}</td>${fmts.map(f=>`<td>${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}</tr>`).join(""));
- const odds=`<section class="info" id="ladder"><h2>Base card parallels</h2><p class="lede">Every base card comes in these finishes. Numbered colors run from the most common down to 1 of 1.</p>
-  <ul class="ladder">${FINISH_INFO.map(([fin,where,num,copies])=>`<li><div class="fin"><b>${esc(fin)}</b><span class="where">${where.split(/ and |, /).map(w=>`<em>${esc(w)}</em>`).join("")}</span></div>
-   <div class="num">${num==="None"?'<span class="mute">Not numbered</span>':esc(num)}</div><div class="cp">${copies==="None"?"":`<b>${big(copies)}</b><span>copies each</span>`}</div></li>`).join("")}</ul>
-  <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby.</p></section>
- <section class="info" id="baseodds"><div class="h2row"><h2>Base card pack odds</h2><a class="btn primary" href="#parallels">Every parallel in the set</a></div>
-  <p class="lede">One in this many packs, by box. Inserts and autographs list their own variations in the Checklist tab.</p>${oddsTable}</section>`;
+ const odds=`<div class="tools otools"><select id="osub" aria-label="Subset"></select></div><div id="oout"></div>`;
  const pulls=`<section class="info" id="chase"><h2>The big pulls</h2>
   <div class="chase">${CHASE.map(([c,r,how])=>`<article><h3>${esc(c)}</h3><p>${esc(r)}</p><b>${big(how)}</b></article>`).join("")}</div>
   <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p></section>`;
@@ -391,6 +386,16 @@ function setInfoPage(){viewDefault="table";
  box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
  // the section buttons sit in a column beside the set photo
  {const sh=document.querySelector(".sethero");if(sh){sh.before($("switch"));$("switch").classList.add("menubar")}}
+ // parallels and odds: pick a subset, every variation grouped by style with odds for each box
+ {const V=SETS[0].versions,firstOf=sb=>cards.find(c=>c.sub===sb),TYPES=["Base","Inserts","Autographs","Autograph relics"];
+  const subs=Object.keys(V).filter(sb=>firstOf(sb)&&versionsOf(firstOf(sb)).length>1);
+  const sel=$("osub");sel.innerHTML=TYPES.map(t=>{const l=subs.filter(sb=>firstOf(sb).type===t).sort((x,y)=>x==="BASE CARDS"?-1:y==="BASE CARDS"?1:x.localeCompare(y));return l.length?`<optgroup label="${t}">${l.map(sb=>`<option value="${esc(sb)}">${esc(title(sb))} (${versionsOf(firstOf(sb)).length})</option>`).join("")}</optgroup>`:""}).join("");
+  const draw=()=>{const sb=sel.value,c=firstOf(sb);if(!c)return;const groups=versionGroups(c),all=groups.flatMap(g=>g.list);
+   const fm=FM.filter(f=>all.some(x=>x.v.o&&x.v.o[f])),cols=2+fm.length;
+   $("oout").innerHTML=`<div class="tcount"><b>${esc(title(sb))}</b><span>${plural(all.length,"variation")}</span></div><div class="scroll"><table class="vt ct od"><thead><tr><th>Variation</th><th>Print run</th>${fm.map(f=>`<th>${esc(f)}</th>`).join("")}</tr></thead>${groups.map(g=>`<tbody>${g.f?`<tr class="grp"><th colspan="${cols}"><span class="gh">${groupHead(c,g)}</span></th></tr>`:""}${g.list.map(({v,name})=>`<tr><th scope="row">${esc(name)}</th><td class="n">${runBadge(c,v)}</td>${fm.map(f=>`<td class="o">${v.o&&v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}</tr>`).join("")}</tbody>`).join("")}</table></div>`};
+  const fromHash=()=>{const m=location.hash.match(/^#odds=(.+)$/),want=m&&subs.find(sb=>slug(sb.toLowerCase())===m[1]);sel.value=want||"BASE CARDS";draw()};
+  sel.onchange=()=>{history.replaceState(null,"",`#odds=${slug(sel.value.toLowerCase())}`);draw()};
+  addEventListener("hashchange",()=>{if(/^#odds/.test(location.hash))fromHash()});fromHash()}
  let now="";
  function show(){const h=location.hash,k=panelOf(h);
   $("switch").innerHTML=switcher(k);

@@ -902,3 +902,18 @@ select::-ms-expand{display:none}
  #p-overview .scroll td,#p-overview .scroll tbody th{word-break:normal;overflow-wrap:normal}
 }
 @media (max-width:640px){#p-overview table.boxes tbody td:first-child,#p-overview table.boxes tbody th:first-child{white-space:nowrap}#p-odds .scroll tbody th,#p-odds .scroll tbody td:first-child{min-width:130px}}
+/* parallels and odds: same look as the checklist */
+#p-odds .otools{margin:4px 0 18px}
+#p-odds .otools #osub{flex:0 1 360px;font-weight:600;border-color:var(--ink)}
+#p-odds .tcount{display:flex;align-items:baseline;gap:12px;margin:0 0 10px}#p-odds .tcount b{font-size:16px}#p-odds .tcount span{color:var(--mute);font-size:13px}
+#p-odds .vt.ct.od{width:100%;border-collapse:separate;border-spacing:0}
+#p-odds .vt.ct.od td,#p-odds .vt.ct.od tbody th{padding:8px 12px!important;font-size:13px;border-bottom:1px solid var(--line);vertical-align:middle}
+#p-odds .vt.ct.od tbody th[scope]{font-weight:600;white-space:nowrap}
+#p-odds .vt.ct.od thead th{padding:11px 12px!important;white-space:nowrap}
+#p-odds .vt.ct.od td.o{font-variant-numeric:tabular-nums;white-space:nowrap}
+#p-odds .vt.ct.od .rb{font-size:12px;padding:2px 8px;white-space:nowrap}
+#p-odds .vt.ct.od tr.grp th{background:var(--surf1,#f4f4f4);color:var(--ink);padding:10px 12px 7px!important;font-size:12px;text-align:left;letter-spacing:0;text-transform:none}
+#p-odds .vt.ct.od tr.grp th b{margin-right:8px}#p-odds .vt.ct.od tr.grp th .n,#p-odds .vt.ct.od tr.grp th .low{color:var(--mute);font-weight:500;margin-right:8px}
+@media(min-width:761px){#p-odds .scroll:has(.vt.ct.od){overflow:visible;border-radius:0}#p-odds .vt.ct.od{overflow:visible}#p-odds .vt.ct.od thead th{position:sticky;top:0;z-index:5}}
+@media(max-width:640px){#p-odds .otools #osub{flex:1 1 100%}#p-odds .vt.ct.od tbody th[scope]{position:sticky;left:0;z-index:1;background:var(--panel,#fff);box-shadow:inset -1px 0 0 var(--line)}#p-odds .vt.ct.od tr.grp th .gh{position:sticky;left:12px}}
+#p-odds .otools{margin-top:28px!important}
