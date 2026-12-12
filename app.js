@@ -302,9 +302,9 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
 function subsetPage(sub){const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$("page"),name=title(sub),set=all[0].set;
  const teams=[...new Set(all.flatMap(c=>c.p.map(p=>p.team)))].sort(),vs=versionsOf(all[0]);
  const kinds=vs.map(v=>({v,r:run(all[0],v)}));
- box.innerHTML=`<header><h1>${esc(name)}</h1><p>${all[0].type} · ${esc(set)}</p>
+ box.innerHTML=`<header class="shead"><p class="eyebrow">${esc(all[0].type)} · ${esc(set)}</p><h1>${esc(name)}</h1>
  <div class="stats">${[["Cards",all.length],["Rookies",all.filter(c=>c.rc).length],["Versions of each",vs.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
- <p class="vline">${kinds.map(({v,r})=>`${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}${r?" /"+r:est(all[0],v)?" ≈"+est(all[0],v):""}`).join(" · ")}</p>${vs.some(v=>est(all[0],v))?'<p class="estnote">≈ is an estimated number of copies of each card, worked out from pack odds.</p>':""}</header>
+ <h3 class="vhead">Versions and print runs</h3><div class="vchips">${kinds.map(({v,r})=>`<span>${esc(!v.n?"Base":v.n==="BASE"?"Base":label(v.n))}<b>${r?"/"+r:est(all[0],v)?"≈"+est(all[0],v):""}</b></span>`).join("")}</div>${vs.some(v=>est(all[0],v))?'<p class="estnote">≈ is an estimated number of copies of each card, worked out from pack odds.</p>':""}</header>
  <div class="tools"><input type="search" id="q" placeholder="Find a player, team or card number" aria-label="Search cards">
  <select id="team" aria-label="Team"><option value="">All teams</option>${teams.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
  <label><input type="checkbox" id="rc"> Rookies only</label></div><div id="count"></div><div id="out"></div>`;
