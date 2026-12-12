@@ -924,3 +924,6 @@ function cardPop(id,ver){const c=byId.get(id);if(!c)return;const vs=versionsOf(c
  const hl=d.querySelector("tr.hl");if(hl)hl.scrollIntoView({block:"center"})}
 document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-pop],a.card[data-pop]");if(!tr||e.target.closest(".buy,button,.addph,input,select"))return;
  if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();cardPop(tr.dataset.pop,tr.dataset.popver||null)});
+
+/* card/table switcher sits on the count line, right above the table */
+(()=>{const seat=()=>{document.querySelectorAll(".viewbar:not(.seated)").forEach(v=>{const p=v.parentElement;if(!p)return;const c=[...p.querySelectorAll(".tcount")].find(t=>v.compareDocumentPosition(t)&4);let row=c;if(!row){const h=[...p.children].find(e=>e!==v&&/^H2$/.test(e.tagName));if(!h)return;row=h}row.classList.add("vbrow");row.append(v);v.classList.add("seated")})};new MutationObserver(seat).observe(document.documentElement,{childList:true,subtree:true});seat()})();
