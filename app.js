@@ -390,7 +390,7 @@ function setInfoPage(){viewDefault="table";
   <div id="count"></div><main id="out"></main>`;
  box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
  // the section buttons sit in a column beside the set photo
- {const st=document.querySelector(".sethero .stage");if(st)st.after($("switch"))}
+ {const sh=document.querySelector(".sethero");if(sh){sh.before($("switch"));$("switch").classList.add("menubar")}}
  let now="";
  function show(){const h=location.hash,k=panelOf(h);
   $("switch").innerHTML=switcher(k);
