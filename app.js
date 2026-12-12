@@ -247,7 +247,13 @@ const saveView=v=>{viewNow=v;try{localStorage.setItem("ri-view",v)}catch{}};
 const viewbar=()=>`<div class="viewbar" role="group" aria-label="Show as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="${savedView()===k}">${n}</button>`).join("")}</div>`;
 const table=(cls,heads,body)=>`<div class="scroll"><table class="vt ct ${cls}"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
 const scar=n=>n<=5?"hot":n<=25?"warm":n<=99?"cool":"plain";
-const runBadge=(c,v)=>{const r=run(c,v),t=runText(c,v,"–");return r?`<span class="rb ${scar(r)}">${t}</span>`:t==="–"?"–":`<span class="rb est">${t}</span>`};
+// a numbered badge takes the color of its variation: /10 black, /25 orange, /50 gold
+const BADGE={...COLORS,BLACK:"#111",WHITE:"#f2f2f2",CYAN:"#1fb6e8",MAGENTA:"#d6338a","ROSE GOLD":"#d9a08b",SILVER:"#b8bcc2",FROZENFRACTOR:"#bfe6f5",SUPERFRACTOR:"linear-gradient(135deg,#8a6a12,#f6d365 45%,#b8860b)","TIE-DYE":"linear-gradient(135deg,#d8373f,#f4d21f,#2fae5a,#3b7bea,#8b52d1)","TYE-DIE":"linear-gradient(135deg,#d8373f,#f4d21f,#2fae5a,#3b7bea,#8b52d1)","MOLTEN MERCURY":"linear-gradient(135deg,#8d9399,#e9ecef 50%,#8d9399)"};
+const BKEYS=Object.keys(BADGE).sort((a,b)=>b.length-a.length);
+const badgeColor=n=>{n=(n||"").toUpperCase();const k=BKEYS.find(k=>new RegExp(`(^|[^A-Z])${k}([^A-Z]|$)`).test(n));return k?BADGE[k]:null};
+const inkOn=bg=>{if(bg.startsWith("linear"))return /8a6a12|8d9399/.test(bg)?"#111":"#fff";const h=bg.replace("#",""),f=h.length===3?h.split("").map(x=>x+x).join(""):h,[r,g,b]=[0,2,4].map(i=>parseInt(f.slice(i,i+2),16));return(r*299+g*587+b*114)/1000>150?"#111":"#fff"};
+const runBadge=(c,v)=>{const r=run(c,v),t=runText(c,v,"–");if(!r)return t==="–"?"–":`<span class="rb est">${t}</span>`;
+ const bg=badgeColor(v.n);return bg?`<span class="rb vc" style="background:${bg};color:${inkOn(bg)}">${t}</span>`:`<span class="rb plain">${t}</span>`};
 const rcTag=c=>c.rc?' <span class="tag rc">RC</span>':"";
 // what a card comes in: how many versions, the scarcest run, and the easiest parallel to pull
 function cardFacts(c){const vs=versionsOf(c),pars=vs.filter(v=>v.n&&v.n!=="BASE"),runs=pars.map(v=>run(c,v)).filter(Boolean),
@@ -362,7 +368,7 @@ function setInfoPage(){viewDefault="table";
  <section class="info" id="inserts"><div class="h2row"><h2>Top Chases</h2><span class="carnav"><button type="button" data-car="-1" aria-label="Previous">←</button><button type="button" data-car="1" aria-label="Next">→</button></span></div><ul class="carousel">${feat}</ul></section>`;
  // base card odds by box, straight from the version list
  const FM=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Day Issue"],bl=(SETS[0].versions["BASE CARDS"]||[]).map(([nm,o])=>({n:nm,o,best:Math.min(...Object.values(o).map(odd))})).sort((a,b)=>a.best-b.best);
- const fmts=FM.filter(f=>bl.some(v=>v.o[f])),runOf=nm=>{const r=RUNS[`BASE CARDS|${nm}`],e=EST[`BASE CARDS|${nm}`];return r?`<span class="rb ${scar(r)}">/${r}</span>`:e?`<span class="est">≈${esc(e)}</span>`:"–"};
+ const fmts=FM.filter(f=>bl.some(v=>v.o[f])),runOf=nm=>{const r=RUNS[`BASE CARDS|${nm}`],e=EST[`BASE CARDS|${nm}`];return r?(bg=>bg?`<span class="rb vc" style="background:${bg};color:${inkOn(bg)}">/${r}</span>`:`<span class="rb plain">/${r}</span>`)(badgeColor(nm)):e?`<span class="est">≈${esc(e)}</span>`:"–"};
  const oddsTable=table("odds",["Parallel","Print run",...fmts],bl.map(v=>`<tr><th scope="row">${esc(label(v.n))}</th><td class="n">${runOf(v.n)}</td>${fmts.map(f=>`<td>${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}</tr>`).join(""));
  const odds=`<section class="info" id="ladder"><h2>Base card parallels</h2><p class="lede">Every base card comes in these finishes. Numbered colors run from the most common down to 1 of 1.</p>
   <ul class="ladder">${FINISH_INFO.map(([fin,where,num,copies])=>`<li><div class="fin"><b>${esc(fin)}</b><span class="where">${where.split(/ and |, /).map(w=>`<em>${esc(w)}</em>`).join("")}</span></div>

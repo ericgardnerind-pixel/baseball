@@ -769,3 +769,5 @@ dialog.cardpop:not([open]){display:none}
 
 .vt.pv tr.grp th{background:var(--surf1);padding:12px 8px 8px;font-size:13px;text-align:left;position:static}
 .vt.pv tr.grp th b{margin-right:8px}.vt.pv tr.grp th .n,.vt.pv tr.grp th .low{color:var(--mute);font-weight:500;margin-right:8px}
+
+.rb.vc{border:1px solid #0000001f}
