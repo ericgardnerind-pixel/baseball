@@ -257,7 +257,14 @@ function playersPage(){const box=$("page"),list=[...players].sort((a,b)=>a[0].lo
 function setsPage(){const grid=document.querySelector(".setindex"),tbl=document.querySelector(".settable");
  grid.insertAdjacentHTML("beforebegin",viewbar());const bar=grid.previousElementSibling;
  const show=()=>{const t=savedView()==="table";grid.hidden=t;tbl.hidden=!t;for(const b of bar.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",b.dataset.view===savedView())};
- bar.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);show()}});show()}
+ bar.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);show()}});show();
+ // the group switcher filters both views
+ const sw=document.querySelector(".grpbar"),pick=g=>{for(const b of sw.querySelectorAll("[data-grp]"))b.setAttribute("aria-pressed",b.dataset.grp===g);
+  for(const s of grid.querySelectorAll("section"))s.hidden=!!g&&s.id!==g;for(const r of tbl.querySelectorAll("tr[data-grp]"))r.hidden=!!g&&r.dataset.grp!==g;
+  history.replaceState(null,"",g?"#"+g:location.pathname)};
+ sw.addEventListener("click",e=>{const b=e.target.closest("[data-grp]");if(b)pick(b.dataset.grp)});
+ const h=location.hash.slice(1);if(h&&sw.querySelector(`[data-grp="${h}"]`))pick(h);
+ bar.prepend(sw)}
 
 function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v));
  const others=c.p.filter(p=>fold(p.name)!==me);

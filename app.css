@@ -575,3 +575,12 @@ a.go:hover{background:var(--ink);color:var(--bg)}html.pb a.go{text-transform:upp
 .vt.st .ph{display:none}.vt.st th[scope]{white-space:normal}
 @media(max-width:640px){.vt.st{min-width:0;width:100%}.vt.st .c-sport,.vt.st .c-date,.vt.st td.pic,.vt.st thead th:first-child{display:none}.vt.st .ph{display:inline}.vt.st td,.vt.st th{padding:12px 8px}}
 .vt.st small .ph{border:0 !important;padding:0 !important;background:none !important;font:inherit;color:inherit;margin:0}
+/* sets: group switcher on top instead of a sidebar */
+.setindex{display:block}
+.grpbar{display:flex;flex-wrap:wrap;gap:8px;margin-right:auto}
+.grpbar button{padding:8px 16px;font-size:13px}
+.grpbar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html.pb .grpbar button[aria-pressed=true]{background:#000;color:#fff}
+.setindex section[hidden],.settable tr[hidden]{display:none}
+body[data-page=sets] .viewbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end}
+@media(max-width:640px){.grpbar{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}.grpbar button{white-space:nowrap;flex:none}}
