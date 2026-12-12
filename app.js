@@ -336,15 +336,26 @@ const infoList=(cls,heads,rows)=>savedView()==="table"?table("info "+cls,heads,r
 function setInfoPage(){const box=$("setbody"),n=t=>cards.filter(c=>c.type===t).length,base=cards.filter(c=>c.sub==="BASE CARDS");
  $("setstats").innerHTML=[["Base cards",base.length],["Base rookies",base.filter(c=>c.rc).length],["Players",players.size],["Inserts",n("Inserts")],["Autographs",n("Autographs")+n("Autograph relics")]].map(([l,v])=>`<div><span>${l}</span><b>${v.toLocaleString("en-US")}</b></div>`).join("");
  const subsOf=type=>[...new Set(cards.filter(c=>c.type===type).map(c=>c.sub))].sort((a,b)=>title(a).localeCompare(title(b))).map(s=>[s,cards.filter(c=>c.sub===s).length]);
- const draw=()=>box.innerHTML=viewbar()+`<h2 id="boxes">Box types</h2>${infoList("boxes",["Box","Packs","Cards per pack","Cards per box","Autographs","Only or mainly here","Boxes made"],BOXES)}
- <p class="note">Box contents are from Topps' box guide. Retail autograph rates and boxes made are estimates from pack odds. A sixth format, First Day Issue, has no published configuration; it is where Molten Mercury is found.</p>
- <h2>In an average hobby box</h2>${infoList("hobby",["Cards","How many"],HOBBY)}
- <h2>Checklist</h2><p><a href="/sets/2026-topps-chrome-update-series/checklist/">Open the full checklist →</a></p>${[["Inserts and variations","Inserts"],["Autographs","Autographs"],["Autograph relics","Autograph relics"]].map(([h,t])=>`<h3>${h}</h3>${subsetList(subsOf(t))}`).join("")}
- <h2>Base card parallels</h2>${infoList("fin",["Finish","Where to find it","Numbered","Not numbered, copies of each card"],FINISH_INFO)}
- <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby. <a href="/sets/2026-topps-chrome-update-series/checklist/#parallels">See every parallel →</a></p>
- <h2>The big pulls</h2>${infoList("chase",["Card","Run","How often"],CHASE)}
- <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p>`;
- box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw()}});draw()}
+ const CL="/sets/2026-topps-chrome-update-series/checklist/",big=v=>esc(v).replace(/^≈/,'<i>≈</i>');
+ const jump=[["boxes","Box types"],["hobbybox","Hobby box"],["parallels","Parallels"],["chase","Big pulls"],["checklist","Checklist"]];
+ box.innerHTML=`<nav class="jump" aria-label="On this page">${jump.map(([id,t])=>`<a href="#${id}">${t}</a>`).join("")}</nav>
+ <section class="info" id="boxes"><h2>Which box?</h2><p class="lede">Five ways to open this set. Each has its own exclusive parallels.</p>
+  <div class="boxrow">${BOXES.map(([nm,packs,per,cardsN,autos,only,made])=>`<article class="boxcard"><h3>${esc(nm)}</h3>
+   <div class="kpis"><div><b>${big(cardsN)}</b><span>cards</span></div><div><b>${big(autos.replace(/ in (\d+) boxes/,":$1"))}</b><span>${/in/.test(autos)?"odds of an auto":autos==="1"?"autograph":"autographs"}</span></div></div>
+   <p class="meta">${packs} pack${packs==="1"?"":"s"} × ${per} cards</p>
+   <p class="excl"><span>Exclusive</span>${esc(only)}</p><p class="made">${big(made)} boxes made</p></article>`).join("")}</div>
+  <p class="note">From Topps' box guide. Retail autograph rates and boxes made are estimates from pack odds. A sixth format, First Day Issue, has no published configuration; it is where Molten Mercury is found.</p></section>
+ <section class="info" id="hobbybox"><h2>What's in an average hobby box</h2>
+  <div class="tally">${HOBBY.map(([what,howMany])=>`<div><b>${big(howMany.replace(/ boxes$/," boxes"))}</b><span>${esc(what)}</span></div>`).join("")}</div></section>
+ <section class="info" id="parallels"><h2>Base card parallels</h2><p class="lede">Every base card comes in these finishes. Numbered colors run from the most common down to 1 of 1.</p>
+  <ul class="ladder">${FINISH_INFO.map(([fin,where,num,copies])=>`<li><div class="fin"><b>${esc(fin)}</b><span class="where">${where.split(/ and |, /).map(w=>`<em>${esc(w)}</em>`).join("")}</span></div>
+   <div class="num">${num==="None"?'<span class="mute">Not numbered</span>':esc(num)}</div><div class="cp">${copies==="None"?"":`<b>${big(copies)}</b><span>copies each</span>`}</div></li>`).join("")}</ul>
+  <p class="note">A plain base card has an estimated 147,000 copies across all formats, about 31,600 of them in hobby. <a href="${CL}#parallels">See every parallel →</a></p></section>
+ <section class="info" id="chase"><h2>The big pulls</h2>
+  <div class="chase">${CHASE.map(([c,r,how])=>`<article><h3>${esc(c)}</h3><p>${esc(r)}</p><b>${big(how)}</b></article>`).join("")}</div>
+  <p class="note">Topps has not published pack counts or most print runs. Figures marked ≈ and the run for Expose come from <a href="${HM}" target="_blank" rel="noopener">HobbyMonitor's analysis of the odds</a>.</p></section>
+ <section class="info" id="checklist"><div class="h2row"><h2>Checklist</h2><a class="btn primary" href="${CL}">Open the full checklist</a></div>
+  ${[["Inserts and variations","Inserts"],["Autographs","Autographs"],["Autograph relics","Autograph relics"]].map(([h,t])=>{const subs=subsOf(t);return `<h3>${h} <span class="mute">${subs.length}</span></h3><p class="subchips">${subs.map(([sb,k])=>`<a href="/sets/${slug(sb.toLowerCase())}/">${esc(title(sb))}<span>${k}</span></a>`).join("")}</p>`}).join("")}</section>`}
 
 if(document.body.dataset.page==="setinfo")setInfoPage();
 if(document.body.dataset.page==="set")setPage();
