@@ -409,6 +409,67 @@ async function grab(dt){if(dt.files[0])return dt.files[0];
  if(!url)return null;
  try{const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"}),b=await r.blob();return r.ok&&b.type.startsWith("image/")?b:null}catch{return null}}
 
+
+// find the card in a photo: the big shape that differs from the background, then straight lines along its four sides
+function findCard(img){
+ const S=Math.min(1,360/Math.max(img.width,img.height)),w=Math.round(img.width*S),h=Math.round(img.height*S);
+ if(w<40||h<40)return null;
+ const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0,w,h);
+ const px=cx.getImageData(0,0,w,h).data,N=w*h,m=Math.max(2,Math.round(Math.min(w,h)*.03));
+ // background: a smooth shade fitted to the edge of the photo, so uneven lighting doesn't look like a card
+ const ring=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<m||y<m||x>=w-m||y>=h-m)ring.push([x/w,y/h,(y*w+x)*4]);
+ const solve=(A,b)=>{const n=3,M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];if(Math.abs(M[c][c])<1e-9)return[0,0,0];for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}return M.map((r,i)=>r[n]/r[i])};
+ const fitPlane=k=>{let keep=ring,co=[0,0,0];for(let pass=0;pass<2;pass++){const A=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0];
+   for(const [x,y,i] of keep){const v=[1,x,y];for(let r=0;r<3;r++){b[r]+=v[r]*px[i+k];for(let c=0;c<3;c++)A[r][c]+=v[r]*v[c]}}
+   co=solve(A,b);if(!pass){const res=keep.map(([x,y,i])=>Math.abs(px[i+k]-(co[0]+co[1]*x+co[2]*y)));const lim=[...res].sort((a,b)=>a-b)[Math.floor(res.length*.8)]+3;keep=keep.filter((_,n)=>res[n]<=lim)}}return co};
+ const plane=[0,1,2].map(fitPlane),bgAt=(i,k)=>{const x=(i%w)/w,y=((i/w)|0)/h,c=plane[k];return Math.max(1,c[0]+c[1]*x+c[2]*y)};
+ const dist=new Uint8Array(N),hist=new Array(256).fill(0),lit=plane.every(c=>c[0]+c[1]*.5+c[2]*.5>60);
+ // a shadow is the background colour made darker; it isn't part of the card
+ for(let i=0;i<N;i++){const b0=bgAt(i,0),b1=bgAt(i,1),b2=bgAt(i,2);let d=Math.min(255,Math.hypot(px[i*4]-b0,px[i*4+1]-b1,px[i*4+2]-b2)*.58);
+  if(lit&&d>0){const r=[px[i*4]/b0,px[i*4+1]/b1,px[i*4+2]/b2],hi=Math.max(...r),lo=Math.min(...r),av=(r[0]+r[1]+r[2])/3;if(hi-lo<.12&&av>.45&&av<.93)d=0}
+  dist[i]=d;hist[d|0]++}
+ // threshold between background and card (Otsu), never below a small floor so noise isn't picked up
+ let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let wb=0,sb=0,best=0,T=0;
+ for(let t=0;t<256;t++){wb+=hist[t];if(!wb)continue;const wf=N-wb;if(!wf)break;sb+=t*hist[t];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>best){best=v;T=t}}
+ T=Math.min(30,Math.max(T*.6,14));
+ let fg=new Uint8Array(N);for(let i=0;i<N;i++)fg[i]=dist[i]>T?1:0;
+ // fill holes: anything the outside can't reach is part of the card
+ const out=new Uint8Array(N),st=[];const seed=i=>{if(!fg[i]&&!out[i]){out[i]=1;st.push(i)}};
+ for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
+ while(st.length){const i=st.pop(),x=i%w,y=(i/w)|0;if(x>0)seed(i-1);if(x<w-1)seed(i+1);if(y>0)seed(i-w);if(y<h-1)seed(i+w)}
+ for(let i=0;i<N;i++)fg[i]=out[i]?0:1;
+ const shrink=a=>{const r=new Uint8Array(N);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;r[i]=a[i]&&a[i-1]&&a[i+1]&&a[i-w]&&a[i+w]?1:0}return r};
+ const grow=(a,lim)=>{const r=new Uint8Array(N);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;r[i]=lim[i]&&(a[i]||a[i-1]||a[i+1]||a[i-w]||a[i+w])?1:0}return r};
+ // drop thin things attached to the card (cables, a shadow edge), keep the biggest piece
+ let e=shrink(shrink(fg));const lab=new Int32Array(N);let bestL=0,bestN=0,L=0;
+ for(let i=0;i<N;i++){if(!e[i]||lab[i])continue;L++;let n=0;st.push(i);lab[i]=L;while(st.length){const j=st.pop();n++;const x=j%w,y=(j/w)|0;
+   for(const k of [x>0?j-1:-1,x<w-1?j+1:-1,y>0?j-w:-1,y<h-1?j+w:-1])if(k>=0&&e[k]&&!lab[k]){lab[k]=L;st.push(k)}}
+  if(n>bestN){bestN=n;bestL=L}}
+ if(!bestL)return null;
+ let C=new Uint8Array(N);for(let i=0;i<N;i++)C[i]=lab[i]===bestL?1:0;C=grow(grow(C,fg),fg);
+ let area=0;for(let i=0;i<N;i++)area+=C[i];if(area<N*.03||area>N*.985)return null;
+ // rough corners: the extreme points along the four diagonals
+ let tl=[0,0,1e9],tr=[0,0,-1e9],br=[0,0,-1e9],bl=[0,0,1e9];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(C[y*w+x]){const a=x+y,b=x-y;if(a<tl[2])tl=[x,y,a];if(a>br[2])br=[x,y,a];if(b>tr[2])tr=[x,y,b];if(b<bl[2])bl=[x,y,b]}
+ const rough=[tl,tr,br,bl].map(p=>[p[0],p[1]]);
+ // edge pixels of the card
+ const edge=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(C[i]&&(!C[i-1]||!C[i+1]||!C[i-w]||!C[i+w]))edge.push([x,y])}
+ // straight line along each side, from the middle of that side (rounded corners don't throw it off)
+ const lines=rough.map((a,k)=>{const b=rough[(k+1)%4],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,near=Math.max(4,Math.min(w,h)*.06),pts=[];
+  for(const [x,y] of edge){const t=((x-a[0])*dx+(y-a[1])*dy)/(len*len),d=Math.abs((x-a[0])*dy-(y-a[1])*dx)/len;if(t>.2&&t<.8&&d<near)pts.push([x,y])}
+  if(pts.length<8)return null;
+  const mx=pts.reduce((s,p)=>s+p[0],0)/pts.length,my=pts.reduce((s,p)=>s+p[1],0)/pts.length;let sxx=0,sxy=0,syy=0;
+  for(const [x,y] of pts){sxx+=(x-mx)**2;sxy+=(x-mx)*(y-my);syy+=(y-my)**2}
+  const th=.5*Math.atan2(2*sxy,sxx-syy);return[mx,my,Math.cos(th),Math.sin(th)]});
+ const cross=(p,q)=>{const den=p[2]*q[3]-p[3]*q[2];if(Math.abs(den)<1e-6)return null;const t=((q[0]-p[0])*q[3]-(q[1]-p[1])*q[2])/den;return[p[0]+t*p[2],p[1]+t*p[3]]};
+ // corner k sits where side k-1 meets side k
+ const quad=rough.map((r,k)=>{const a=lines[(k+3)%4],b=lines[k];const p=a&&b?cross(a,b):null;
+  return p&&Math.hypot(p[0]-r[0],p[1]-r[1])<Math.min(w,h)*.12?p:r});
+ // is it really a four sided card? the corners should enclose nearly all of the shape
+ let qa=0;for(let k=0;k<4;k++){const p=quad[k],q=quad[(k+1)%4];qa+=p[0]*q[1]-q[0]*p[1]}qa=Math.abs(qa)/2;
+ if(qa<area*.9||qa>area*1.2)return null;
+ return quad.map(([x,y])=>[Math.min(img.width,Math.max(0,x/S)),Math.min(img.height,Math.max(0,y/S))])}
+
 // with no card given, the photo comes first and the card is found by search afterwards
 function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
  const setCard=nid=>{id=nid;cover=nid?document.querySelector(`.cover[data-set="${nid}"]`):null;c=nid?byId.get(nid):null;vs=!nid?[]:cover?["COVER"]:versionsOf(c).map(vkey)};setCard(id);
@@ -425,7 +486,7 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
  <div class="bar"><span><button type="button" data-crop aria-pressed="false" hidden>Crop and straighten</button> <button type="button" data-rot hidden>Rotate</button> <button type="button" data-del hidden>Remove saved photo</button></span><button type="button" class="save" data-save disabled>Save photo</button></div><p class="msg" role="status"></p>`;
  document.body.append(d);d.showModal();
  const q=s=>d.querySelector(s),sel=q("select"),stage=q(".stage"),cv=q(".stage canvas"),msg=t=>q(".msg").textContent=t;
- const src=document.createElement("canvas");let pts=null,result=null;
+ const src=document.createElement("canvas");let pts=null,result=null,auto=false;
  let crop=false;
  if(ver)sel.value=ver;
  const saved=()=>photos.get(id)?.get(sel.value);
@@ -450,7 +511,10 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
  const place=()=>{const k=cv.clientWidth/cv.width;pts.forEach(([x,y],i)=>{const h=d.querySelector(`.dot[data-i="${i}"]`);h.style.left=x*k+"px";h.style.top=y*k+"px"});q("polygon").setAttribute("points",pts.map(([x,y])=>x*k+","+y*k).join(" "))};
  const preview=()=>{if(crop){result=warp(src,pts);q(".result").replaceChildren(result);q(".result").hidden=false}else{result=src;q(".result").hidden=true}ready()};
  function show(){cv.width=src.width;cv.height=src.height;cv.getContext("2d").drawImage(src,0,0);stage.hidden=false;if(inbox)q(".finder").hidden=false;q("[data-rot]").hidden=false;q("[data-crop]").hidden=!!cover;
-  const w=src.width,h=src.height;pts=[[w*.15,h*.12],[w*.85,h*.12],[w*.85,h*.88],[w*.15,h*.88]];place();preview()}
+  const w=src.width,h=src.height;pts=[[w*.15,h*.12],[w*.85,h*.12],[w*.85,h*.88],[w*.15,h*.88]];
+  const found=cover?null:findCard(src);auto=!!found;if(found)pts=found;
+  if(found&&!crop)q("[data-crop]").click();else{place();preview()}
+  if(!cover){const hint=q(".hint:not(.saved .hint)");hint.hidden=false;hint.textContent=found?"Corners found automatically. Check them, and drag any dot that is off.":"Couldn't find the card edges. Drag the four dots onto the corners."}}
  q("[data-crop]").onclick=()=>{crop=!crop;stage.classList.toggle("nocrop",!crop);q("[data-crop]").setAttribute("aria-pressed",crop);q("[data-crop]").textContent=crop?"Use the whole photo":"Crop and straighten";
   q(".hint:not(.saved .hint)").hidden=!crop;q(".hint:not(.saved .hint)").textContent="Drag the four dots onto the corners of the card.";place();preview()};
  const load=async file=>{if(!file)return;msg("Opening…");
