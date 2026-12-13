@@ -1047,9 +1047,8 @@ const hand={R:"R",L:"L",S:"Switch"};
 async function bioHeader(){if(document.body.dataset.page!=="player")return;const who=document.querySelector(".hero .who");if(!who)return;
  const [b]=await api(`/rest/v1/player_bios?select=*&player_key=eq.${encodeURIComponent(bioKey(document.body.dataset.player))}`).catch(()=>[])||[];if(!b)return;
  const born=b.born?new Date(b.born+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
- const facts=[b.uniform?["No.","#"+b.uniform]:null,b.role?["Role",b.role==="Pitcher"?"Pitcher":"Position player"]:null,(b.bats||b.throws)?["Bats / Throws",`${hand[b.bats]||"–"} / ${hand[b.throws]||"–"}`]:null,
-  b.height_in?["Height",`${Math.floor(b.height_in/12)}' ${b.height_in%12}"`]:null,b.weight_lb?["Weight",b.weight_lb+" lb"]:null,b.born?["Age",`${ageOn(b.born)}`,`Born ${born}`]:null,
-  b.country?["From",`${flag(b.country)} ${COUNTRY[b.country]||b.country}`]:null,b.first_year?["First pro year",String(b.first_year)]:null].filter(Boolean);
+ const facts=[b.uniform?["No.","#"+b.uniform]:null,b.role?["Role",b.role==="Pitcher"?"Pitcher":"Position player"]:null,b.born?["Age",`${ageOn(b.born)}`,`Born ${born}`]:null,
+  b.country?["From",`${flag(b.country)} ${COUNTRY[b.country]||b.country}`]:null].filter(Boolean);
  who.querySelector(".bio")?.remove();
  who.insertAdjacentHTML("beforeend",`<dl class="bio">${facts.map(([k,v,t])=>`<div${t?` title="${esc(t)}"`:""}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`);
  // the bio's team is the current one: use it for the team mark and the line under the name
