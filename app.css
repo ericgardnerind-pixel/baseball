@@ -954,3 +954,18 @@ html.pb .nosplit .versions .vt.pv thead th{background:#fff!important;color:#555!
 .nosplit .versions .scroll{border:1px solid var(--line)}
 .nosplit,.nosplit .main,.nosplit .cardsec,.nosplit .versions,.nosplit .vbody{min-width:0;max-width:100%}
 .nosplit .versions .scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+/* Cards/Table: one segmented button with a divider */
+html .viewbar,html.pb .viewbar{display:inline-flex!important;gap:0!important;padding:0!important;border:1px solid var(--ink)!important;border-radius:6px!important;overflow:hidden;background:var(--panel,#fff)!important}
+html .viewbar button,html.pb .viewbar button{border:0!important;border-radius:0!important;margin:0!important;background:none!important;color:var(--ink)!important;box-shadow:none!important}
+html .viewbar button+button,html.pb .viewbar button+button{border-left:1px solid var(--ink)!important}
+html .viewbar button[aria-pressed="true"],html.pb .viewbar button[aria-pressed="true"]{background:var(--ink)!important;color:var(--panel,#fff)!important}
+/* sets page: the group filters share that bar, so only the Cards/Table pair is boxed */
+html.pb .viewbar:has(.grpbar),html .viewbar:has(.grpbar){border:0!important;overflow:visible;background:none!important;align-items:center}
+html.pb .viewbar:has(.grpbar)>button[data-view]{border:1px solid var(--ink)!important}
+html.pb .viewbar:has(.grpbar)>button[data-view]+button[data-view]{border-left:0!important}
+html.pb .viewbar:has(.grpbar)>.grpbar+button[data-view],html.pb .viewbar:has(.grpbar)>button[data-view]:first-of-type{border-radius:6px 0 0 6px!important}
+html.pb .viewbar:has(.grpbar)>button[data-view]:last-of-type{border-radius:0 6px 6px 0!important}
+html.pb .viewbar:has(.grpbar) .grpbar button{border-left:1px solid var(--ink)}
+html.pb .viewbar .grpbar{display:flex;gap:8px;margin-right:auto}
+html.pb .viewbar .grpbar button{border:1px solid var(--ink)!important;border-radius:6px!important}
+html.pb .viewbar .grpbar button[aria-pressed="true"]{background:var(--ink)!important;color:#fff!important}
