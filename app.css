@@ -1132,3 +1132,8 @@ html:not(.pb) .vt tbody tr:not(.grp):nth-child(even){background:rgba(255,255,255
 html.pb .vt tr.grp th,html.pb .vt.pv tr.grp th,html.pb #p-odds .vt.ct.od tr.grp th,html.pb .cardsec .vt tr.grp th{background:#3d3d42!important;color:#fff!important;font-size:11px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px!important;border:0!important}
 html.pb .vt tr.grp th b{color:#fff;margin:0}
 html.pb .vt tr.grp th .n,html.pb .vt tr.grp th .low{display:none}
+/* card view: the same dark bar over each style */
+html.pb .vgroup>h4,.vgroup>h4{display:block;background:#3d3d42!important;color:#fff!important;font-size:11px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px!important;margin:22px 0 14px!important;border-radius:6px!important;border:0!important}
+html.pb .vgroup>h4 b{color:#fff;margin:0;font-weight:800}
+.vgroup>h4 .n,.vgroup>h4 .low{display:none}
+.vgroup:first-child>h4{margin-top:6px!important}
