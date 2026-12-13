@@ -473,7 +473,7 @@ small.who{display:block;font-size:12px;color:var(--mute);margin-top:4px;font-wei
    white page, black type, Archivo with heavy tight headings, square buttons and boxes, thin black rules */
 html.pb{color-scheme:light;--bg:#fff;--panel:#fff;--card:#fff;--line:#e3e3e3;--line2:#000;--ink:#000;--ink2:#262626;--mute:#555;--faint:#8a8a8a;--surf1:#f6f6f6;--surf2:#ededed;--hero:#000;--brand:#000;--brandtext:#000;--acc:#000;--lime:#000;--pink:#555}
 html.pb body{background:#fff;color:#000;font-family:Archivo,ui-sans-serif,system-ui,sans-serif}
-html.pb *:not(.av):not(.dot){border-radius:0 !important}
+
 html.pb h1,html.pb h2,html.pb h3{font-weight:800;letter-spacing:-.03em;color:#000}
 html.pb h1{letter-spacing:-.035em}
 html.pb a{color:#000}
@@ -917,3 +917,19 @@ select::-ms-expand{display:none}
 @media(min-width:761px){#p-odds .scroll:has(.vt.ct.od){overflow:visible;border-radius:0}#p-odds .vt.ct.od{overflow:visible}#p-odds .vt.ct.od thead th{position:sticky;top:0;z-index:5}}
 @media(max-width:640px){#p-odds .otools #osub{flex:1 1 100%}#p-odds .vt.ct.od tbody th[scope]{position:sticky;left:0;z-index:1;background:var(--panel,#fff);box-shadow:inset -1px 0 0 var(--line)}#p-odds .vt.ct.od tr.grp th .gh{position:sticky;left:12px}}
 #p-odds .otools{margin-top:28px!important}
+
+/* soft corners across the site */
+html.pb{--r-sm:6px;--r:10px;--r-lg:14px}
+html.pb button,html.pb .btn,html.pb input,html.pb select,html.pb textarea,html.pb .viewbar,html.pb .found button,html.pb .editor label.drop{border-radius:var(--r-sm)!important}
+html.pb .viewbar button,html.pb .viewbar a{border-radius:4px!important}
+html.pb .rb,html.pb .tag,html.pb .where em,html.pb .kind,html.pb small.tm{border-radius:4px!important}
+html.pb .art,html.pb .art img,html.pb .slot,html.pb .slot img,html.pb .carousel .slide,html.pb .carousel .slide a,html.pb .vtile,html.pb a.card,html.pb .chase article,html.pb .pull,html.pb .feed li,html.pb .setart,html.pb .heroart,html.pb .stage{border-radius:var(--r)!important}
+html.pb .vt.pv td.pic .art{border-radius:3px!important}
+html.pb dialog,html.pb .cardpop,html.pb #sug,html.pb .editor,html.pb .scroll,html.pb .info .scroll{border-radius:var(--r-lg)!important}
+html.pb .scroll:has(table){border-radius:var(--r)!important}
+html.pb .vt.ct thead th:first-child{border-top-left-radius:var(--r)!important}
+html.pb .vt.ct thead th:last-child{border-top-right-radius:var(--r)!important}
+html.pb span.head.slot,html.pb span.head,html.pb .av,html.pb .dot,html.pb button.own,html.pb .carnav button{border-radius:50%!important}
+html.pb #switch.menubar .setnav a{border-radius:0!important}
+html.pb .hero2{border-radius:0!important}
+html.pb td.buy a,html.pb .buy a{border-radius:var(--r-sm)!important}
