@@ -933,3 +933,5 @@ html.pb span.head.slot,html.pb span.head,html.pb .av,html.pb .dot,html.pb button
 html.pb #switch.menubar .setnav a{border-radius:0!important}
 html.pb .hero2{border-radius:0!important}
 html.pb td.buy a,html.pb .buy a{border-radius:var(--r-sm)!important}
+/* card images keep square corners */
+html.pb .art,html.pb .art *,html.pb .art img,html.pb .vt.pv td.pic .art,html.pb .vtile .art,html.pb a.card .art,html.pb .slot .art,html.pb .zoomrow img,html.pb .vtile.zoom img,html.pb .popart .art{border-radius:0!important}
