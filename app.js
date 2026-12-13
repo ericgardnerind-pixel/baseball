@@ -259,7 +259,8 @@ const saveView=v=>{viewNow=v;try{localStorage.setItem("ri-view",v)}catch{}};
 
 // every list on the site can be a grid or a table, and the choice is remembered
 const viewbar=()=>`<div class="viewbar" role="group" aria-label="Show as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}" aria-pressed="${savedView()===k}">${n}</button>`).join("")}</div>`;
-const table=(cls,heads,body)=>`<div class="scroll"><table class="vt ct ${cls}"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+// each cell carries its column name so phones can show a row as a stacked card
+const table=(cls,heads,body)=>`<div class="scroll"><table class="vt ct ${cls}"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/g,(m,at,cells)=>{let i=0;return `<tr${at}>${cells.replace(/<(td|th)(?=[\s>])/g,t=>`${t} data-l="${esc(String(heads[i++]||"").replace(/<[^>]+>/g,""))}"`)}</tr>`})}</tbody></table></div>`;
 const scar=n=>n<=5?"hot":n<=25?"warm":n<=99?"cool":"plain";
 // a numbered badge takes the color of its variation: /10 black, /25 orange, /50 gold
 const BADGE={...COLORS,BLACK:"#111",WHITE:"#f2f2f2",CYAN:"#1fb6e8",MAGENTA:"#d6338a","ROSE GOLD":"#d9a08b",SILVER:"#b8bcc2",FROZENFRACTOR:"#bfe6f5",SUPERFRACTOR:"linear-gradient(135deg,#8a6a12,#f6d365 45%,#b8860b)","TIE-DYE":"linear-gradient(135deg,#d8373f,#f4d21f,#2fae5a,#3b7bea,#8b52d1)","TYE-DIE":"linear-gradient(135deg,#d8373f,#f4d21f,#2fae5a,#3b7bea,#8b52d1)","MOLTEN MERCURY":"linear-gradient(135deg,#8d9399,#e9ecef 50%,#8d9399)"};
@@ -365,7 +366,7 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const useSet=st=>{if(st===shown)return;shown=st;const l=mine.filter(c=>c.set===st);
   $("pcard").innerHTML=TABS.map(t=>{const g=l.filter(c=>c.type===t);return g.length?`<optgroup label="${t} (${g.length})">${g.map(c=>`<option value="${cardId(c)}">${esc(title(c.sub))} · ${c.num} (${versionsOf(c).length})</option>`).join("")}</optgroup>`:""}).join("");
   $("psetname").innerHTML=SETLINK[st]?`<a href="${SETLINK[st]}">${esc(st)}</a>`:esc(st);
-  $("psetlinks").innerHTML=SETLINK[st]?[["","Overview"],["#checklist","Checklist"],["#odds","Parallels and odds"]].map(([h,n])=>`<a href="${SETLINK[st]}${h}">${n}</a>`).join(""):"";
+  $("psetlinks").innerHTML=SETLINK[st]?[["","Overview"],["#checklist","Checklist"],["#odds",'<span class="dk">Parallels and </span>odds']].map(([h,n])=>`<a href="${SETLINK[st]}${h}">${n}</a>`).join(""):"";
   for(const b of box.querySelectorAll("[data-pset]"))b.setAttribute("aria-pressed",b.dataset.pset===st)};
  box.addEventListener("click",e=>{const b=e.target.closest("[data-pset]");if(!b)return;const c=mine.find(c=>c.set===b.dataset.pset);history.replaceState(null,"","#"+cardId(c));pick()});
  const pick=()=>{cur=secs.find(s=>s.id===location.hash.slice(1))||secs[0];useSet(mine.find(c=>cardId(c)===cur.id).set);
@@ -410,7 +411,7 @@ const CHASE=[["MLB Debut Patch Autographs","197 cards, each 1 of 1","≈1 in 1,3
 const infoList=(cls,heads,rows)=>savedView()==="table"?table("info "+cls,heads,rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")):`<ul class="facts">${rows.map(r=>`<li><b>${r[0]}</b><dl>${r.slice(1).map((x,i)=>`<div><dt>${heads[i+1]}</dt><dd>${x}</dd></div>`).join("")}</dl></li>`).join("")}</ul>`;
 // one page per set: a standing header, then a switcher between Overview, Checklist, Parallels and odds, Big pulls
 const SET_PATH=PAGESET.path;
-const PANELS=[["overview","Overview"],["checklist","Checklist"],["odds","Parallels and odds"]];
+const PANELS=[["overview","Overview"],["checklist","Checklist"],["odds",'<span class="dk">Parallels and </span>odds']];
 const panelOf=h=>/^#(checklist|parallels$|parallel=|subset=)/.test(h)?"checklist":/^#odds/.test(h)?"odds":"overview";
 const switcher=(on,here)=>`<nav class="jump setnav" aria-label="This set">${here?`<a class="setname" href="${SET_PATH}">${esc(here)}</a>`:""}${PANELS.map(([k,n])=>`<a href="${here?SET_PATH:""}#${k}"${k===on?' aria-current="page"':""}>${n}</a>`).join("")}</nav>`;
 function setInfoPage(){viewDefault="table";const cards=CARDS_HERE(),gold=PAGESET!==SETS[0];
@@ -1118,3 +1119,23 @@ async function biosAdmin(){const box=$("bios");if(!box)return;
    const groups=new Map();for(const r of rows){const o={...Object.fromEntries(Object.entries(r).filter(([,v])=>v!==null&&v!=="")),updated_at:new Date().toISOString()},k=Object.keys(o).sort().join();(groups.get(k)??groups.set(k,[]).get(k)).push(o)}
    for(const g of groups.values())await api("/rest/v1/player_bios?on_conflict=player_key",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(g)});msg(`Saved ${rows.length} bios.`)}
   catch(x){msg("Save failed: "+x.message)}}}
+
+// phones get an app-style tab bar along the bottom; it is hidden on wider screens
+(function tabBar(){if(document.querySelector(".tabbar"))return;
+ const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',sets:'<rect x="4" y="3" width="11" height="15" rx="2"/><path d="M18 6.5l2 .6a1 1 0 0 1 .7 1.2l-3.3 11.6a1 1 0 0 1-1.2.7L9 19"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>',news:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'};
+ const path=location.pathname,on=k=>k==="home"?path==="/":path.startsWith("/"+k+"/");
+ const tabs=[["home","/","Home"],["sets","/sets/","Sets"],["players","/players/","Players"],["news","/news/","News"]];
+ const ic=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+ const nav=document.createElement("nav");nav.className="tabbar";nav.setAttribute("aria-label","Sections");
+ nav.innerHTML=tabs.map(([k,h,n])=>`<a href="${h}"${on(k)?' aria-current="page"':""}>${ic(k)}<span>${n}</span></a>`).join("")+`<button type="button" data-search>${ic("search")}<span>Search</span></button>`;
+ document.body.append(nav);document.documentElement.classList.add("hastab");
+ // search: the header box opens as a sheet; pages without one use their own search box
+ const close=()=>document.body.classList.remove("searching");
+ nav.querySelector("[data-search]").onclick=()=>{const top=document.querySelector(".top .find input");
+  if(top){document.body.classList.toggle("searching");if(document.body.classList.contains("searching"))top.focus();return}
+  const own=document.querySelector('#pq,input[type="search"]');if(own){own.scrollIntoView({block:"center"});own.focus();return}
+  location.href="/players/"};
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+ document.addEventListener("click",e=>{if(document.body.classList.contains("searching")&&!e.target.closest(".top .find,[data-search]"))close()});
+ // the browser bar matches the page on phones
+ if(!document.querySelector('meta[name="theme-color"]')){const m=document.createElement("meta");m.name="theme-color";m.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#ffffff";document.head.append(m)}})();

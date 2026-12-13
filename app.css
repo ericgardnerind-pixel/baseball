@@ -1155,3 +1155,74 @@ html.pb a.card .team{font-size:11px}
 html.pb .vt.ct.pdb button.sorter{padding:9px 10px;font-size:10px}
 .ptools2 input,.ptools2 select{font-size:14px}
 #page .tcount b{font-size:15px}
+
+/* ---------- phones: feel like an app; nothing here applies above 760px ---------- */
+.tabbar{display:none}
+.dk{}
+@media(max-width:760px){
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body{-webkit-tap-highlight-color:transparent}
+ html.hastab body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .dk{display:none}
+ /* compact top bar that stays put */
+ html .top{position:sticky;top:0;z-index:60;max-width:none;margin:0;padding:calc(8px + env(safe-area-inset-top)) 14px 8px!important;flex-wrap:nowrap;gap:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:.5px solid var(--line)!important}
+ html .top .brand{font-size:16px!important;gap:8px}.top .brand svg{width:30px;height:23px}
+ html .topright{width:auto!important;flex-direction:row!important;align-items:center!important;gap:8px!important;margin-left:auto}
+ html.hastab .top nav{display:none!important}
+ html.hastab .topright .find{display:none}
+ .top .acct .btn{padding:7px 14px;font-size:13px;min-height:0}
+ .top .acct .btn.post{display:none}
+ /* search sheet from the tab bar */
+ html.hastab body.searching .topright .find{display:block;position:fixed;left:0;right:0;top:0;width:auto!important;margin:0;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;background:var(--bg);z-index:80;box-shadow:0 10px 40px #0003}
+ body.searching .topright .find input{font-size:16px!important;padding:12px 14px!important;border-radius:12px;width:100%}
+ body.searching .topright #sug{position:static;width:auto;max-width:none;margin-top:8px;max-height:60vh;overflow:auto}
+ body.searching::after{content:"";position:fixed;inset:0;background:#0006;z-index:70}
+ html body.searching .top{z-index:90;-webkit-backdrop-filter:none;backdrop-filter:none}
+ /* bottom tab bar */
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:65;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:.5px solid var(--line)}
+ html .tabbar a,html .tabbar button,html.pb .tabbar button,html.pb .tabbar button:hover{all:unset;border:0!important;background:none!important;text-transform:none!important;padding:4px 0!important;letter-spacing:.01em!important;font-size:10.5px!important;box-sizing:border-box;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;color:#8e8e93;font-family:inherit;font-size:10.5px;font-weight:600;line-height:1.1;letter-spacing:.01em;text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ html .tabbar svg{display:block}
+ html .tabbar button{color:#8e8e93!important}
+ html .tabbar [aria-current],html body.searching .tabbar [data-search]{color:var(--ink)!important}
+ .tabbar a:active,.tabbar button:active{opacity:.55}
+ /* every input at 16px so iOS does not zoom in */
+ input,select,textarea{font-size:16px!important}
+ /* things that scroll sideways instead of wrapping off the page */
+ .grpbar,.psets .pschips,#tabs,.vchips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;scroll-padding-left:14px}
+ .grpbar::-webkit-scrollbar,.psets .pschips::-webkit-scrollbar,#tabs::-webkit-scrollbar,.vchips::-webkit-scrollbar,.carousel::-webkit-scrollbar{display:none}
+ .grpbar>*,.psets .pschips>*,#tabs>*,.vchips>*{flex:none;white-space:nowrap}
+ .viewbar{flex-wrap:wrap;max-width:100%}
+ /* set and player section tabs become a segmented control */
+ html #switch.headtabs .setnav,html.pb #switch.headtabs .setnav,html #psetlinks{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:stretch!important;gap:2px!important;padding:3px!important;background:var(--surf2)!important;border-radius:10px!important;width:100%;border:0!important;margin:12px 0 0!important}
+ html #switch.headtabs .setnav a,html.pb #switch.headtabs .setnav a,html #psetlinks a{flex:1 1 0!important;text-align:center;padding:8px 4px!important;border-radius:8px!important;border:0!important;background:none!important;font-size:13px!important;font-weight:600!important;letter-spacing:.02em;color:var(--mute)!important;text-decoration:none;box-shadow:none!important}
+ html #switch.headtabs .setnav a[aria-current],html.pb #switch.headtabs .setnav a[aria-current]{background:var(--bg)!important;color:var(--ink)!important;box-shadow:0 1px 3px #0002,0 0 0 .5px #0001!important}
+ html #switch.headtabs .setnav .setname{display:none!important}
+ html #switch.headtabs{width:100%}
+ /* tables fit the screen */
+ .scroll>table.vt.od,.scroll>table.vt.cl{min-width:0!important;width:100%}
+ .vt.od th,.vt.od td{padding:10px 10px!important}
+ .vt.cl td,.vt.cl th{padding:9px 6px!important}.vt.cl td.num{width:34px}
+ .vt.cl .hs .head{width:30px;height:30px;font-size:10px}
+ .scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ /* the Which box table becomes one card per box */
+ .vt.boxes thead{display:none}
+ .scroll>table.vt.boxes{min-width:0!important;width:100%}
+ .vt.boxes tbody tr{display:block;padding:6px 0}
+ .vt.boxes tbody th{display:block;padding:10px 14px 6px!important;font-size:17px;font-weight:800;color:var(--ink)}
+ .vt.boxes tbody td{display:flex;justify-content:space-between;gap:16px;padding:7px 14px!important;text-align:right;border:0!important}
+ .vt.boxes tbody td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}
+ /* carousels snap like native ones */
+ .carousel{scroll-snap-type:x mandatory;scrollbar-width:none;margin-left:-14px;margin-right:-14px;padding-left:14px!important;padding-right:14px!important;scroll-padding-left:14px}
+ .carousel>li{scroll-snap-align:start}
+ .carnav{display:none!important}
+ /* pressing something gives a little feedback */
+ a.card:active,.setcard a:active,.carousel a:active,.pdb tbody tr:active{transform:scale(.98);transition:transform .08s}
+ /* dialogs rise from the bottom as sheets */
+ dialog.auth,dialog.cardpop{margin:auto 0 0!important;width:100%!important;max-width:none!important;max-height:92vh;border-radius:18px 18px 0 0!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;animation:sheetup .22s ease-out}
+ footer{padding-bottom:16px!important}
+ /* the player header scrolls away instead of covering the cards */
+ html body[data-page="player"] .hero{position:static!important}
+ /* checklist table: number, photo, player, print run */
+ .vt.cl tr>:nth-child(4){display:none}
+}
+@keyframes sheetup{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
