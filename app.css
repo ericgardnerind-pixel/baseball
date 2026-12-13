@@ -1145,3 +1145,5 @@ html.pb .art em{color:#fff!important;background:#111!important;font-style:normal
 html.pb a.card .name{font-size:13px!important;line-height:1.25;font-weight:700;letter-spacing:-.005em}
 html.pb a.card .team{font-size:11px}
 @media(max-width:640px){#out .grid,#p-checklist .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important}}
+/* no version banner over card photos */
+.art .which{display:none!important}
