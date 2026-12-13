@@ -1092,3 +1092,9 @@ html.pb span.tlogo.slot.has img{width:100%;height:100%;object-fit:contain;backgr
 @media(max-width:640px){html.pb span.tlogo.slot.has{width:70px;height:60px}}
 /* checkerboard behind a logo in the editor so transparency shows */
 .editor canvas,.editor .result canvas{background-color:#fff}
+/* player bio facts in the header */
+.hero .who dl.bio{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.hero .who dl.bio div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hero .who dl.bio dt{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.hero .who dl.bio dd{margin:0;font-size:15px;font-weight:700;white-space:nowrap}
+@media(max-width:640px){.hero .who dl.bio{gap:8px 16px}.hero .who dl.bio dd{font-size:13px}}

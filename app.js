@@ -927,7 +927,7 @@ async function adminQueue(){if(!$("admin"))return;await check();if(!admin)return
 
 (async()=>{const back=takeReturn();await Promise.all([loadMe(),check()]);if(back&&me?.pending&&!$("me")){location.href="/me/";return}
  accountButton();ownButtons();favButton();if($("me"))mePage();if($("member"))memberPage();
- if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue();newsHero();newsPage();postPage();writePage()})();
+ if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue();newsHero();newsPage();postPage();writePage();bioHeader();biosAdmin()})();
 
 // ---- a card at a glance: tap a row in any checklist table
 
@@ -1037,3 +1037,40 @@ async function writePage(){const box=$("write");if(!box)return;
    const was=!a.id;a=r;if(was)history.replaceState(null,"","/news/write/?id="+r.id);
    msg(r.published?"Saved and live. ":"Saved as a draft.");if(r.published)$("wmsg").insertAdjacentHTML("beforeend",`<a href="${artUrl(r)}">View it →</a>`)}
   catch(err){msg(/duplicate|unique/i.test(err.message)?"That web address is already used by another article.":"Save failed: "+err.message)}})}
+
+// ---- player bios: header facts on player pages, and an admin paste-in at /admin/bios/
+const bioKey=n=>slug(fold(n));
+const COUNTRY={US:"USA",DO:"Dominican Republic",VE:"Venezuela",CU:"Cuba",MX:"Mexico",PR:"Puerto Rico",CA:"Canada",JP:"Japan",KR:"South Korea",TW:"Taiwan",PA:"Panama",CO:"Colombia",NI:"Nicaragua",AU:"Australia",CW:"Curaçao",AW:"Aruba",BS:"Bahamas",DE:"Germany",NL:"Netherlands",BR:"Brazil",GB:"United Kingdom",ZA:"South Africa",HN:"Honduras",LT:"Lithuania",CZ:"Czechia",IT:"Italy",JM:"Jamaica",PE:"Peru",CN:"China",VI:"U.S. Virgin Islands",GT:"Guatemala"};
+const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>0x1F1A5+c.charCodeAt(0))):"";
+const ageOn=d=>{const b=new Date(d+"T12:00:00"),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a};
+const hand={R:"R",L:"L",S:"Switch"};
+async function bioHeader(){if(document.body.dataset.page!=="player")return;const who=document.querySelector(".hero .who");if(!who)return;
+ const [b]=await api(`/rest/v1/player_bios?select=*&player_key=eq.${encodeURIComponent(bioKey(document.body.dataset.player))}`).catch(()=>[])||[];if(!b)return;
+ const born=b.born?new Date(b.born+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
+ const facts=[b.uniform?["No.","#"+b.uniform]:null,b.role?["Role",b.role==="Pitcher"?"Pitcher":"Position player"]:null,(b.bats||b.throws)?["Bats / Throws",`${hand[b.bats]||"–"} / ${hand[b.throws]||"–"}`]:null,
+  b.height_in?["Height",`${Math.floor(b.height_in/12)}' ${b.height_in%12}"`]:null,b.weight_lb?["Weight",b.weight_lb+" lb"]:null,b.born?["Age",`${ageOn(b.born)}`,`Born ${born}`]:null,
+  b.country?["From",`${flag(b.country)} ${COUNTRY[b.country]||b.country}`]:null,b.first_year?["First pro year",String(b.first_year)]:null].filter(Boolean);
+ who.querySelector(".bio")?.remove();
+ who.insertAdjacentHTML("beforeend",`<dl class="bio">${facts.map(([k,v,t])=>`<div${t?` title="${esc(t)}"`:""}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`);
+ // the bio's team is the current one: use it for the team mark and the line under the name
+ if(b.team){const tm=document.querySelector(".hero .teammark");if(tm&&!tm.querySelector(`[data-name^="${CSS.escape(b.team)} ·"]`)){tm.outerHTML=teamMark(b.team);decorate()}
+  const p=who.querySelector("p");if(p)p.textContent=b.team}}
+
+async function biosAdmin(){const box=$("bios");if(!box)return;
+ if(!admin){box.innerHTML=`<h1>Player bios</h1><p class="mute">Sign in with the admin account to add player bios.</p>`;return}
+ box.innerHTML=`<div class="feedhead"><h1>Player bios</h1><a href="/players/">All players →</a></div>
+ <p class="mute">Paste a roster table (Rk, Uni, Name, Birth, role, OnActv, IL, Age, B, T, Ht, Wt, DoB, 1stYr), one player per line with tabs between columns, as copied from a team roster page. Header lines are skipped. A player already saved is updated.</p>
+ <form class="wform" id="bf"><label>Current team <small>applied to every player in this paste</small><select name="team"><option value="">(leave as is)</option>${Object.keys(TEAMC).filter(t=>!/^(Cleveland|Florida Marlins|Montréal Expos|New York Giants|Oakland Athletics)$/.test(t)).sort().map(t=>`<option>${esc(t)}</option>`).join("")}</select></label>
+ <label>Roster rows<textarea name="rows" rows="14" style="font-family:ui-monospace,Menlo,monospace;font-size:13px"></textarea></label>
+ <div class="wbtns"><button class="btn" type="button" id="bcheck">Check</button><button class="btn primary" type="submit">Save bios</button><span id="bmsg" class="mute"></span></div></form><div id="bprev"></div>`;
+ const f=$("bf"),msg=t=>$("bmsg").textContent=t,known=new Set([...players.keys()].map(k=>bioKey(k)));
+ const parse=()=>{const out=[],bad=[];for(const line of f.rows.value.split(/\r?\n/)){const c=line.split("\t").map(x=>x.trim());if(c.length<13||!/^\d+$/.test(c[0]))continue;
+   const name=(c[2].match(/^\[(.+?)\]/)||[,c[2]])[1].replace(/[*#]+$/,"").trim(),cc=(c[3].split(/\s+/).pop()||"").toUpperCase(),ht=c[10].match(/(\d+)'\s*(\d+)/),dob=new Date(c[12]);
+   const row={player_key:bioKey(name),name,uniform:c[1]||null,country:/^[A-Z]{2}$/.test(cc)?cc:null,role:/pitch/i.test(c[4])?"Pitcher":/pos/i.test(c[4])?"Position":null,bats:/^[RLS]$/.test(c[8])?c[8]:null,throws:/^[RLS]$/.test(c[9])?c[9]:null,
+    height_in:ht?+ht[1]*12+ +ht[2]:null,weight_lb:+c[11]||null,born:isNaN(dob)?null:`${dob.getFullYear()}-${String(dob.getMonth()+1).padStart(2,"0")}-${String(dob.getDate()).padStart(2,"0")}`,first_year:+c[13]||null};
+   if(f.team.value)row.team=f.team.value;if(row.player_key.length<2)bad.push(line);else out.push(row)}return{out,bad}};
+ const show=()=>{const{out,bad}=parse();$("bprev").innerHTML=out.length?`<p><b>${out.length} players read</b> · ${out.filter(r=>known.has(r.player_key)).length} are in a loaded set${bad.length?` · ${bad.length} lines skipped`:""}</p><div class="scroll"><table class="vt ct"><thead><tr><th>Name</th><th>In a set</th><th>No.</th><th>Role</th><th>B/T</th><th>Ht</th><th>Wt</th><th>Born</th><th>From</th><th>1st pro yr</th></tr></thead><tbody>${out.map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${known.has(r.player_key)?"Yes":""}</td><td>${esc(r.uniform||"")}</td><td>${esc(r.role||"")}</td><td>${esc((r.bats||"–")+"/"+(r.throws||"–"))}</td><td>${r.height_in?Math.floor(r.height_in/12)+"' "+r.height_in%12+'"':""}</td><td>${r.weight_lb||""}</td><td>${esc(r.born||"")}</td><td>${esc(r.country||"")}</td><td>${r.first_year||""}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">No roster rows found yet.</p>`;return out};
+ $("bcheck").onclick=show;
+ f.onsubmit=async e=>{e.preventDefault();const rows=show();if(!rows.length){msg("Nothing to save.");return}msg("Saving…");
+  try{await api("/rest/v1/player_bios?on_conflict=player_key",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows.map(r=>({...r,updated_at:new Date().toISOString()})))});msg(`Saved ${rows.length} bios.`)}
+  catch(x){msg("Save failed: "+x.message)}}}
