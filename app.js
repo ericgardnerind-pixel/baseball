@@ -335,7 +335,7 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const mates=[...players].filter(([k,y])=>k!==me&&teams.some(t=>y.teams.has(t))).map(([k,y])=>y.name).sort();
  const curTeam=((mine.find(c=>c.sub==="BASE CARDS")||mine[0]).p.find(p=>fold(p.name)===me)||{}).team||teams[0];
  const set=mine[0].set,sets=[...new Set(mine.map(c=>c.set))];
- const SETLINK={"2026 Topps Chrome Update Series Baseball":SET_PATH}; box.innerHTML=`<div class="hero nocard"><div class="who">${headshot(x.name,"big")}<h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p></div>
+ const SETLINK={"2026 Topps Chrome Update Series Baseball":SET_PATH}; box.innerHTML=`<div class="hero nocard"><div class="who">${headshot(x.name,"big")}<h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><dl class="bio"><div><dt>Team</dt><dd class="tmname">${esc(curTeam||teams.join(" · "))}</dd></div></dl></div>
  ${teamMark(curTeam)}</div>
  <div class="psets"><span class="pslabel">${sets.length===1?"In 1 set":"In "+sets.length+" sets"}</span><div class="pschips">${sets.map(st=>`<button type="button" data-pset="${esc(st)}">${esc(st)} <small>${plural(mine.filter(c=>c.set===st).length,"card")}</small></button>`).join("")}</div></div>
  <div class="psethead"><div><small>Viewing</small><h2 id="psetname"></h2></div><nav id="psetlinks"></nav></div>
@@ -1069,13 +1069,14 @@ function posShort(b){return b.pos&&b.pos!=="P"?b.pos:b.role==="Pitcher"?"P":b.ro
 async function bioHeader(){if(document.body.dataset.page!=="player")return;const who=document.querySelector(".hero .who");if(!who)return;
  const [b]=await api(`/rest/v1/player_bios?select=*&player_key=eq.${encodeURIComponent(bioKey(document.body.dataset.player))}`).catch(()=>[])||[];if(!b)return;
  const born=b.born?new Date(b.born+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
- const facts=[b.uniform?["No.","#"+b.uniform]:null,(b.pos||b.role)?["Position",posName(b)]:null,b.born?["Age",`${ageOn(b.born)}`,`Born ${born}`]:null,
+ const curT=b.team||who.querySelector(".tmname")?.textContent||"";
+ const facts=[curT?["Team",curT]:null,b.uniform?["No.","#"+b.uniform]:null,(b.pos||b.role)?["Position",posName(b)]:null,b.born?["Age",`${ageOn(b.born)}`,`Born ${born}`]:null,
   b.country?["From",`${flag(b.country)} ${COUNTRY[b.country]||b.country}`]:null].filter(Boolean);
  who.querySelector(".bio")?.remove();
- who.insertAdjacentHTML("beforeend",`<dl class="bio">${facts.map(([k,v,t])=>`<div${t?` title="${esc(t)}"`:""}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`);
+ who.insertAdjacentHTML("beforeend",`<dl class="bio">${facts.map(([k,v,t])=>`<div${t?` title="${esc(t)}"`:""}><dt>${esc(k)}</dt><dd${k==="Team"?' class="tmname"':""}>${esc(v)}</dd></div>`).join("")}</dl>`);
  // the bio's team is the current one: use it for the team mark and the line under the name
  if(b.team){const tm=document.querySelector(".hero .teammark");if(tm&&!tm.querySelector(`[data-name^="${CSS.escape(b.team)} ·"]`)){tm.outerHTML=teamMark(b.team);decorate()}
-  const p=who.querySelector("p");if(p)p.textContent=b.team}}
+}}
 
 async function biosAdmin(){const box=$("bios");if(!box)return;
  if(!admin){box.innerHTML=`<h1>Player bios</h1><p class="mute">Sign in with the admin account to add player bios.</p>`;return}

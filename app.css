@@ -1118,3 +1118,6 @@ html.pb .vt.ct.pdb button.sorter.on{text-decoration:underline;text-underline-off
 @media(max-width:640px){.top nav[aria-label="Main"]{gap:0 16px!important;flex-wrap:nowrap!important}.top nav[aria-label="Main"] a{font-size:14px}}
 @media(max-width:640px){.top nav[aria-label="Main"]{max-width:100%;overflow-x:auto;scrollbar-width:none;gap:0 18px!important}.top nav[aria-label="Main"] a{flex:none}}
 @media(max-width:640px){html .top nav[aria-label="Main"]{justify-content:flex-start!important;gap:0 16px!important}html .top nav[aria-label="Main"] a{padding:6px 0!important;margin:0!important;min-width:0!important}}
+.hero.nocard .who dl.bio{grid-row:2;align-self:start;margin-top:6px!important}
+.hero.nocard .who h1{grid-row:1}
+.hero.nocard{padding-top:18px!important;padding-bottom:18px!important}
