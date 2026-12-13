@@ -1121,3 +1121,10 @@ html.pb .vt.ct.pdb button.sorter.on{text-decoration:underline;text-underline-off
 .hero.nocard .who dl.bio{grid-row:2;align-self:start;margin-top:6px!important}
 .hero.nocard .who h1{grid-row:1}
 .hero.nocard{padding-top:18px!important;padding-bottom:18px!important}
+/* zebra rows in every table */
+html.pb .vt tbody tr:not(.grp):not(.zoomrow):nth-child(even){background:#f6f6f7}
+html.pb .vt tbody tr:not(.grp):not(.zoomrow):nth-child(even)>th[scope]{background:#f6f6f7}
+html.pb .vt tbody tr:not(.grp):not(.zoomrow):nth-child(odd)>th[scope]{background:#fff}
+html.pb .vt tbody tr:not(.grp):not(.zoomrow):hover,html.pb .vt tbody tr:not(.grp):not(.zoomrow):hover>th[scope]{background:#eef0f3}
+html.pb .vt tbody tr.hl,html.pb .vt tbody tr.hl>th[scope]{background:#fff6d6!important}
+html:not(.pb) .vt tbody tr:not(.grp):nth-child(even){background:rgba(255,255,255,.035)}
