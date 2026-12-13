@@ -638,9 +638,12 @@ function editor(id,ver,dropped,note){let cover,c,vs;const inbox=!id;
  const close=()=>{d.close();d.remove()};q("[data-x]").onclick=close;d.oncancel=e=>{e.preventDefault();close()};
  const removeFile=p=>{if(!p||!p.startsWith(id+"/"))return Promise.resolve();let uses=0;for(const m of photos.values())for(const x of m.values())if(x===p)uses++;return uses>1?Promise.resolve():api("/storage/v1/object/cards/"+p,{method:"DELETE"}).catch(()=>{})};
  q("[data-save]").onclick=async()=>{const v=sel.value,old=saved();q("[data-save]").disabled=true;msg("Saving…");
-  try{const blob=await new Promise(r=>result.toBlob(r,"image/jpeg",.88));
-   const path=`${id}/${slug(v.toLowerCase())}-${Date.now()}.jpg`;
-   await api("/storage/v1/object/cards/"+path,{method:"POST",headers:{"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:blob});
+  try{// team logos keep their transparency as PNG, at most 600px across
+   const logo=id.startsWith("c-slot-team-");let out=result;
+   if(logo){const k=Math.min(1,600/Math.max(result.width,result.height));out=document.createElement("canvas");out.width=Math.round(result.width*k);out.height=Math.round(result.height*k);out.getContext("2d").drawImage(result,0,0,out.width,out.height)}
+   const type=logo?"image/png":"image/jpeg",blob=await new Promise(r=>out.toBlob(r,type,.88));
+   const path=`${id}/${slug(v.toLowerCase())}-${Date.now()}.${logo?"png":"jpg"}`;
+   await api("/storage/v1/object/cards/"+path,{method:"POST",headers:{"Content-Type":type,"cache-control":"max-age=31536000"},body:blob});
    await api("/rest/v1/photos?on_conflict=card_id,version",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({card_id:id,version:v,path})});
    if(old)await removeFile(old);await loadPhotos();redraw();const done=headingOf();close();if(inbox)editor(null,null,null,"Saved to "+done+". Add another photo?")}
   catch(e){msg("Not saved: "+e.message);q("[data-save]").disabled=false}};
