@@ -148,7 +148,7 @@ function parallelPicker(){const fams=new Map();
   return `<a href="#parallel=${pslug(n)}">${esc(label(n))}<small>${plural(cs.length,"card")}${r.length?" · "+(r.length>2?`/${r[0]} to /${r[r.length-1]}`:r.map(x=>"/"+x).join(" or ")):""}</small></a>`}).join("")}</div>`).join("")}
 
 function setPage(active){let tab="Base",par=null;
- const names=[...TABS,"Parallels"];
+ const names=[...TABS];
  const filtered=(list,q,s,tm,rc)=>list.filter(c=>(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
  $("stats").innerHTML=[["Base cards",cards.filter(c=>c.type==="Base").length],["Players",players.size],["Checklist entries",cards.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("");
  $("team").innerHTML='<option value="">All teams</option>'+[...new Set(ROWS.map(r=>r[4]))].sort().map(t=>`<option>${esc(t)}</option>`).join("");
@@ -175,7 +175,7 @@ function setPage(active){let tab="Base",par=null;
  // the parallel being viewed lives in the address, so back works and links can be shared
  let shown=null;
  function route(){const h=location.hash;if(active&&!active())return;if(h===shown)return;shown=h;
-  if(h.startsWith("#parallel")){par=[...parallels().keys()].find(n=>h==="#parallel="+pslug(n))||null;setTab("Parallels");$("tabs").scrollIntoView()}
+  if(h.startsWith("#parallel")){par=null;setTab("Base")}
   else if(h.startsWith("#subset=")){const sb=[...new Set(cards.map(c=>c.sub))].find(x=>slug(x.toLowerCase())===h.slice(8));if(sb){par=null;setTab(cards.find(c=>c.sub===sb).type,sb);$("tabs").scrollIntoView()}else setTab("Base")}
   else{par=null;setTab(names.includes(tab)&&tab!=="Parallels"?tab:"Base")}}
  $("tabs").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const t=e.target.textContent;
