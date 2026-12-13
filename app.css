@@ -969,3 +969,17 @@ html.pb .viewbar:has(.grpbar) .grpbar button{border-left:1px solid var(--ink)}
 html.pb .viewbar .grpbar{display:flex;gap:8px;margin-right:auto}
 html.pb .viewbar .grpbar button{border:1px solid var(--ink)!important;border-radius:6px!important}
 html.pb .viewbar .grpbar button[aria-pressed="true"]{background:var(--ink)!important;color:#fff!important}
+/* player page: which set you're looking at */
+.psets{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 0}
+.psets .pslabel{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.pschips{display:flex;gap:8px;flex-wrap:wrap}
+html.pb .pschips button{border:1px solid var(--line)!important;background:var(--panel,#fff)!important;color:var(--ink)!important;padding:7px 12px;font-size:12px;letter-spacing:.02em;text-transform:none;font-weight:600}
+html.pb .pschips button small{color:var(--mute);font-weight:500;margin-left:4px}
+html.pb .pschips button[aria-pressed="true"]{border-color:var(--ink)!important;background:var(--ink)!important;color:#fff!important}
+html.pb .pschips button[aria-pressed="true"] small{color:#ccc}
+.psethead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0 0;padding:0 0 14px;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#b3261e,#d9822b,#d4b02a,#2e8b57,#2b6cb0,#6b3fa0) 1}
+.psethead small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.psethead h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.01em}.psethead h2 a{color:inherit;text-decoration:none}.psethead h2 a:hover{text-decoration:underline}
+#psetlinks{display:flex;gap:18px}#psetlinks a{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;padding-bottom:2px}#psetlinks a:hover{border-bottom-color:var(--ink)}
+@media(max-width:640px){.psethead h2{font-size:22px}#psetlinks{gap:12px}#psetlinks a{font-size:11px}}
+html.pb .psethead h2,.psethead h2{text-transform:none!important;letter-spacing:-.01em!important}

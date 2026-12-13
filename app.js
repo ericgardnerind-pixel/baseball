@@ -309,10 +309,12 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const base=cards.filter(c=>c.sub==="BASE CARDS").sort(cmp),at=base.findIndex(c=>c.p.some(p=>fold(p.name)===me));
  const nb=d=>{const c=base[at+d];return c?`<a href="${playerUrl(c.p[0].name)}">${d<0?"← ":""}${c.num} ${esc(c.p[0].name)}${d>0?" →":""}</a>`:"<span></span>"};
  const mates=[...players].filter(([k,y])=>k!==me&&teams.some(t=>y.teams.has(t))).map(([k,y])=>y.name).sort();
- const set=mine[0].set;
- box.innerHTML=`<div class="hero">${art(mine.find(c=>c.sub==="BASE CARDS")||mine[0])}<div class="who">${headshot(x.name,"big")}<h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p><p>${esc(set)}</p></div>
+ const set=mine[0].set,sets=[...new Set(mine.map(c=>c.set))];
+ const SETLINK={"2026 Topps Chrome Update Series Baseball":SET_PATH}; box.innerHTML=`<div class="hero">${art(mine.find(c=>c.sub==="BASE CARDS")||mine[0])}<div class="who">${headshot(x.name,"big")}<h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p></div>
  <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Variations to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>
- <div class="split nosplit"><div class="tools ptools"><select id="pcard" aria-label="Card">${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<optgroup label="${t} (${l.length})">${l.map(c=>`<option value="${cardId(c)}">${esc(title(c.sub))} · ${c.num} (${versionsOf(c).length})</option>`).join("")}</optgroup>`:""}).join("")}</select></div>
+ <div class="psets"><span class="pslabel">${sets.length===1?"In 1 set":"In "+sets.length+" sets"}</span><div class="pschips">${sets.map(st=>`<button type="button" data-pset="${esc(st)}">${esc(st)} <small>${plural(mine.filter(c=>c.set===st).length,"card")}</small></button>`).join("")}</div></div>
+ <div class="psethead"><div><small>Viewing</small><h2 id="psetname"></h2></div><nav id="psetlinks"></nav></div>
+ <div class="split nosplit"><div class="tools ptools"><select id="pcard" aria-label="Card"></select></div>
  <div class="main">${TABS.flatMap(t=>mine.filter(c=>c.type===t)).map(c=>cardSection(c,me)).join("")}</div></div>
  ${at>-1?`<div class="pager">${nb(-1)}${nb(1)}</div>`:""}
  <h2>${teams.length===1?"More "+esc(teams[0]):"Teammates"} in this set</h2><ul class="mates">${mates.map(n=>`<li><a href="${playerUrl(n)}">${esc(n)}</a></li>`).join("")}</ul>`;
@@ -320,7 +322,15 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const secs=[...box.querySelectorAll(".cardsec")];let cur;
  const show=view=>{const c=mine.find(c=>cardId(c)===cur.id);cur.querySelector(".vbody").innerHTML=view==="table"?popTable(c):versions(c,view);
   for(const b of cur.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",b.dataset.view===view)};
- const pick=()=>{cur=secs.find(s=>s.id===location.hash.slice(1))||secs[0];
+ let shown="";
+ // the set picker decides which cards the card dropdown lists
+ const useSet=st=>{if(st===shown)return;shown=st;const l=mine.filter(c=>c.set===st);
+  $("pcard").innerHTML=TABS.map(t=>{const g=l.filter(c=>c.type===t);return g.length?`<optgroup label="${t} (${g.length})">${g.map(c=>`<option value="${cardId(c)}">${esc(title(c.sub))} · ${c.num} (${versionsOf(c).length})</option>`).join("")}</optgroup>`:""}).join("");
+  $("psetname").innerHTML=SETLINK[st]?`<a href="${SETLINK[st]}">${esc(st)}</a>`:esc(st);
+  $("psetlinks").innerHTML=SETLINK[st]?[["","Overview"],["#checklist","Checklist"],["#odds","Parallels and odds"]].map(([h,n])=>`<a href="${SETLINK[st]}${h}">${n}</a>`).join(""):"";
+  for(const b of box.querySelectorAll("[data-pset]"))b.setAttribute("aria-pressed",b.dataset.pset===st)};
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-pset]");if(!b)return;const c=mine.find(c=>c.set===b.dataset.pset);history.replaceState(null,"","#"+cardId(c));pick()});
+ const pick=()=>{cur=secs.find(s=>s.id===location.hash.slice(1))||secs[0];useSet(mine.find(c=>cardId(c)===cur.id).set);
   for(const s of secs){s.hidden=s!==cur;if(s!==cur)s.querySelector(".vbody").innerHTML=""}
   $("pcard").value=cur.id;
   show(savedView())};
