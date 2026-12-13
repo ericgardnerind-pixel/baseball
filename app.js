@@ -270,10 +270,26 @@ const cardList=(list,ver)=>savedView()==="table"?`<div class="tcount"><b>${plura
 function subsetList(subs){// [sub, number of cards]
  return savedView()==="table"?table("ls",["Subset","Cards"],subs.map(([x,n])=>`<tr><th scope="row"><a href="${subUrl(x)}">${esc(title(x))}</a></th><td>${n}</td></tr>`).join("")):`<div class="subs">${subs.map(([x,n])=>`<a href="${subUrl(x)}">${esc(title(x))}<small>${plural(n,"card")}</small></a>`).join("")}</div>`}
 
-function playersPage(){const box=$("page"),list=[...players].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,x])=>{const mine=[...x.cards].sort(bySet);return{x,mine,teams:[...x.teams].join(" / "),autos:mine.filter(c=>c.type.startsWith("Auto")).length}});
- const first=p=>p.mine.find(c=>c.sub==="BASE CARDS")||p.mine[0];
- const draw=()=>box.innerHTML=viewbar()+(savedView()==="table"?`<div class="tcount"><b>${plural(list.length,"player")}</b></div>`+table("pl",["","Player","Cards","Autos"],list.map(p=>`<tr class="cardrow"><td class="pic">${art(first(p))}</td><th scope="row"><a href="${playerUrl(p.x.name)}">${esc(p.x.name)}</a><small class="tm">${esc(p.teams)}</small></th><td class="n"><span class="rb plain">${p.mine.length}</span></td><td class="n">${p.autos?`<span class="rb cool">${p.autos}</span>`:"–"}</td></tr>`).join("")):`<div class="grid">${list.map(p=>`<a class="card" href="${playerUrl(p.x.name)}">${art(first(p))}<span class="row"><span class="name">${esc(p.x.name)}</span></span><span class="team">${esc(p.teams)}</span><span class="nv">${plural(p.mine.length,"card")}</span></a>`).join("")}</div>`);
- box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);draw()}});draw()}
+function playersPage(){const box=$("page");document.querySelector(".prose h1")&&(document.querySelector(".prose h1").textContent="Player database");
+ const rows=[...players].map(([k,x])=>{const mine=[...x.cards];return{k,x,name:x.name,mine,team:((mine.find(c=>c.sub==="BASE CARDS")||mine[0]).p.find(p=>fold(p.name)===k)||{}).team||[...x.teams][0]||"",
+  rc:mine.some(c=>c.rc),cards:mine.length,autos:mine.filter(c=>c.type.startsWith("Auto")).length,vars:mine.reduce((n,c)=>n+versionsOf(c).length,0),sets:[...new Set(mine.map(c=>c.set))],bio:null}});
+ const st={q:"",team:"",role:"",rc:false,sort:"name",dir:1};
+ const val=(r,k)=>k==="name"?r.name.split(" ").slice(-1)[0]+" "+r.name:k==="team"?r.team:k==="role"?(r.bio?.role||"~"):k==="age"?(r.bio?.born?-new Date(r.bio.born):null):k==="from"?(r.bio?.country?(COUNTRY[r.bio.country]||r.bio.country):null):k==="no"?(r.bio?.uniform?+r.bio.uniform:null):r[k];
+ const COLS=[["","",""],["name","Player"],["team","Team"],["role","Role"],["age","Age"],["from","From"],["sets","Sets"],["cards","Cards"],["autos","Autos"],["vars","Variations"]];
+ box.innerHTML=`<div class="tools ptools2"><input type="search" id="pq" placeholder="Find a player" aria-label="Find a player"><select id="pteam" aria-label="Team"></select><select id="prole" aria-label="Role"><option value="">All roles</option><option value="Pitcher">Pitchers</option><option value="Position">Position players</option></select><label><input type="checkbox" id="prc"> RC Only</label></div><div id="pout"></div>`;
+ const teams=()=>[...new Set(rows.map(r=>r.team).filter(Boolean))].sort();
+ const fillTeams=()=>{const v=$("pteam").value;$("pteam").innerHTML=`<option value="">All teams</option>`+teams().map(t=>`<option>${esc(t)}</option>`).join("");$("pteam").value=v};fillTeams();
+ const draw=()=>{const q=fold(st.q.trim());let l=rows.filter(r=>(!q||fold(r.name).includes(q)||fold(r.team).includes(q))&&(!st.team||r.team===st.team)&&(!st.role||r.bio?.role===st.role)&&(!st.rc||r.rc));
+  l.sort((a,b)=>{const x=val(a,st.sort),y=val(b,st.sort);if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;const c=typeof x==="number"?x-y:String(x).localeCompare(String(y));return c*st.dir||a.name.localeCompare(b.name)});
+  const head=COLS.map(([k,n])=>k?`<th><button type="button" class="sorter${st.sort===k?" on":""}" data-sort="${k}">${n}${st.sort===k?(st.dir>0?" ↑":" ↓"):""}</button></th>`:`<th></th>`).join("");
+  $("pout").innerHTML=`<div class="tcount"><b>${plural(l.length,"player")}</b></div><div class="scroll"><table class="vt ct pdb"><thead><tr>${head}</tr></thead><tbody>${l.map(r=>{const b=r.bio||{};
+   return `<tr><td class="hs">${headshot(r.name)}</td><th scope="row"><a href="${playerUrl(r.name)}">${esc(r.name)}</a>${r.rc?' <span class="tag rc">RC</span>':""}${b.uniform?`<small class="tm">#${esc(b.uniform)}</small>`:""}</th><td>${esc(r.team)}</td><td>${b.role?(b.role==="Pitcher"?"Pitcher":"Position"):'<span class="mute">–</span>'}</td><td class="n">${b.born?ageOn(b.born):'<span class="mute">–</span>'}</td><td>${b.country?`${flag(b.country)} ${esc(COUNTRY[b.country]||b.country)}`:'<span class="mute">–</span>'}</td><td class="n" title="${esc(r.sets.join(", "))}">${r.sets.length}</td><td class="n">${r.cards}</td><td class="n">${r.autos||'<span class="mute">0</span>'}</td><td class="n">${r.vars}</td></tr>`}).join("")}</tbody></table></div>`};
+ $("pq").oninput=e=>{st.q=e.target.value;draw()};$("pteam").onchange=e=>{st.team=e.target.value;draw()};$("prole").onchange=e=>{st.role=e.target.value;draw()};$("prc").onchange=e=>{st.rc=e.target.checked;draw()};
+ box.addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;const k=b.dataset.sort;st.dir=st.sort===k?-st.dir:(["cards","autos","vars","sets"].includes(k)?-1:1);st.sort=k;draw()});
+ draw();
+ // bios arrive after the page draws: they add role, age, country and the current team
+ window.__playersBios=async()=>{const bios=await api("/rest/v1/player_bios?select=player_key,uniform,country,role,born,team&limit=5000").catch(()=>[]);const m=new Map((bios||[]).map(b=>[b.player_key,b]));
+  for(const r of rows){const b=m.get(bioKey(r.k));if(b){r.bio=b;if(b.team)r.team=b.team}}fillTeams();draw()}}
 
 // the sets page comes with both layouts already built; this only switches between them
 function setsPage(){const grid=document.querySelector(".setindex"),tbl=document.querySelector(".settable");
@@ -927,7 +943,7 @@ async function adminQueue(){if(!$("admin"))return;await check();if(!admin)return
 
 (async()=>{const back=takeReturn();await Promise.all([loadMe(),check()]);if(back&&me?.pending&&!$("me")){location.href="/me/";return}
  accountButton();ownButtons();favButton();if($("me"))mePage();if($("member"))memberPage();
- if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue();newsHero();newsPage();postPage();writePage();bioHeader();biosAdmin()})();
+ if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue();newsHero();newsPage();postPage();writePage();bioHeader();biosAdmin();window.__playersBios&&window.__playersBios()})();
 
 // ---- a card at a glance: tap a row in any checklist table
 
