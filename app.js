@@ -918,7 +918,7 @@ async function adminQueue(){if(!$("admin"))return;await check();if(!admin)return
 
 (async()=>{const back=takeReturn();await Promise.all([loadMe(),check()]);if(back&&me?.pending&&!$("me")){location.href="/me/";return}
  accountButton();ownButtons();favButton();if($("me"))mePage();if($("member"))memberPage();
- if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue()})();
+ if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue();newsHero();newsPage();postPage();writePage()})();
 
 // ---- a card at a glance: tap a row in any checklist table
 
@@ -944,3 +944,87 @@ document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-pop],a.
 
 /* card/table switcher sits on the count line, right above the table */
 (()=>{const seat=()=>{document.querySelectorAll(".viewbar:not(.seated)").forEach(v=>{const p=v.parentElement;if(!p)return;const c=[...p.querySelectorAll(".tcount")].find(t=>v.compareDocumentPosition(t)&4);let row=c;if(!row){const h=[...p.children].find(e=>e!==v&&/^H2$/.test(e.tagName));if(!h)return;row=h}row.classList.add("vbrow");row.append(v);v.classList.add("seated")})};new MutationObserver(seat).observe(document.documentElement,{childList:true,subtree:true});seat()})();
+
+// ---- articles: homepage hero, /news/, /news/<slug>, /news/write/
+const KINDS=["New release","News","Guide","Checklist","Market"];
+const coverUrl=p=>p?photoUrl(p):"";
+const artUrl=a=>"/news/"+a.slug;
+const when=d=>d?new Date(d).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):"Draft";
+const slugify=t=>t.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
+const ARTSEL="id,slug,title,dek,kind,cover_path,published,featured,published_at,updated_at";
+// a small, safe subset of markdown: everything is escaped first
+function md(src){const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g,"$1<i>$2</i>")
+  .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g,(m,t,u)=>`<a href="${u}"${u[0]==="/"?"":' target="_blank" rel="noopener"'}>${t}</a>`);
+ return String(src||"").replace(/\r/g,"").split(/\n{2,}/).map(b=>b.trim()).filter(Boolean).map(b=>{
+  let m;if(m=b.match(/^###\s+(.*)$/s))return `<h3>${inl(m[1])}</h3>`;if(m=b.match(/^##\s+(.*)$/s))return `<h2>${inl(m[1])}</h2>`;
+  if(m=b.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/))return `<figure><img src="${esc(m[2])}" alt="${esc(m[1])}" loading="lazy">${m[1]?`<figcaption>${esc(m[1])}</figcaption>`:""}</figure>`;
+  const ls=b.split("\n");if(ls.every(l=>/^[-*]\s+/.test(l)))return `<ul>${ls.map(l=>`<li>${inl(l.replace(/^[-*]\s+/,""))}</li>`).join("")}</ul>`;
+  if(ls.every(l=>/^\d+[.)]\s+/.test(l)))return `<ol>${ls.map(l=>`<li>${inl(l.replace(/^\d+[.)]\s+/,""))}</li>`).join("")}</ol>`;
+  if(ls.every(l=>/^>\s?/.test(l)))return `<blockquote>${ls.map(l=>inl(l.replace(/^>\s?/,""))).join("<br>")}</blockquote>`;
+  return `<p>${ls.map(inl).join("<br>")}</p>`}).join("")}
+const artImg=(a,cls="")=>a.cover_path?`<span class="acover ${cls}"><img src="${esc(coverUrl(a.cover_path))}" alt="" loading="lazy"></span>`:`<span class="acover none ${cls}"><i></i></span>`;
+const artMeta=a=>`<span class="akind">${esc(a.kind||"News")}</span><span class="adate">${esc(when(a.published_at))}${a.published?"":" · not published"}</span>`;
+async function articles(q=""){return api(`/rest/v1/articles?select=${ARTSEL}&order=published_at.desc.nullsfirst,updated_at.desc${q}`).catch(()=>[])}
+
+async function newsHero(){const old=document.querySelector(".hero2");if(!old||document.body.dataset.page!=="home")return;
+ const list=(await articles("&published=eq.true&limit=6"));
+ if(!list.length){if(admin)old.insertAdjacentHTML("beforebegin",`<section class="newshero empty"><p class="eyebrow">Homepage feature</p><h2>Your articles show up here</h2><p class="mute">Write about new releases and news. The newest article, or the one you feature, fills this spot.</p><a class="btn primary" href="/news/write/">Write an article</a></section>`);return}
+ const top=list.find(a=>a.featured)||list[0],rest=list.filter(a=>a!==top).slice(0,4);
+ old.insertAdjacentHTML("beforebegin",`<section class="newshero"><a class="nlead" href="${artUrl(top)}">${artImg(top,"big")}<span class="txt">${artMeta(top)}<b>${esc(top.title)}</b>${top.dek?`<span class="dek">${esc(top.dek)}</span>`:""}<span class="more">Read the article →</span></span></a>
+  <div class="nside"><div class="sidehead"><b>Latest</b><a href="/news/">All news →</a>${admin?`<a href="/news/write/">+ Write</a>`:""}</div>${rest.length?rest.map(a=>`<a class="nitem" href="${artUrl(a)}">${artImg(a,"sm")}<span>${artMeta(a)}<b>${esc(a.title)}</b></span></a>`).join(""):`<p class="mute">More articles are on the way.</p>`}</div></section>`);
+ old.classList.add("slim")}
+
+async function newsPage(){const box=$("newslist");if(!box)return;const list=await articles(admin?"":"&published=eq.true");
+ box.innerHTML=`<div class="feedhead"><h1>News</h1>${admin?`<a class="btn primary" href="/news/write/">Write an article</a>`:""}</div>
+  ${list.length?`<div class="agrid">${list.map(a=>`<a class="acard" href="${a.published?artUrl(a):"/news/write/?id="+a.id}">${artImg(a)}<span class="txt">${artMeta(a)}<b>${esc(a.title)}</b>${a.dek?`<span class="dek">${esc(a.dek)}</span>`:""}</span></a>`).join("")}</div>`:`<p class="mute">No articles yet.</p>`}`}
+
+async function postPage(){const box=$("post");if(!box)return;
+ const seg=location.pathname.split("/")[2],s=((seg&&seg!=="post"?seg:"")||new URLSearchParams(location.search).get("s")||"").replace(/[^a-z0-9-]/g,"");
+ const [a]=s?await api(`/rest/v1/articles?select=${ARTSEL},body&slug=eq.${s}&limit=1`).catch(()=>[]):[];
+ if(!a){box.innerHTML=`<h1>Article not found</h1><p><a href="/news/">See all news →</a></p>`;return}
+ document.title=a.title+" | The Rainbow Index";
+ box.innerHTML=`<article class="article"><p class="ameta">${artMeta(a)}</p><h1>${esc(a.title)}</h1>${a.dek?`<p class="adek">${esc(a.dek)}</p>`:""}
+  ${admin?`<p><a class="btn" href="/news/write/?id=${a.id}">Edit article</a></p>`:""}
+  ${a.cover_path?`<figure class="acoverbig"><img src="${esc(coverUrl(a.cover_path))}" alt=""></figure>`:""}<div class="abody">${md(a.body)}</div>
+  <p class="aback"><a href="/news/">← All news</a></p></article>`}
+
+async function writePage(){const box=$("write");if(!box)return;
+ if(!admin){box.innerHTML=`<h1>Write an article</h1><p class="mute">Only the site admin can write articles. Sign in with the admin account first.</p>`;return}
+ const id=new URLSearchParams(location.search).get("id");
+ let a={title:"",slug:"",dek:"",body:"",kind:"New release",cover_path:null,published:false,featured:false};
+ if(id){const [x]=await api(`/rest/v1/articles?select=${ARTSEL},body&id=eq.${encodeURIComponent(id)}`).catch(()=>[]);if(x)a=x}
+ let slugTouched=!!a.slug;
+ box.innerHTML=`<div class="feedhead"><h1>${a.id?"Edit article":"Write an article"}</h1><a href="/news/">All news →</a></div>
+ <form class="wform" id="wf">
+  <label>Title<input name="title" required maxlength="160" value="${esc(a.title)}"></label>
+  <div class="row2"><label>Type<select name="kind">${KINDS.map(k=>`<option${k===a.kind?" selected":""}>${k}</option>`).join("")}</select></label>
+   <label>Web address<span class="slugin">/news/<input name="slug" required maxlength="90" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${esc(a.slug)}"></span></label></div>
+  <label>Summary <small>shown on the homepage and in lists</small><textarea name="dek" rows="2" maxlength="400">${esc(a.dek||"")}</textarea></label>
+  <div class="coverpick"><span class="lbl">Cover image <small>cropped to a wide 16:9 shape</small></span><div id="cprev">${a.cover_path?`<img src="${esc(coverUrl(a.cover_path))}" alt="">`:`<span class="mute">No cover yet</span>`}</div>
+   <label class="btn">Choose image<input type="file" id="cfile" accept="image/jpeg,image/png,image/webp" hidden></label>${a.cover_path?`<button type="button" class="btn" id="cdel">Remove cover</button>`:""}</div>
+  <label>Article<textarea name="body" rows="18" maxlength="60000">${esc(a.body||"")}</textarea>
+   <small class="mdhelp">Blank line starts a new paragraph · ## Heading · **bold** · *italic* · [link text](https://…) · - list item · &gt; quote · ![caption](https://image-url)</small></label>
+  <div class="checks"><label><input type="checkbox" name="published"${a.published?" checked":""}> Published</label><label><input type="checkbox" name="featured"${a.featured?" checked":""}> Feature on the homepage</label></div>
+  <div class="wbtns"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="wprev">Preview</button>${a.id?`<button class="btn danger" type="button" id="wdel">Delete</button>`:""}<span id="wmsg" class="mute"></span></div>
+ </form><div id="wpreview" class="article" hidden></div>`;
+ const f=$("wf"),msg=t=>$("wmsg").textContent=t;
+ f.title.addEventListener("input",()=>{if(!slugTouched)f.slug.value=slugify(f.title.value)});f.slug.addEventListener("input",()=>slugTouched=true);
+ $("cfile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;msg("Uploading cover…");
+  try{const bm=await createImageBitmap(file),W=1600,H=900,c=document.createElement("canvas");c.width=W;c.height=H;
+   const r=Math.max(W/bm.width,H/bm.height),w=bm.width*r,h=bm.height*r;c.getContext("2d").drawImage(bm,(W-w)/2,(H-h)/2,w,h);
+   const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.86)),path=`articles/${crypto.randomUUID()}.jpg`;
+   await api("/storage/v1/object/cards/"+path,{method:"POST",headers:{"Content-Type":"image/jpeg","cache-control":"max-age=31536000"},body:blob});
+   a.cover_path=path;$("cprev").innerHTML=`<img src="${esc(coverUrl(path))}" alt="">`;msg("Cover ready. Save to keep it.")}catch(err){msg("Upload failed: "+err.message)}});
+ box.addEventListener("click",async e=>{
+  if(e.target.id==="cdel"){a.cover_path=null;$("cprev").innerHTML=`<span class="mute">No cover yet</span>`;e.target.remove();msg("Cover removed. Save to keep the change.")}
+  if(e.target.id==="wprev"){const p=$("wpreview");p.hidden=!p.hidden;e.target.textContent=p.hidden?"Preview":"Hide preview";
+   p.innerHTML=`<p class="ameta">${artMeta({...a,kind:f.kind.value,published:f.published.checked,published_at:a.published_at||(f.published.checked?new Date().toISOString():null)})}</p><h1>${esc(f.title.value)}</h1>${f.dek.value?`<p class="adek">${esc(f.dek.value)}</p>`:""}${a.cover_path?`<figure class="acoverbig"><img src="${esc(coverUrl(a.cover_path))}" alt=""></figure>`:""}<div class="abody">${md(f.body.value)}</div>`}
+  if(e.target.id==="wdel"&&confirm("Delete this article? This can't be undone.")){try{await api(`/rest/v1/articles?id=eq.${a.id}`,{method:"DELETE"});location.href="/news/"}catch(err){msg("Delete failed: "+err.message)}}});
+ f.addEventListener("submit",async e=>{e.preventDefault();msg("Saving…");
+  const row={title:f.title.value.trim(),slug:f.slug.value.trim(),kind:f.kind.value,dek:f.dek.value.trim()||null,body:f.body.value,cover_path:a.cover_path,published:f.published.checked,featured:f.featured.checked};
+  try{const H={"Content-Type":"application/json",Prefer:"return=representation"};
+   const [r]=a.id?await api(`/rest/v1/articles?id=eq.${a.id}`,{method:"PATCH",headers:H,body:JSON.stringify(row)}):await api("/rest/v1/articles",{method:"POST",headers:H,body:JSON.stringify(row)});
+   if(row.featured)await api(`/rest/v1/articles?featured=eq.true&id=neq.${r.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:'{"featured":false}'}).catch(()=>{});
+   const was=!a.id;a=r;if(was)history.replaceState(null,"","/news/write/?id="+r.id);
+   msg(r.published?"Saved and live. ":"Saved as a draft.");if(r.published)$("wmsg").insertAdjacentHTML("beforeend",`<a href="${artUrl(r)}">View it →</a>`)}
+  catch(err){msg(/duplicate|unique/i.test(err.message)?"That web address is already used by another article.":"Save failed: "+err.message)}})}
