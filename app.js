@@ -303,15 +303,21 @@ function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)
  
  <div class="vbody"></div></div></section>`}
 
+
+// team marks: an admin-uploadable spot per team, shown as the team's letters in its colors until a logo is added
+const TEAMC={"Angels":["LAA","#BA0021"],"Arizona Diamondbacks":["ARI","#A71930"],"Athletics":["ATH","#003831"],"Oakland Athletics":["OAK","#003831"],"Atlanta Braves":["ATL","#13274F"],"Baltimore Orioles":["BAL","#DF4601"],"Boston Red Sox":["BOS","#BD3039"],"Chicago Cubs":["CHC","#0E3386"],"Chicago White Sox":["CWS","#27251F"],"Cincinnati Reds":["CIN","#C6011F"],"Cleveland":["CLE","#00385D"],"Cleveland Guardians":["CLE","#00385D"],"Colorado Rockies":["COL","#33006F"],"Detroit Tigers":["DET","#0C2340"],"Florida Marlins":["FLA","#00A3E0"],"Houston Astros":["HOU","#002D62"],"Kansas City Royals":["KC","#004687"],"Los Angeles Dodgers":["LAD","#005A9C"],"Miami Marlins":["MIA","#00A3E0"],"Milwaukee Brewers":["MIL","#12284B"],"Minnesota Twins":["MIN","#002B5C"],"Montréal Expos":["MON","#003087"],"New York Giants":["NYG","#FD5A1E"],"New York Mets":["NYM","#002D72"],"New York Yankees":["NYY","#0C2340"],"Philadelphia Phillies":["PHI","#E81828"],"Pittsburgh Pirates":["PIT","#27251F"],"San Diego Padres":["SD","#2F241D"],"San Francisco Giants":["SF","#FD5A1E"],"Seattle Mariners":["SEA","#0C2C56"],"St. Louis Cardinals":["STL","#C41E3A"],"Tampa Bay Rays":["TB","#092C5C"],"Texas Rangers":["TEX","#003278"],"Toronto Blue Jays":["TOR","#134A8E"],"Washington Nationals":["WSH","#AB0003"]};
+const teamMark=t=>{if(!t)return"";const[ab,c]=TEAMC[t]||[t.split(" ").map(w=>w[0]).join("").slice(0,3),"#333"];
+ return `<div class="teammark"><span class="tlogo slot" data-slot="c-slot-team-${slug(fold(t).toLowerCase())}" data-name="${esc(t)} · Team logo" data-q="${esc(t)}" style="--tc:${c}"><i>${esc(ab)}</i></span><small>${esc(t)}</small></div>`};
 function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),box=$("page");
  const autos=mine.filter(c=>c.type.startsWith("Auto")).length,total=mine.reduce((n,c)=>n+versionsOf(c).length,0);
  const solo=mine.some(c=>c.rc&&c.p.length===1),teams=[...x.teams];
  const base=cards.filter(c=>c.sub==="BASE CARDS").sort(cmp),at=base.findIndex(c=>c.p.some(p=>fold(p.name)===me));
  const nb=d=>{const c=base[at+d];return c?`<a href="${playerUrl(c.p[0].name)}">${d<0?"← ":""}${c.num} ${esc(c.p[0].name)}${d>0?" →":""}</a>`:"<span></span>"};
  const mates=[...players].filter(([k,y])=>k!==me&&teams.some(t=>y.teams.has(t))).map(([k,y])=>y.name).sort();
+ const curTeam=((mine.find(c=>c.sub==="BASE CARDS")||mine[0]).p.find(p=>fold(p.name)===me)||{}).team||teams[0];
  const set=mine[0].set,sets=[...new Set(mine.map(c=>c.set))];
  const SETLINK={"2026 Topps Chrome Update Series Baseball":SET_PATH}; box.innerHTML=`<div class="hero nocard"><div class="who">${headshot(x.name,"big")}<h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p></div>
- <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Variations to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>
+ ${teamMark(curTeam)}</div>
  <div class="psets"><span class="pslabel">${sets.length===1?"In 1 set":"In "+sets.length+" sets"}</span><div class="pschips">${sets.map(st=>`<button type="button" data-pset="${esc(st)}">${esc(st)} <small>${plural(mine.filter(c=>c.set===st).length,"card")}</small></button>`).join("")}</div></div>
  <div class="psethead"><div><small>Viewing</small><h2 id="psetname"></h2></div><nav id="psetlinks"></nav></div>
  <div class="split nosplit"><div class="tools ptools"><select id="pcard" aria-label="Card"></select></div>

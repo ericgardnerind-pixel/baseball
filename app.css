@@ -1073,3 +1073,16 @@ html.pb .hero .who h1 button.fav.star.on{color:#d4a017!important;border-color:#d
 .cshead h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cshead h3 .tag.rc{position:static!important;top:auto!important;vertical-align:middle;align-self:center;margin:0}
 .cshead h3 span:not(.tag){margin-left:0}
+/* team mark in the player header */
+.teammark{display:flex;flex-direction:column;align-items:center;gap:6px;justify-self:end}
+.teammark small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:center;max-width:140px}
+html.pb span.tlogo.slot,span.tlogo.slot{position:relative;width:92px;height:92px;border-radius:50%!important;display:grid;place-items:center;background:var(--tc,#333);color:#fff;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
+span.tlogo i{font-style:normal;font-weight:900;font-size:26px;letter-spacing:-.01em}
+span.tlogo.has{background:#fff;box-shadow:none}span.tlogo.has i{display:none}
+span.tlogo img{width:100%;height:100%;object-fit:contain;border-radius:0!important}
+@media(max-width:640px){.hero.nocard{grid-template-columns:minmax(0,1fr) auto!important}html.pb span.tlogo.slot{width:60px;height:60px}span.tlogo i{font-size:17px}.teammark small{display:none}}
+.hero.nocard .teammark{margin-left:auto}
+html.pb span.tlogo.slot i,span.tlogo.slot i{all:unset;font-style:normal;font-weight:900;font-size:26px;letter-spacing:-.01em;color:#fff;font-family:inherit;line-height:1;position:relative;z-index:1}
+html.pb span.tlogo.slot::before,html.pb span.tlogo.slot::after{display:none!important}
+@media(max-width:640px){html.pb span.tlogo.slot i{font-size:17px}}
+.teammark small{display:none!important}
