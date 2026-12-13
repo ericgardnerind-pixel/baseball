@@ -209,7 +209,7 @@ const ebayLinks=(c,v)=>{const url=`https://www.ebay.com/sch/i.html?_sacat=261328
 const verArt=(c,v)=>art(c).replace("data-card=",`data-ver="${esc(v.n||"STANDARD")}" data-card=`);
 const verName=(v,name)=>`${esc(name)}${v.n==="MOLTEN MERCURY"?" <small>First Day Issue</small>":""}`;
 function versionTile(c,{v,name}){
- return `<li class="vtile">${verArt(c,v)}<b>${verName(v,name)}</b><span>${runText(c,v,"&nbsp;")}</span>${some(c,v)}<span class="buy">${ebayLinks(c,v)}</span></li>`}
+ return `<li class="vtile">${verArt(c,v)}<b>${verName(v,name)}</b><span class="runbuy"><span>${runText(c,v,"&nbsp;")}</span><span class="buy">${ebayLinks(c,v)}</span></span>${some(c,v)}</li>`}
 function versionRow(c,{v,name}){
  const odds=Object.entries(v.o).sort((a,b)=>odd(a[1])-odd(b[1])),best=odds[0];
  const all=odds.length>1?`<details class="odds"><summary>${esc(best[1])} ${esc(best[0])}</summary>${odds.slice(1).map(([k,o])=>`<div>${esc(o)} ${esc(k)}</div>`).join("")}</details>`:best?`${esc(best[1])} ${esc(best[0])}`:"–";

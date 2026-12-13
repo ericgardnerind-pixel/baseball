@@ -1137,3 +1137,5 @@ html.pb .vgroup>h4,.vgroup>h4{display:block;background:#3d3d42!important;color:#
 html.pb .vgroup>h4 b{color:#fff;margin:0;font-weight:800}
 .vgroup>h4 .n,.vgroup>h4 .low{display:none}
 .vgroup:first-child>h4{margin-top:6px!important}
+.vtile .runbuy{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vtile .runbuy .buy{margin:0!important;font-size:12px;white-space:nowrap}
