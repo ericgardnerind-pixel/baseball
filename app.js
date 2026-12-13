@@ -159,7 +159,8 @@ function parallelPicker(){const fams=new Map();
   return `<a href="#parallel=${pslug(n)}">${esc(label(n))}<small>${plural(cs.length,"card")}${r.length?" · "+(r.length>2?`/${r[0]} to /${r[r.length-1]}`:r.map(x=>"/"+x).join(" or ")):""}</small></a>`}).join("")}</div>`).join("")}
 
 function setPage(active){let tab="Base",par=null;const cards=CARDS_HERE();
- const names=[...TABS];
+ // only the tabs this set has cards for
+ const names=TABS.filter(t=>cards.some(c=>c.type===t));
  const filtered=(list,q,s,tm,rc)=>list.filter(c=>(!s||c.sub===s)&&(!tm||c.p.some(p=>p.team===tm))&&(!rc||c.rc)&&(!q||fold(c.num+" "+c.p.map(p=>p.name+" "+p.team).join(" ")).includes(q)));
  $("stats").innerHTML=[["Base cards",cards.filter(c=>c.type==="Base").length],["Players",new Set(cards.flatMap(c=>c.p.map(p=>fold(p.name)))).size],["Checklist entries",cards.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("");
  $("team").innerHTML='<option value="">All teams</option>'+[...new Set(cards.flatMap(c=>c.p.map(p=>p.team)))].filter(Boolean).sort().map(t=>`<option>${esc(t)}</option>`).join("");
