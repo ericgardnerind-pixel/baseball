@@ -1128,3 +1128,7 @@ html.pb .vt tbody tr:not(.grp):not(.zoomrow):nth-child(odd)>th[scope]{background
 html.pb .vt tbody tr:not(.grp):not(.zoomrow):hover,html.pb .vt tbody tr:not(.grp):not(.zoomrow):hover>th[scope]{background:#eef0f3}
 html.pb .vt tbody tr.hl,html.pb .vt tbody tr.hl>th[scope]{background:#fff6d6!important}
 html:not(.pb) .vt tbody tr:not(.grp):nth-child(even){background:rgba(255,255,255,.035)}
+/* style group rows: a darker bar with just the name */
+html.pb .vt tr.grp th,html.pb .vt.pv tr.grp th,html.pb #p-odds .vt.ct.od tr.grp th,html.pb .cardsec .vt tr.grp th{background:#3d3d42!important;color:#fff!important;font-size:11px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px!important;border:0!important}
+html.pb .vt tr.grp th b{color:#fff;margin:0}
+html.pb .vt tr.grp th .n,html.pb .vt tr.grp th .low{display:none}

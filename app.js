@@ -234,7 +234,7 @@ function versionGroups(c){const vs=versionsOf(c),std=vs.find(v=>!v.n||v.n==="BAS
 const runSize=(c,v)=>{const r=run(c,v);if(r)return r;const e=parseFloat(String(est(c,v)).replace(/[^0-9.]/g,""));return 1e9+(e||0)};
 const sortByRun=(c,list)=>list.map((x,i)=>({x,i,k:runSize(c,x.v)})).sort((a,b)=>b.k-a.k||a.i-b.i).map(o=>o.x);
 const groupHead=(c,{f,list:all})=>{const list=all.filter(x=>!x.base),runs=list.map(x=>run(c,x.v)).filter(Boolean);
- return `<b>${f}</b><span class="n">${list.length}</span><span class="low">${runs.length?"down to /"+Math.min(...runs):""}</span>`};
+ return `<b>${f}</b>`};
 function versions(c,view){const groups=versionGroups(c);
  if(view==="table")return `<div class="scroll"><table class="vt"><thead><tr><th>Photo</th><th>Variation</th><th>Print run</th><th>Best pack odds</th><th>eBay</th></tr></thead>${groups.map(g=>`<tbody>${g.f?`<tr class="grp"><th colspan="5">${groupHead(c,g)}</th></tr>`:""}${g.list.map(x=>versionRow(c,x)).join("")}</tbody>`).join("")}</table></div>`;
  return groups.map(g=>`<div class="vgroup">${g.f?`<h4>${groupHead(c,g)}</h4>`:""}<ul class="vgrid">${g.list.map(x=>versionTile(c,x)).join("")}</ul></div>`).join("")}
