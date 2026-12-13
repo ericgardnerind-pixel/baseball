@@ -132,8 +132,9 @@ function search(){if(!$("pq"))return;
 const pslug=n=>slug(n.toLowerCase());
 let parIndex;
 function parallels(){if(parIndex)return parIndex;parIndex=new Map();
- for(const c of cards)for(const v of versionsOf(c)){if(!v.n||v.n==="BASE")continue;
-  (parIndex.get(v.n)??parIndex.set(v.n,[]).get(v.n)).push(c)}
+ // autograph sets keep their parallels under the Autographs tab
+ for(const c of cards){if(c.type.startsWith("Auto"))continue;for(const v of versionsOf(c)){if(!v.n||v.n==="BASE")continue;
+  (parIndex.get(v.n)??parIndex.set(v.n,[]).get(v.n)).push(c)}}
  return parIndex}
 const runsOf=(n,l)=>[...new Set(l.map(c=>RUNS[`${c.sub}|${n}`]).filter(Boolean))].sort((a,b)=>a-b);
 function parallelPicker(){const fams=new Map();
