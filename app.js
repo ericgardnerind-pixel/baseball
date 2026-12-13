@@ -274,8 +274,8 @@ function playersPage(){const box=$("page");document.querySelector(".prose h1")&&
  const rows=[...players].map(([k,x])=>{const mine=[...x.cards];return{k,x,name:x.name,mine,team:((mine.find(c=>c.sub==="BASE CARDS")||mine[0]).p.find(p=>fold(p.name)===k)||{}).team||[...x.teams][0]||"",
   rc:mine.some(c=>c.rc),cards:mine.length,autos:mine.filter(c=>c.type.startsWith("Auto")).length,vars:mine.reduce((n,c)=>n+versionsOf(c).length,0),sets:[...new Set(mine.map(c=>c.set))],bio:null}});
  const st={q:"",team:"",role:"",rc:false,sort:"name",dir:1};
- const val=(r,k)=>k==="name"?r.name.split(" ").slice(-1)[0]+" "+r.name:k==="team"?r.team:k==="role"?(r.bio?.role||"~"):k==="age"?(r.bio?.born?-new Date(r.bio.born):null):k==="from"?(r.bio?.country?(COUNTRY[r.bio.country]||r.bio.country):null):k==="no"?(r.bio?.uniform?+r.bio.uniform:null):r[k];
- const COLS=[["","",""],["name","Player"],["team","Team"],["role","Role"],["age","Age"],["from","From"],["sets","Sets"],["cards","Cards"],["autos","Autos"],["vars","Variations"]];
+ const val=(r,k)=>k==="name"?r.name.split(" ").slice(-1)[0]+" "+r.name:k==="team"?r.team:k==="role"?(r.bio?posShort(r.bio)||"~":"~"):k==="age"?(r.bio?.born?-new Date(r.bio.born):null):k==="from"?(r.bio?.country?(COUNTRY[r.bio.country]||r.bio.country):null):k==="no"?(r.bio?.uniform?+r.bio.uniform:null):r[k];
+ const COLS=[["","",""],["name","Player"],["team","Team"],["role","Pos"],["age","Age"],["from","From"],["sets","Sets"],["cards","Cards"],["autos","Autos"],["vars","Variations"]];
  box.innerHTML=`<div class="tools ptools2"><input type="search" id="pq" placeholder="Find a player" aria-label="Find a player"><select id="pteam" aria-label="Team"></select><select id="prole" aria-label="Role"><option value="">All roles</option><option value="Pitcher">Pitchers</option><option value="Position">Position players</option></select><label><input type="checkbox" id="prc"> RC Only</label></div><div id="pout"></div>`;
  const teams=()=>[...new Set(rows.map(r=>r.team).filter(Boolean))].sort();
  const fillTeams=()=>{const v=$("pteam").value;$("pteam").innerHTML=`<option value="">All teams</option>`+teams().map(t=>`<option>${esc(t)}</option>`).join("");$("pteam").value=v};fillTeams();
@@ -283,12 +283,12 @@ function playersPage(){const box=$("page");document.querySelector(".prose h1")&&
   l.sort((a,b)=>{const x=val(a,st.sort),y=val(b,st.sort);if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;const c=typeof x==="number"?x-y:String(x).localeCompare(String(y));return c*st.dir||a.name.localeCompare(b.name)});
   const head=COLS.map(([k,n])=>k?`<th><button type="button" class="sorter${st.sort===k?" on":""}" data-sort="${k}">${n}${st.sort===k?(st.dir>0?" ↑":" ↓"):""}</button></th>`:`<th></th>`).join("");
   $("pout").innerHTML=`<div class="tcount"><b>${plural(l.length,"player")}</b></div><div class="scroll"><table class="vt ct pdb"><thead><tr>${head}</tr></thead><tbody>${l.map(r=>{const b=r.bio||{};
-   return `<tr><td class="hs">${headshot(r.name)}</td><th scope="row"><a href="${playerUrl(r.name)}">${esc(r.name)}</a>${r.rc?' <span class="tag rc">RC</span>':""}${b.uniform?`<small class="tm">#${esc(b.uniform)}</small>`:""}</th><td>${esc(r.team)}</td><td>${b.role?(b.role==="Pitcher"?"Pitcher":"Position"):'<span class="mute">–</span>'}</td><td class="n">${b.born?ageOn(b.born):'<span class="mute">–</span>'}</td><td>${b.country?`${flag(b.country)} ${esc(COUNTRY[b.country]||b.country)}`:'<span class="mute">–</span>'}</td><td class="n" title="${esc(r.sets.join(", "))}">${r.sets.length}</td><td class="n">${r.cards}</td><td class="n">${r.autos||'<span class="mute">0</span>'}</td><td class="n">${r.vars}</td></tr>`}).join("")}</tbody></table></div>`};
+   return `<tr><td class="hs">${headshot(r.name)}</td><th scope="row"><a href="${playerUrl(r.name)}">${esc(r.name)}</a>${r.rc?' <span class="tag rc">RC</span>':""}${b.uniform?`<small class="tm">#${esc(b.uniform)}</small>`:""}</th><td>${esc(r.team)}</td><td title="${esc(posName(b))}">${posShort(b)?esc(posShort(b)):'<span class="mute">–</span>'}</td><td class="n">${b.born?ageOn(b.born):'<span class="mute">–</span>'}</td><td>${b.country?`${flag(b.country)} ${esc(COUNTRY[b.country]||b.country)}`:'<span class="mute">–</span>'}</td><td class="n" title="${esc(r.sets.join(", "))}">${r.sets.length}</td><td class="n">${r.cards}</td><td class="n">${r.autos||'<span class="mute">0</span>'}</td><td class="n">${r.vars}</td></tr>`}).join("")}</tbody></table></div>`};
  $("pq").oninput=e=>{st.q=e.target.value;draw()};$("pteam").onchange=e=>{st.team=e.target.value;draw()};$("prole").onchange=e=>{st.role=e.target.value;draw()};$("prc").onchange=e=>{st.rc=e.target.checked;draw()};
  box.addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;const k=b.dataset.sort;st.dir=st.sort===k?-st.dir:(["cards","autos","vars","sets"].includes(k)?-1:1);st.sort=k;draw()});
  draw();
  // bios arrive after the page draws: they add role, age, country and the current team
- window.__playersBios=async()=>{const bios=await api("/rest/v1/player_bios?select=player_key,uniform,country,role,born,team&limit=5000").catch(()=>[]);const m=new Map((bios||[]).map(b=>[b.player_key,b]));
+ window.__playersBios=async()=>{const bios=await api("/rest/v1/player_bios?select=player_key,uniform,country,role,pos,born,team&limit=5000").catch(()=>[]);const m=new Map((bios||[]).map(b=>[b.player_key,b]));
   for(const r of rows){const b=m.get(bioKey(r.k));if(b){r.bio=b;if(b.team)r.team=b.team}}fillTeams();draw()}}
 
 // the sets page comes with both layouts already built; this only switches between them
@@ -1063,10 +1063,13 @@ const COUNTRY={US:"USA",DO:"Dominican Republic",VE:"Venezuela",CU:"Cuba",MX:"Mex
 const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>0x1F1A5+c.charCodeAt(0))):"";
 const ageOn=d=>{const b=new Date(d+"T12:00:00"),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a};
 const hand={R:"R",L:"L",S:"Switch"};
+const POS={C:"Catcher","1B":"First base","2B":"Second base","3B":"Third base",SS:"Shortstop",LF:"Left field",CF:"Center field",RF:"Right field",OF:"Outfield",DH:"Designated hitter",UT:"Utility",IF:"Infield",P:"Pitcher",SP:"Starting pitcher",RP:"Relief pitcher",CL:"Closer"};
+function posName(b){return b.pos?(POS[b.pos]||b.pos):b.role==="Pitcher"?"Pitcher":b.role?"Position player":""}
+function posShort(b){return b.pos&&b.pos!=="P"?b.pos:b.role==="Pitcher"?"P":b.role?"Hitter":""}
 async function bioHeader(){if(document.body.dataset.page!=="player")return;const who=document.querySelector(".hero .who");if(!who)return;
  const [b]=await api(`/rest/v1/player_bios?select=*&player_key=eq.${encodeURIComponent(bioKey(document.body.dataset.player))}`).catch(()=>[])||[];if(!b)return;
  const born=b.born?new Date(b.born+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
- const facts=[b.uniform?["No.","#"+b.uniform]:null,b.role?["Role",b.role==="Pitcher"?"Pitcher":"Position player"]:null,b.born?["Age",`${ageOn(b.born)}`,`Born ${born}`]:null,
+ const facts=[b.uniform?["No.","#"+b.uniform]:null,(b.pos||b.role)?["Position",posName(b)]:null,b.born?["Age",`${ageOn(b.born)}`,`Born ${born}`]:null,
   b.country?["From",`${flag(b.country)} ${COUNTRY[b.country]||b.country}`]:null].filter(Boolean);
  who.querySelector(".bio")?.remove();
  who.insertAdjacentHTML("beforeend",`<dl class="bio">${facts.map(([k,v,t])=>`<div${t?` title="${esc(t)}"`:""}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`);
@@ -1077,18 +1080,24 @@ async function bioHeader(){if(document.body.dataset.page!=="player")return;const
 async function biosAdmin(){const box=$("bios");if(!box)return;
  if(!admin){box.innerHTML=`<h1>Player bios</h1><p class="mute">Sign in with the admin account to add player bios.</p>`;return}
  box.innerHTML=`<div class="feedhead"><h1>Player bios</h1><a href="/players/">All players →</a></div>
- <p class="mute">Paste a roster table (Rk, Uni, Name, Birth, role, OnActv, IL, Age, B, T, Ht, Wt, DoB, 1stYr), one player per line with tabs between columns, as copied from a team roster page. Header lines are skipped. A player already saved is updated.</p>
+ <p class="mute">Paste a roster table (Rk, Uni, Name, Birth, role, OnActv, IL, Age, B, T, Ht, Wt, DoB, 1stYr) or a stats table with positions (Rk, Player, Age, Pos, …), tabs between columns, as copied from a team page. Header lines are skipped. A player already saved is updated, and only the columns in the paste change.</p>
  <form class="wform" id="bf"><label>Current team <small>applied to every player in this paste</small><select name="team"><option value="">(leave as is)</option>${Object.keys(TEAMC).filter(t=>!/^(Cleveland|Florida Marlins|Montréal Expos|New York Giants|Oakland Athletics)$/.test(t)).sort().map(t=>`<option>${esc(t)}</option>`).join("")}</select></label>
  <label>Roster rows<textarea name="rows" rows="14" style="font-family:ui-monospace,Menlo,monospace;font-size:13px"></textarea></label>
  <div class="wbtns"><button class="btn" type="button" id="bcheck">Check</button><button class="btn primary" type="submit">Save bios</button><span id="bmsg" class="mute"></span></div></form><div id="bprev"></div>`;
  const f=$("bf"),msg=t=>$("bmsg").textContent=t,known=new Set([...players.keys()].map(k=>bioKey(k)));
- const parse=()=>{const out=[],bad=[];for(const line of f.rows.value.split(/\r?\n/)){const c=line.split("\t").map(x=>x.trim());if(c.length<13||!/^\d+$/.test(c[0]))continue;
+ const parse=()=>{const out=[],bad=[];for(const line of f.rows.value.split(/\r?\n/)){const c=line.split("\t").map(x=>x.trim());
+   // a stats table: Rk, Player, Age, Pos, ... gives each player's position
+   if(c.length>=4&&/^\d+$/.test(c[0])&&/^\d+$/.test(c[2])&&/^(C|1B|2B|3B|SS|LF|CF|RF|OF|DH|UT|IF|P|SP|RP|CL)$/.test(c[3])){const name=(c[1].match(/^\[(.+?)\]/)||[,c[1]])[1].replace(/[*#]+$/,"").trim();
+    const row={player_key:bioKey(name),name,pos:c[3],role:/^(P|SP|RP|CL)$/.test(c[3])?"Pitcher":"Position"};if(f.team.value)row.team=f.team.value;out.push(row);continue}
+   if(c.length<13||!/^\d+$/.test(c[0]))continue;
    const name=(c[2].match(/^\[(.+?)\]/)||[,c[2]])[1].replace(/[*#]+$/,"").trim(),cc=(c[3].split(/\s+/).pop()||"").toUpperCase(),ht=c[10].match(/(\d+)'\s*(\d+)/),dob=new Date(c[12]);
    const row={player_key:bioKey(name),name,uniform:c[1]||null,country:/^[A-Z]{2}$/.test(cc)?cc:null,role:/pitch/i.test(c[4])?"Pitcher":/pos/i.test(c[4])?"Position":null,bats:/^[RLS]$/.test(c[8])?c[8]:null,throws:/^[RLS]$/.test(c[9])?c[9]:null,
     height_in:ht?+ht[1]*12+ +ht[2]:null,weight_lb:+c[11]||null,born:isNaN(dob)?null:`${dob.getFullYear()}-${String(dob.getMonth()+1).padStart(2,"0")}-${String(dob.getDate()).padStart(2,"0")}`,first_year:+c[13]||null};
    if(f.team.value)row.team=f.team.value;if(row.player_key.length<2)bad.push(line);else out.push(row)}return{out,bad}};
- const show=()=>{const{out,bad}=parse();$("bprev").innerHTML=out.length?`<p><b>${out.length} players read</b> · ${out.filter(r=>known.has(r.player_key)).length} are in a loaded set${bad.length?` · ${bad.length} lines skipped`:""}</p><div class="scroll"><table class="vt ct"><thead><tr><th>Name</th><th>In a set</th><th>No.</th><th>Role</th><th>B/T</th><th>Ht</th><th>Wt</th><th>Born</th><th>From</th><th>1st pro yr</th></tr></thead><tbody>${out.map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${known.has(r.player_key)?"Yes":""}</td><td>${esc(r.uniform||"")}</td><td>${esc(r.role||"")}</td><td>${esc((r.bats||"–")+"/"+(r.throws||"–"))}</td><td>${r.height_in?Math.floor(r.height_in/12)+"' "+r.height_in%12+'"':""}</td><td>${r.weight_lb||""}</td><td>${esc(r.born||"")}</td><td>${esc(r.country||"")}</td><td>${r.first_year||""}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">No roster rows found yet.</p>`;return out};
+ const show=()=>{const{out,bad}=parse();$("bprev").innerHTML=out.length?`<p><b>${out.length} players read</b> · ${out.filter(r=>known.has(r.player_key)).length} are in a loaded set${bad.length?` · ${bad.length} lines skipped`:""}</p><div class="scroll"><table class="vt ct"><thead><tr><th>Name</th><th>In a set</th><th>No.</th><th>Pos</th><th>B/T</th><th>Ht</th><th>Wt</th><th>Born</th><th>From</th><th>1st pro yr</th></tr></thead><tbody>${out.map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${known.has(r.player_key)?"Yes":""}</td><td>${esc(r.uniform||"")}</td><td>${esc(r.pos||r.role||"")}</td><td>${esc((r.bats||"–")+"/"+(r.throws||"–"))}</td><td>${r.height_in?Math.floor(r.height_in/12)+"' "+r.height_in%12+'"':""}</td><td>${r.weight_lb||""}</td><td>${esc(r.born||"")}</td><td>${esc(r.country||"")}</td><td>${r.first_year||""}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">No roster rows found yet.</p>`;return out};
  $("bcheck").onclick=show;
  f.onsubmit=async e=>{e.preventDefault();const rows=show();if(!rows.length){msg("Nothing to save.");return}msg("Saving…");
-  try{await api("/rest/v1/player_bios?on_conflict=player_key",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows.map(r=>({...r,updated_at:new Date().toISOString()})))});msg(`Saved ${rows.length} bios.`)}
+  try{// only the columns a row has are saved; rows with the same columns go up together
+   const groups=new Map();for(const r of rows){const o={...Object.fromEntries(Object.entries(r).filter(([,v])=>v!==null&&v!=="")),updated_at:new Date().toISOString()},k=Object.keys(o).sort().join();(groups.get(k)??groups.set(k,[]).get(k)).push(o)}
+   for(const g of groups.values())await api("/rest/v1/player_bios?on_conflict=player_key",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(g)});msg(`Saved ${rows.length} bios.`)}
   catch(x){msg("Save failed: "+x.message)}}}
