@@ -288,18 +288,18 @@ function setsPage(){const grid=document.querySelector(".setindex"),tbl=document.
  const h=location.hash.slice(1);if(h&&sw.querySelector(`[data-grp="${h}"]`))pick(h);
  bar.prepend(sw)}
 
+const vkey=v=>v.n||"STANDARD";
+const vname=n=>n==="STANDARD"||n==="BASE"?"Base":label(n);
+const POPFMT=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Day Issue"];
 function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v));
  const others=c.p.filter(p=>fold(p.name)!==me);
  const photo=c.sub==="BASE CARDS"?cards.filter(o=>o!==c&&o.set===c.set&&VAR[o.sub]&&o.num===c.num):[];
  const facts=[["Card number",c.num],["Team",teamsOf(c)],["Variations",vs.length],["Numbered variations",numbered.length||"None listed"]];
  return `<section class="cardsec" id="${cardId(c)}"><div>
- <h3>${subHead(c.sub)} <span>${c.num}</span>${c.rc?' <span class="tag rc">RC</span>':""}</h3>
- <p class="all"><a href="${subUrl(c.sub)}">See all ${cards.filter(o=>o.sub===c.sub).length} cards in this set →</a></p>
+ <div class="tcount cshead"><h3>${subHead(c.sub)} <span>${c.num}</span>${c.rc?' <span class="tag rc">RC</span>':""}</h3><a class="all" href="${subUrl(c.sub)}">All ${cards.filter(o=>o.sub===c.sub).length} cards →</a><div class="viewbar seated" role="group" aria-label="Show variations as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}">${n}</button>`).join("")}</div></div>
  ${others.length?`<p>Shared with ${others.map(p=>`<a href="${playerUrl(p.name)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}
- <dl>${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("")}</dl>
  ${photo.length?`<p class="also">Photo variations: ${photo.map(o=>`<a href="#${cardId(o)}">${esc(title(o.sub))}</a>`).join(", ")}</p>`:""}
- </div><div class="versions"><div class="viewbar" role="group" aria-label="Show variations as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}">${n}</button>`).join("")}</div>
- ${vs.some(v=>est(c,v))?'<p class="estnote">≈ is an estimated number of copies worked out from pack odds. Those cards are not serial numbered.</p>':""}
+ </div><div class="versions">
  
  <div class="vbody"></div></div></section>`}
 
@@ -312,22 +312,23 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const set=mine[0].set;
  box.innerHTML=`<div class="hero">${art(mine.find(c=>c.sub==="BASE CARDS")||mine[0])}<div class="who">${headshot(x.name,"big")}<h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p><p>${esc(set)}</p></div>
  <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Variations to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>
- <div class="split"><aside class="side" aria-label="Checklist"><h2>Checklist</h2>${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<h3>${t} <span>${l.length}</span></h3><ul>${l.map(c=>`<li><a href="#${cardId(c)}"><b>${esc(title(c.sub))}</b><span>${c.num} · ${plural(versionsOf(c).length,"variation")}</span></a></li>`).join("")}</ul>`:""}).join("")}</aside>
+ <div class="split nosplit"><div class="tools ptools"><select id="pcard" aria-label="Card">${TABS.map(t=>{const l=mine.filter(c=>c.type===t);return l.length?`<optgroup label="${t} (${l.length})">${l.map(c=>`<option value="${cardId(c)}">${esc(title(c.sub))} · ${c.num} (${versionsOf(c).length})</option>`).join("")}</optgroup>`:""}).join("")}</select></div>
  <div class="main">${TABS.flatMap(t=>mine.filter(c=>c.type===t)).map(c=>cardSection(c,me)).join("")}</div></div>
  ${at>-1?`<div class="pager">${nb(-1)}${nb(1)}</div>`:""}
  <h2>${teams.length===1?"More "+esc(teams[0]):"Teammates"} in this set</h2><ul class="mates">${mates.map(n=>`<li><a href="${playerUrl(n)}">${esc(n)}</a></li>`).join("")}</ul>`;
  // the sidebar picks which card is showing; the Cards/Table switch is remembered
  const secs=[...box.querySelectorAll(".cardsec")];let cur;
- const show=view=>{cur.querySelector(".vbody").innerHTML=versions(mine.find(c=>cardId(c)===cur.id),view);
+ const show=view=>{const c=mine.find(c=>cardId(c)===cur.id);cur.querySelector(".vbody").innerHTML=view==="table"?popTable(c):versions(c,view);
   for(const b of cur.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",b.dataset.view===view)};
  const pick=()=>{cur=secs.find(s=>s.id===location.hash.slice(1))||secs[0];
   for(const s of secs){s.hidden=s!==cur;if(s!==cur)s.querySelector(".vbody").innerHTML=""}
-  for(const a of box.querySelectorAll(".side a")){const on=a.hash==="#"+cur.id;on?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}
+  $("pcard").value=cur.id;
   show(savedView())};
  box.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;const y=b.getBoundingClientRect().top;
   saveView(b.dataset.view);show(b.dataset.view);scrollBy(0,b.getBoundingClientRect().top-y)});
  // after a pick, bring the top of the card into view if it has scrolled away
  const top=()=>{const m=box.querySelector(".split .main");if(m.getBoundingClientRect().top<box.querySelector(".hero").getBoundingClientRect().bottom||innerWidth<=760)m.scrollIntoView()};
+ $("pcard").onchange=e=>{history.replaceState(null,"","#"+e.target.value);pick()};
  addEventListener("hashchange",()=>{pick();top()});pick();if(location.hash)top()}
 
 function subsetPage(sub){viewDefault="table";const all=cards.filter(c=>c.sub===sub).sort(cmp),box=$("page"),name=title(sub),set=all[0].set;
@@ -417,8 +418,6 @@ if(document.body.dataset.page==="player")playerPage(document.body.dataset.player
 const SB="https://dwdhhfuxiaxsfvxhgucf.supabase.co",KEY="sb_publishable_C7ilD8u6IALlobhFcSguSw_TCwh8fSN";
 const photos=new Map(),byId=new Map(cards.map(c=>[cardId(c),c]));
 let admin=false;
-const vkey=v=>v.n||"STANDARD";
-const vname=n=>n==="STANDARD"||n==="BASE"?"Base":label(n);
 const photoUrl=p=>`${SB}/storage/v1/object/public/cards/${p}`;
 const store={get(){try{return JSON.parse(localStorage.getItem("ri-session"))}catch{return null}},set(s){try{s?localStorage.setItem("ri-session",JSON.stringify(s)):localStorage.removeItem("ri-session")}catch{}}};
 async function signIn(body,type){const r=await fetch(`${SB}/auth/v1/token?grant_type=${type}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -912,17 +911,20 @@ async function adminQueue(){if(!$("admin"))return;await check();if(!admin)return
  if($("rip"))composer();if($("ripview"))ripPage();homeFeed();whoHas();adminQueue()})();
 
 // ---- a card at a glance: tap a row in any checklist table
-const POPFMT=["Hobby","Jumbo","Breaker Delight","Mega box","Value box","First Day Issue"];
-function cardPop(id,ver){const c=byId.get(id);if(!c)return;const vs=versionsOf(c);
+
+// every variation of one card: grouped by style, collection button, print run, odds by box, eBay
+function popTable(c,ver){const vs=versionsOf(c);
  const fm=[...POPFMT.filter(f=>vs.some(v=>v.o[f])),...[...new Set(vs.flatMap(v=>Object.keys(v.o)))].filter(f=>!POPFMT.includes(f))];
- const names=c.p.map(p=>p.name);
  const ncol=5+fm.length;
- const row=({v,name})=>{const k=vkey(v);return `<tr data-version="${esc(k)}"${ver&&ver===k?' class="hl"':""}><td class="pic">${verArt(c,v)}</td><th scope="row">${esc(arguments[0].base?"Base":vname(k))}</th><td class="mine"></td><td class="n">${runBadge(c,v)}${some(c,v)}</td>${fm.map(f=>`<td class="o">${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}<td class="buy">${ebayLinks(c,v)}</td></tr>`};
+ const row=({v,name,base})=>{const k=vkey(v);return `<tr data-version="${esc(k)}"${ver&&ver===k?' class="hl"':""}><td class="pic">${verArt(c,v)}</td><th scope="row">${esc(base?"Base":vname(k))}</th><td class="mine"></td><td class="n">${runBadge(c,v)}${some(c,v)}</td>${fm.map(f=>`<td class="o">${v.o[f]?esc(v.o[f]):"–"}</td>`).join("")}<td class="buy">${ebayLinks(c,v)}</td></tr>`};
  const rows=versionGroups(c).map(g=>(g.f?`<tr class="grp"><th colspan="${ncol}"><span class="gh">${groupHead(c,g)}</span></th></tr>`:"")+g.list.map(row).join("")).join("");
+ return `<div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th class="mine" title="Add to your collection">Collection</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+function cardPop(id,ver){const c=byId.get(id);if(!c)return;
+ const names=c.p.map(p=>p.name);
  const d=document.createElement("dialog");d.className="cardpop";
  d.innerHTML=`<div class="bar"><div class="popwho"><span class="heads">${names.map(n=>headshot(n,"big")).join("")}</span><span><small>${esc(c.num)} · ${esc(title(c.sub))}</small><b>${names.map(n=>`<a href="${playerUrl(n)}">${esc(n)}</a>`).join(" / ")}${rcTag(c)}</b><small>${esc(teamsOf(c))}</small></span></div><button type="button" data-x>Close</button></div>
  <section id="${cardId(c)}"><div class="popbody">
- <div class="popvars"><div class="scroll"><table class="vt pv"><thead><tr><th></th><th>Variation</th><th class="mine" title="Add to your collection">Collection</th><th>Print run</th>${fm.map(f=>`<th title="${esc(f)}">${esc({"Breaker Delight":"Breaker","Mega box":"Mega","Value box":"Value","First Day Issue":"FDI"}[f]||f)}</th>`).join("")}<th>eBay</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="popvars">${popTable(c,ver)}
  <p class="popmore"><a href="${cardUrl(c)}">Open ${esc(names[0])}'s page →</a></p></div></div></section>`;
  document.body.append(d);const close=()=>{d.close();d.remove()};d.querySelector("[data-x]").onclick=close;
  d.addEventListener("click",e=>{if(e.target===d)close()});d.addEventListener("close",()=>d.remove());d.showModal();

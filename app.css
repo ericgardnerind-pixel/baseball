@@ -385,20 +385,20 @@ header{border-top:0;box-shadow:none}
 .cardsec dl>div{background:var(--surf1);border-radius:14px;padding:12px 18px;min-width:130px}
 .cardsec dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.cardsec dd{margin:0;font-size:17px;font-weight:650}
 .cardsec .scroll{background:var(--surf1);border:1px solid var(--line);border-radius:16px;overflow-x:auto;margin-top:10px}
-.cardsec .vt:not(.ct){width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;background:none;border-radius:0;margin:0}
-.cardsec .vt:not(.ct) thead th{background:var(--surf2);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:14px 16px;border-bottom:1px solid var(--line);text-align:left}
-.cardsec .vt:not(.ct) td,.cardsec .vt:not(.ct) tbody th[scope]{padding:12px 16px;vertical-align:middle;border-bottom:1px solid var(--line);border-top:0;text-align:left;font-size:15px}
-.cardsec .vt:not(.ct) tbody th[scope]{font-weight:650}
-.cardsec .vt:not(.ct) tr.grp th{background:var(--panel);padding:18px 16px 10px;font-size:15px;border-bottom:1px solid var(--line)}
-.cardsec .vt:not(.ct) tbody tr:hover:not(.grp){background:var(--surf2)}
-.cardsec .vt:not(.ct) td.pic{width:84px}.cardsec .vt:not(.ct) td.pic .art{width:52px;border-radius:5px}
-.cardsec .vt:not(.ct) th:nth-child(n){width:auto}.cardsec .vt:not(.ct) th:first-child{width:84px}
+.cardsec .vt:not(.ct):not(.pv){width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;background:none;border-radius:0;margin:0}
+.cardsec .vt:not(.ct):not(.pv) thead th{background:var(--surf2);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:14px 16px;border-bottom:1px solid var(--line);text-align:left}
+.cardsec .vt:not(.ct):not(.pv) td,.cardsec .vt:not(.ct):not(.pv) tbody th[scope]{padding:12px 16px;vertical-align:middle;border-bottom:1px solid var(--line);border-top:0;text-align:left;font-size:15px}
+.cardsec .vt:not(.ct):not(.pv) tbody th[scope]{font-weight:650}
+.cardsec .vt:not(.ct):not(.pv) tr.grp th{background:var(--panel);padding:18px 16px 10px;font-size:15px;border-bottom:1px solid var(--line)}
+.cardsec .vt:not(.ct):not(.pv) tbody tr:hover:not(.grp){background:var(--surf2)}
+.cardsec .vt:not(.ct):not(.pv) td.pic{width:84px}.cardsec .vt:not(.ct):not(.pv) td.pic .art{width:52px;border-radius:5px}
+.cardsec .vt:not(.ct):not(.pv) th:nth-child(n){width:auto}.cardsec .vt:not(.ct):not(.pv) th:first-child{width:84px}
 .cardsec .vt .mini{margin-left:8px;vertical-align:middle}
 .cardsec .vt details.odds summary{cursor:pointer}
 .viewbar{margin:14px 0 6px}
 .cardsec .note,.cardsec .estnote{font-size:13px;color:var(--mute);margin:10px 0}
-@media(max-width:600px){.cardsec{padding:18px 14px}.cardsec .vt:not(.ct){min-width:520px}}
-.cardsec .vt:not(.ct) tbody th[scope]{color:var(--ink)}
+@media(max-width:600px){.cardsec{padding:18px 14px}.cardsec .vt:not(.ct):not(.pv){min-width:520px}}
+.cardsec .vt:not(.ct):not(.pv) tbody th[scope]{color:var(--ink)}
 /* ===== members ===== */
 .topright{display:flex;align-items:center;gap:10px}
 .acct .btn{padding:8px 16px;font-size:14px}
@@ -511,8 +511,8 @@ html.pb .vchips span{background:#fff;border-color:#000;color:#000}html.pb .vchip
 html.pb .rb{background:#ededed;color:#000}html.pb .rb.hot{background:#c8102e;color:#fff}html.pb .rb.warm{background:#e87722;color:#fff}html.pb .rb.cool{background:#1d4ed8;color:#fff}html.pb .rb.est{background:#fff;border:1px dashed #999;color:#555}
 html.pb .stats b,html.pb .strip b{color:#000}html.pb .vt.ct td.num{color:#000}
 html.pb .scroll:has(.vt.ct),html.pb .cardsec .scroll{background:#fff;border:1px solid #000}
-html.pb .vt.ct thead th,html.pb .cardsec .vt:not(.ct) thead th{background:#000;color:#fff}
-html.pb .cardsec .vt:not(.ct) tr.grp th{background:#f6f6f6}
+html.pb .vt.ct thead th,html.pb .cardsec .vt:not(.ct):not(.pv) thead th{background:#000;color:#fff}
+html.pb .cardsec .vt:not(.ct):not(.pv) tr.grp th{background:#f6f6f6}
 html.pb .cardsec dl>div,html.pb .shead .stats div,html.pb .mhead .stats div,html.pb .picked li{background:#f6f6f6}
 html.pb small.who a,html.pb .note2 a{color:#000;text-decoration:underline}
 html.pb .acct .me{background:#fff;border-color:#000;color:#000}
@@ -527,9 +527,9 @@ html.pb footer,html.pb footer a{color:#555}
 .cardsec dl{gap:12px;margin:18px 0 20px}
 .cardsec .viewbar{margin:18px 0 10px}
 .cardsec .scroll{margin-top:14px}
-.cardsec .vt:not(.ct) thead th:first-child,.cardsec .vt:not(.ct) td:first-child,.cardsec .vt:not(.ct) tr.grp th{padding-left:22px}
-.cardsec .vt:not(.ct) thead th:last-child,.cardsec .vt:not(.ct) td:last-child{padding-right:22px}
-.cardsec .vt:not(.ct) td,.cardsec .vt:not(.ct) tbody th[scope]{padding-top:16px;padding-bottom:16px}
+.cardsec .vt:not(.ct):not(.pv) thead th:first-child,.cardsec .vt:not(.ct):not(.pv) td:first-child,.cardsec .vt:not(.ct):not(.pv) tr.grp th{padding-left:22px}
+.cardsec .vt:not(.ct):not(.pv) thead th:last-child,.cardsec .vt:not(.ct):not(.pv) td:last-child{padding-right:22px}
+.cardsec .vt:not(.ct):not(.pv) td,.cardsec .vt:not(.ct):not(.pv) tbody th[scope]{padding-top:16px;padding-bottom:16px}
 .vt td.buy{white-space:nowrap}.vt td.buy a{margin:0 6px 0 0}
 html.pb button.own{font-size:11px;padding:6px 12px;letter-spacing:.04em}
 html.pb .vt td.buy a{background:#fff;border:1px solid #000;color:#000;text-transform:uppercase;font-size:11px;letter-spacing:.04em;padding:6px 12px}html.pb .vt td.buy a:hover{background:#000;color:#fff}
@@ -544,18 +544,18 @@ header,.shead,.mhead,.riphead,.sethead{padding:28px 30px}
  .cardsec dl>div{min-width:0;flex:1 1 calc(50% - 6px);padding:10px 12px}
  /* the version table becomes a list of rows: photo beside the name, details underneath */
  .cardsec .scroll{overflow:visible}
- .cardsec .vt:not(.ct){min-width:0}
- .cardsec .vt:not(.ct) thead{display:none}
- .cardsec .vt:not(.ct) tbody,.cardsec .vt:not(.ct) tr{display:block}
- .cardsec .vt:not(.ct) tr.grp th{display:block;padding:14px 16px 8px}
- .cardsec .vt:not(.ct) tr[data-version]{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:14px;row-gap:6px;padding:14px 16px;border-bottom:1px solid var(--line)}
- .cardsec .vt:not(.ct) tr[data-version]>*{border:0 !important;padding:0 !important;display:block}
- .cardsec .vt:not(.ct) td.pic{grid-row:1/span 4;width:56px}.cardsec .vt:not(.ct) td.pic .art{width:56px}
- .cardsec .vt:not(.ct) tr[data-version] td:not(.pic):not(.buy){font-size:14px}
- .cardsec .vt:not(.ct) td.buy{white-space:normal;margin-top:4px}
+ .cardsec .vt:not(.ct):not(.pv){min-width:0}
+ .cardsec .vt:not(.ct):not(.pv) thead{display:none}
+ .cardsec .vt:not(.ct):not(.pv) tbody,.cardsec .vt:not(.ct):not(.pv) tr{display:block}
+ .cardsec .vt:not(.ct):not(.pv) tr.grp th{display:block;padding:14px 16px 8px}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version]{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:14px;row-gap:6px;padding:14px 16px;border-bottom:1px solid var(--line)}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version]>*{border:0 !important;padding:0 !important;display:block}
+ .cardsec .vt:not(.ct):not(.pv) td.pic{grid-row:1/span 4;width:56px}.cardsec .vt:not(.ct):not(.pv) td.pic .art{width:56px}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version] td:not(.pic):not(.buy){font-size:14px}
+ .cardsec .vt:not(.ct):not(.pv) td.buy{white-space:normal;margin-top:4px}
  .cardsec .vt .odds summary,.cardsec .vt td:nth-child(4){color:var(--mute)}
 }
-@media(max-width:640px){.cardsec .vt:not(.ct) tr.grp th{width:auto !important}.cardsec .vt:not(.ct) tr[data-version] td:nth-child(4):empty{display:none}}
+@media(max-width:640px){.cardsec .vt:not(.ct):not(.pv) tr.grp th{width:auto !important}.cardsec .vt:not(.ct):not(.pv) tr[data-version] td:nth-child(4):empty{display:none}}
 /* phone header: logo and account on one line, menu and search under it */
 @media(max-width:640px){
  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand acct" "nav nav" "find find";align-items:center;gap:10px 12px;padding:12px 14px}
@@ -662,19 +662,19 @@ button.own,html.pb button.own{width:30px;height:30px;padding:0;margin:0;border-r
 .vtile{position:relative}.vtile button.own{position:absolute;top:6px;right:6px;width:28px;height:28px;margin:0;background:var(--panel);z-index:2}
 html.pb .vtile button.own{background:#fff}html.pb .vtile button.own.on,.vtile button.own.on{background:var(--brand)}html.pb .vtile button.own.on{background:#000}
 @media(max-width:640px){
- .cardsec .vt:not(.ct) tr[data-version]{position:relative;grid-template-columns:40px auto minmax(0,1fr) 76px;grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;padding:10px 14px}
- .cardsec .vt:not(.ct) td.pic{grid-column:1;grid-row:1/span 2;width:40px}.cardsec .vt:not(.ct) td.pic .art{width:40px}
- .cardsec .vt:not(.ct) tr[data-version] th[scope]{grid-column:2/4;grid-row:1;font-size:15px;line-height:1.25;position:static;padding-right:38px !important;min-height:30px}
- .cardsec .vt:not(.ct) tr[data-version] th[scope] small{display:inline;margin-left:4px;font-size:11px}
- .cardsec .vt:not(.ct) tr[data-version] th[scope] small.who{display:block;margin:2px 0 0}
- .cardsec .vt:not(.ct) tr[data-version]>td:nth-child(3){grid-column:2;grid-row:2;font-size:13px}
- .cardsec .vt:not(.ct) tr[data-version]>td:nth-child(3) .some{display:none}
- .cardsec .vt:not(.ct) tr[data-version]>td:nth-child(4){grid-column:3;grid-row:2;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .cardsec .vt:not(.ct) tr[data-version]>td:nth-child(4):empty{display:block !important}
- .cardsec .vt:not(.ct) tr[data-version] .rb{padding:2px 8px;font-size:12px}
- .cardsec .vt:not(.ct) tr[data-version] button.own{position:absolute;right:calc(14px + 76px + 10px);top:8px;margin:0}
- .cardsec .vt:not(.ct) tr[data-version] td.buy{grid-column:4;grid-row:1/span 2;margin:0;display:flex !important;flex-direction:column;gap:4px}
- .cardsec .vt:not(.ct) td.buy a,html.pb .cardsec .vt:not(.ct) td.buy a{display:block;margin:0;padding:5px 6px;font-size:11px;text-align:center}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version]{position:relative;grid-template-columns:40px auto minmax(0,1fr) 76px;grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;padding:10px 14px}
+ .cardsec .vt:not(.ct):not(.pv) td.pic{grid-column:1;grid-row:1/span 2;width:40px}.cardsec .vt:not(.ct):not(.pv) td.pic .art{width:40px}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version] th[scope]{grid-column:2/4;grid-row:1;font-size:15px;line-height:1.25;position:static;padding-right:38px !important;min-height:30px}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version] th[scope] small{display:inline;margin-left:4px;font-size:11px}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version] th[scope] small.who{display:block;margin:2px 0 0}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version]>td:nth-child(3){grid-column:2;grid-row:2;font-size:13px}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version]>td:nth-child(3) .some{display:none}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version]>td:nth-child(4){grid-column:3;grid-row:2;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version]>td:nth-child(4):empty{display:block !important}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version] .rb{padding:2px 8px;font-size:12px}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version] button.own{position:absolute;right:calc(14px + 76px + 10px);top:8px;margin:0}
+ .cardsec .vt:not(.ct):not(.pv) tr[data-version] td.buy{grid-column:4;grid-row:1/span 2;margin:0;display:flex !important;flex-direction:column;gap:4px}
+ .cardsec .vt:not(.ct):not(.pv) td.buy a,html.pb .cardsec .vt:not(.ct):not(.pv) td.buy a{display:block;margin:0;padding:5px 6px;font-size:11px;text-align:center}
 }
 
 /* set page: box table and the chase carousel */
@@ -935,3 +935,22 @@ html.pb .hero2{border-radius:0!important}
 html.pb td.buy a,html.pb .buy a{border-radius:var(--r-sm)!important}
 /* card images keep square corners */
 html.pb .art,html.pb .art *,html.pb .art img,html.pb .vt.pv td.pic .art,html.pb .vtile .art,html.pb a.card .art,html.pb .slot .art,html.pb .zoomrow img,html.pb .vtile.zoom img,html.pb .popart .art{border-radius:0!important}
+/* player page: card picker on top, no sidebar */
+.split.nosplit{display:block!important}
+.split.nosplit .main{width:100%;max-width:none;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+.ptools{margin:22px 0 18px}.ptools #pcard{flex:0 1 420px;font-weight:600;border-color:var(--ink)}
+.nosplit .cardsec[hidden]{display:none!important}.nosplit .cardsec:not([hidden]){display:block!important;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+.nosplit .cardsec>div:first-child{margin:0 0 6px}
+.cshead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px}
+.cshead h3{margin:0;font-size:20px}.cshead h3 span:not(.tag){color:var(--mute);margin-left:4px}
+.cshead a.all{font-size:13px;color:var(--mute)}
+.cshead .viewbar{margin:0 0 0 auto!important}
+.nosplit .cardsec p{margin:4px 0;font-size:13px}
+.nosplit .versions .scroll{margin-top:8px}
+@media(min-width:761px){.nosplit .versions .vt.pv thead th{top:0}}
+@media(max-width:640px){.ptools #pcard{flex:1 1 100%}}
+.nosplit .versions .vt.pv thead th{background:var(--panel)!important;color:var(--mute)!important}
+html.pb .nosplit .versions .vt.pv thead th{background:#fff!important;color:#555!important}
+.nosplit .versions .scroll{border:1px solid var(--line)}
+.nosplit,.nosplit .main,.nosplit .cardsec,.nosplit .versions,.nosplit .vbody{min-width:0;max-width:100%}
+.nosplit .versions .scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
