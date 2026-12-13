@@ -1147,3 +1147,11 @@ html.pb a.card .team{font-size:11px}
 @media(max-width:640px){#out .grid,#p-checklist .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important}}
 /* no version banner over card photos */
 .art .which{display:none!important}
+/* player database: tighter type */
+.vt.ct.pdb td,.vt.ct.pdb tbody th{padding:6px 10px!important;font-size:13px!important}
+.vt.ct.pdb tbody th a{font-size:13px!important}
+.vt.ct.pdb tbody th small.tm{font-size:11px!important}
+.vt.ct.pdb td.hs span.head{width:28px!important;height:28px!important;font-size:10px!important}
+html.pb .vt.ct.pdb button.sorter{padding:9px 10px;font-size:10px}
+.ptools2 input,.ptools2 select{font-size:14px}
+#page .tcount b{font-size:15px}
