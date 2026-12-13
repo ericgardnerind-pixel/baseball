@@ -293,6 +293,9 @@ function playersPage(){const box=$("page");document.querySelector(".prose h1")&&
 
 // the sets page comes with both layouts already built; this only switches between them
 function setsPage(){const grid=document.querySelector(".setindex"),tbl=document.querySelector(".settable");
+ // the table lists sets by release date, newest first
+ {const tb=tbl.querySelector("tbody"),when=r=>{const t=(r.querySelector(".c-date")||{}).textContent||"",d=new Date(t+(/\d{4}/.test(t)?"":" 2026"));return isNaN(d)?0:+d};
+  [...tb.rows].map((r,i)=>[r,when(r),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).forEach(([r])=>tb.append(r))}
  grid.insertAdjacentHTML("beforebegin",viewbar());const bar=grid.previousElementSibling;
  const show=()=>{const t=savedView()==="table";grid.hidden=t;tbl.hidden=!t;for(const b of bar.querySelectorAll("[data-view]"))b.setAttribute("aria-pressed",b.dataset.view===savedView())};
  bar.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){saveView(b.dataset.view);show()}});show();
