@@ -298,7 +298,7 @@ function cardSection(c,me){const vs=versionsOf(c),numbered=vs.filter(v=>run(c,v)
  return `<section class="cardsec" id="${cardId(c)}"><div>
  <div class="tcount cshead"><h3>${subHead(c.sub)} <span>${c.num}</span>${c.rc?' <span class="tag rc">RC</span>':""}</h3><a class="all" href="${subUrl(c.sub)}">All ${cards.filter(o=>o.sub===c.sub).length} cards →</a><div class="viewbar seated" role="group" aria-label="Show variations as">${VIEWS.map(([k,n])=>`<button type="button" data-view="${k}">${n}</button>`).join("")}</div></div>
  ${others.length?`<p>Shared with ${others.map(p=>`<a href="${playerUrl(p.name)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}
- ${photo.length?`<p class="also">Photo variations: ${photo.map(o=>`<a href="#${cardId(o)}">${esc(title(o.sub))}</a>`).join(", ")}</p>`:""}
+ 
  </div><div class="versions">
  
  <div class="vbody"></div></div></section>`}

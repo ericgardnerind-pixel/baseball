@@ -1069,3 +1069,7 @@ html.pb .hero .who h1 button.fav.star.on{color:#d4a017!important;border-color:#d
 .hero.nocard .who h1,.hero.nocard .who p{grid-column:2;margin:0}
 .hero.nocard .who h1{align-self:end}.hero.nocard .who p{align-self:start}
 @media(max-width:640px){.hero.nocard{grid-template-columns:1fr!important}.hero.nocard .who{column-gap:14px}.hero.nocard .who h1{font-size:24px!important;gap:6px}html.pb .hero .who h1 button.fav.star{width:30px;height:30px;font-size:16px}}
+/* card heading on player pages: RC tag centered on the title */
+.cshead h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cshead h3 .tag.rc{position:static!important;top:auto!important;vertical-align:middle;align-self:center;margin:0}
+.cshead h3 span:not(.tag){margin-left:0}
