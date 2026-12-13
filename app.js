@@ -396,7 +396,7 @@ function setInfoPage(){viewDefault="table";
   <div id="count"></div><main id="out"></main>`;
  box.innerHTML=`<div id="switch"></div>${[["overview",overview],["checklist",checklist],["odds",odds]].map(([k,h])=>`<div class="panel" id="p-${k}" hidden>${h}</div>`).join("")}`;
  // the section buttons sit in a column beside the set photo
- {const sh=document.querySelector(".sethero");if(sh){sh.before($("switch"));$("switch").classList.add("menubar")}}
+ {const sh=document.querySelector(".sethero");if(sh){sh.append($("switch"));$("switch").classList.add("headtabs")}}
  // parallels and odds: pick a subset, every variation grouped by style with odds for each box
  {const V=SETS[0].versions,firstOf=sb=>cards.find(c=>c.sub===sb),TYPES=["Base","Inserts","Autographs","Autograph relics"];
   const subs=Object.keys(V).filter(sb=>firstOf(sb)&&versionsOf(firstOf(sb)).length>1);
