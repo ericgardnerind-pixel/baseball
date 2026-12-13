@@ -310,7 +310,7 @@ function playerPage(me){const x=players.get(me),mine=[...x.cards].sort(bySet),bo
  const nb=d=>{const c=base[at+d];return c?`<a href="${playerUrl(c.p[0].name)}">${d<0?"← ":""}${c.num} ${esc(c.p[0].name)}${d>0?" →":""}</a>`:"<span></span>"};
  const mates=[...players].filter(([k,y])=>k!==me&&teams.some(t=>y.teams.has(t))).map(([k,y])=>y.name).sort();
  const set=mine[0].set,sets=[...new Set(mine.map(c=>c.set))];
- const SETLINK={"2026 Topps Chrome Update Series Baseball":SET_PATH}; box.innerHTML=`<div class="hero">${art(mine.find(c=>c.sub==="BASE CARDS")||mine[0])}<div class="who">${headshot(x.name,"big")}<h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p></div>
+ const SETLINK={"2026 Topps Chrome Update Series Baseball":SET_PATH}; box.innerHTML=`<div class="hero nocard"><div class="who">${headshot(x.name,"big")}<h1>${esc(x.name)}${solo?' <span class="tag rc">RC</span>':""}</h1><p>${teams.map(esc).join(" · ")}</p></div>
  <div class="stats">${[["Cards",mine.length],["Autographed",autos],["Variations to chase",total]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div></div>
  <div class="psets"><span class="pslabel">${sets.length===1?"In 1 set":"In "+sets.length+" sets"}</span><div class="pschips">${sets.map(st=>`<button type="button" data-pset="${esc(st)}">${esc(st)} <small>${plural(mine.filter(c=>c.set===st).length,"card")}</small></button>`).join("")}</div></div>
  <div class="psethead"><div><small>Viewing</small><h2 id="psetname"></h2></div><nav id="psetlinks"></nav></div>
@@ -796,7 +796,7 @@ const ownBtn=(id,v)=>{const on=mine.has(ownKey(id,v));return `<button type="butt
 function refreshOwn(){document.querySelectorAll("button.own").forEach(b=>{const on=mine.has(ownKey(b.dataset.own,b.dataset.v));b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",ownTip(on));b.title=ownTip(on);b.textContent=on?"✓":"+"});favButton()}
 function favButton(){const box=document.querySelector('body[data-page="player"] .hero .who');if(!box)return;
  box.querySelector(".fav")?.remove();const on=favs.has("player|"+document.body.dataset.player);
- box.insertAdjacentHTML("beforeend",`<button type="button" class="fav${on?" on":""}" data-fav="${esc(document.body.dataset.player)}" aria-pressed="${on}">${on?"★ Favorite":"☆ Favorite"}</button>`)}
+ (box.querySelector("h1")||box).insertAdjacentHTML("beforeend",`<button type="button" class="fav star${on?" on":""}" data-fav="${esc(document.body.dataset.player)}" aria-pressed="${on}" title="${on?"Remove from favorites":"Add to favorites"}" aria-label="${on?"Remove from favorites":"Add to favorites"}">${on?"★":"☆"}</button>`)}
 document.addEventListener("click",async e=>{const b=e.target.closest("button.own,button.fav,[data-signin],[data-signup],[data-signout]");if(!b)return;
  if(b.matches("[data-signin]"))return authDialog("in");
  if(b.matches("[data-signup]"))return authDialog("up");

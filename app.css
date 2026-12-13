@@ -1058,3 +1058,14 @@ html.pb .btn.danger{border-color:#b3261e!important;color:#b3261e!important}
 .newshero .nside .sidehead a{text-decoration:underline}
 .acoverbig{margin:22px 0;border:0!important;padding:0!important;background:none!important}
 .acoverbig img{aspect-ratio:16/9;object-fit:cover}
+/* player header: no card image, star favorite next to the name */
+.hero.nocard{grid-template-columns:minmax(0,1fr) auto!important;align-items:center}
+.hero.nocard .who h1{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+html.pb .hero .who h1 button.fav.star,.hero .who h1 button.fav.star{width:38px;height:38px;min-width:0;padding:0!important;margin:0 0 0 4px;border:1px solid var(--line)!important;border-radius:50%!important;background:var(--panel,#fff)!important;color:var(--ink)!important;font-size:21px;line-height:1;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0;text-transform:none;box-shadow:none}
+html.pb .hero .who h1 button.fav.star:hover{border-color:var(--ink)!important}
+html.pb .hero .who h1 button.fav.star.on{color:#d4a017!important;border-color:#d4a017!important;background:#fff8e1!important}
+.hero.nocard .who{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:20px;row-gap:4px;align-items:center}
+.hero.nocard .who>.heads,.hero.nocard .who>span.head{grid-row:1/span 3;align-self:center}
+.hero.nocard .who h1,.hero.nocard .who p{grid-column:2;margin:0}
+.hero.nocard .who h1{align-self:end}.hero.nocard .who p{align-self:start}
+@media(max-width:640px){.hero.nocard{grid-template-columns:1fr!important}.hero.nocard .who{column-gap:14px}.hero.nocard .who h1{font-size:24px!important;gap:6px}html.pb .hero .who h1 button.fav.star{width:30px;height:30px;font-size:16px}}
