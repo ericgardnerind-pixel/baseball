@@ -947,7 +947,7 @@ document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-pop],a.
 
 // ---- articles: homepage hero, /news/, /news/<slug>, /news/write/
 const KINDS=["New release","News","Guide","Checklist","Market"];
-const coverUrl=p=>p?photoUrl(p):"";
+const coverUrl=p=>!p?"":p.startsWith("/")?p:photoUrl(p);
 const artUrl=a=>"/news/"+a.slug;
 const when=d=>d?new Date(d).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):"Draft";
 const slugify=t=>t.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
